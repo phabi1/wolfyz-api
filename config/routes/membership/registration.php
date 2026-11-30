@@ -20,6 +20,27 @@ return [
             'campaign_id' => '\d+'
         ]
     ],
+    // Payment page of the website, authorized by the token of the request
+    'membership-request-payment-get' => [
+        'path' => 'membership/campaigns/{campaign_id}/requests/{request_id}/payment',
+        'methods' => ['GET'],
+        'controller' => [\App\Membership\Controller\RegistrationController::class, 'payment'],
+        'permission' => [\App\Membership\Permissions::REGISTRATION],
+        'requirements' => [
+            'campaign_id' => '\d+',
+            'request_id' => '\d+'
+        ]
+    ],
+    'membership-request-payment-post' => [
+        'path' => 'membership/campaigns/{campaign_id}/requests/{request_id}/payment',
+        'methods' => ['POST'],
+        'controller' => [\App\Membership\Controller\RegistrationController::class, 'pay'],
+        'permission' => [\App\Membership\Permissions::REGISTRATION],
+        'requirements' => [
+            'campaign_id' => '\d+',
+            'request_id' => '\d+'
+        ]
+    ],
     'membership-register' => [
         'path' => 'membership/campaigns/{campaign_id}/register',
         'methods' => ['POST'],

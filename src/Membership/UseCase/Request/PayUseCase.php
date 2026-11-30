@@ -9,6 +9,8 @@ class PayUseCase implements UseCaseInterface
 {
     private UseCaseBus $useCaseBus;
 
+    private string $returnUrl = '';
+
     public function __construct(UseCaseBus $useCaseBus)
     {
         $this->useCaseBus = $useCaseBus;
@@ -17,6 +19,11 @@ class PayUseCase implements UseCaseInterface
     public function execute(array $params = [])
     {
         $paymentMethodId = $params['payment_method'] ?? null;
+        $returnUrl = $params['return_url'] ?? null;
+        if (!is_string($returnUrl) || !preg_match('#^https?://#', $returnUrl)) {
+            throw new \InvalidArgumentException('A return URL (result page) is required.');
+        }
+        $this->returnUrl = $returnUrl;
 
         $campaign = $params['campaign'];
         $request = $params['request'];
@@ -204,12 +211,12 @@ class PayUseCase implements UseCaseInterface
     }
 
     /**
-     * Build the result URL for the payment
+     * Result page of the website, given by the caller (copied from the
+     * WordPress plugin, which read it from its options)
      * @return string Return URL for the payment result
      */
     private function buildResultUrl(): string
     {
-        $pageId = (int) get_option('wolf_membership_result_page', 0);
-        return get_permalink($pageId);
+        return $this->returnUrl;
     }
 }
