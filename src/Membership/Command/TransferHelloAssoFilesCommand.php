@@ -9,6 +9,7 @@ use App\Core\Di\ContainerAwareInterface;
 use App\Core\Di\ContainerAwareTrait;
 use App\Membership\HelloAsso\FileTransfer;
 use App\Membership\HelloAsso\TransferAbortedException;
+use App\Membership\SubscriptionFile;
 
 /**
  * Copies the files of the subscriptions still stored by HelloAsso (links
@@ -48,6 +49,7 @@ class TransferHelloAssoFilesCommand implements CommandInterface, ContainerAwareI
 
         $repository = $this->container->get('entity.manager')->getRepository('wolf-memberships.subscription');
         $transfer = $this->fileTransfer();
+        $files = $this->container->get('file.presigned-url');
 
         $filters = $campaignId !== null ? ['campaign_id' => ['eq' => (int) $campaignId]] : [];
         $counts = ['transferred' => 0, 'failed' => 0, 'not_a_link' => 0];
@@ -92,7 +94,11 @@ class TransferHelloAssoFilesCommand implements CommandInterface, ContainerAwareI
                     $first = false;
 
                     try {
-                        $changes[$field] = $transfer->transfer($value);
+                        // "<campaign id>/<field>/<random>-<name>"
+                        $changes[$field] = $transfer->transfer(
+                            $value,
+                            static fn (string $filename): string => SubscriptionFile::key($files, (int) $subscription->campaign_id, $field, $filename),
+                        );
                         $counts['transferred']++;
                         echo sprintf('#%d %s: %s', $subscription->id, $field, $changes[$field]) . PHP_EOL;
                     } catch (TransferAbortedException $e) {
