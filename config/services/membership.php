@@ -310,6 +310,19 @@ return [
             ]
         ]
     ],
+    'wolf-memberships.use-case.request_payment' => [
+        'class' => \App\Membership\UseCase\Request\RequestPaymentUseCase::class,
+        'arguments' => [
+            '@entity.manager',
+            '@use-case-bus'
+        ],
+        'tags' => [
+            [
+                'name' => 'use-case',
+                'value' => 'wolf-memberships.request_payment'
+            ]
+        ]
+    ],
     'wolf-memberships.use-case.pay' => [
         'class' => \App\Membership\UseCase\Request\PayUseCase::class,
         'arguments' => [
