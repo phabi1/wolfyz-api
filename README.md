@@ -60,16 +60,28 @@ Uploaded files (medical certificates, event registration files…) are stored
 by the **files** service, in a private bucket. The API never handles their
 content: it hands out presigned URLs (15 minutes) to the club and the website,
 which upload (`PUT`), download (`GET`) and delete (`DELETE`) the file on the
-files service directly. The key of the object
-(`membership/<random>/<name>`) is what the API stores.
+files service directly. The key of the object is what the API stores.
+
+Membership files (`/membership/file/upload`, body `campaign_id` and `type`:
+`medical_certificate`, `identity_photo`, `medical_form` or
+`health_questionnaire`) are stored as
+`<campaign id>/<type>/<random>-<name>`, e.g.
+`12/medical_certificate/3f9c0a6b1d2e-certificat.pdf`
+(`App\Membership\SubscriptionFile`). Without `campaign_id` and `type`
+(clients not updated), and for older files: `membership/<random>/<name>`.
 
 Parameters (`file`):
 
 | Parameter | Description |
 |-----------|-------------|
 | `server` | public URL of the files service, e.g. `https://files.example.com` |
-| `bucket` | bucket of the API (private), `api` by default |
-| `key_id`, `secret` | access key of the API on the files service (`bin/console key:create api --bucket=api` there) |
+| `bucket` | default bucket (private), `membership` in development |
+| `buckets` | other buckets by alias, optional: `['images' => 'site-media']`; the code calls `$files->bucket('images')` (an alias missing here is taken as the bucket name) |
+| `key_id`, `secret` | access key of the API on the files service (`bin/console key:create api --bucket=api` there); it must reach every bucket used: `bin/console key:buckets api --bucket=api --bucket=<other>` |
+
+Other buckets: `$files->bucket('media')->upload($key, $type)` (same
+presigned URLs), and `$files->bucket('media')->url($key)` for the plain URL
+of a file of a public bucket.
 
 ### Files stored by HelloAsso
 

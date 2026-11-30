@@ -51,9 +51,12 @@ class FileTransfer
      *
      * @throws TransferAbortedException when the other files would fail too
      *     (HelloAsso rate limit, access refused even with the API token)
+     * @param (\Closure(string): string)|null $key key of the file on the files
+     *     service from its name, default "membership/<random>/<name>"
+     *
      * @throws \RuntimeException when this file cannot be transferred
      */
-    public function transfer(string $url, string $directory = 'membership'): string
+    public function transfer(string $url, ?\Closure $key = null): string
     {
         $response = $this->download(trim($url));
 
@@ -70,7 +73,8 @@ class FileTransfer
             $body->rewind();
         }
 
-        $key = $this->presignedUrls->newKey($directory, $this->filename($response, $url, $contentType));
+        $filename = $this->filename($response, $url, $contentType);
+        $key = $key ? $key($filename) : $this->presignedUrls->newKey('membership', $filename);
         $upload = $this->http->request('PUT', $this->presignedUrls->upload($key, $contentType), [
             'body' => $body,
             'headers' => ['Content-Type' => $contentType],

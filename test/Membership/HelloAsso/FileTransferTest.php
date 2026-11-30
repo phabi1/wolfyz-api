@@ -45,6 +45,19 @@ class FileTransferTest extends TestCase
         $this->assertSame(0, $this->tokenCalls);
     }
 
+    public function testKeyFromTheCaller(): void
+    {
+        $transfer = $this->transfer([
+            new Response(200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="certificat.pdf"'], '%PDF'),
+            new Response(200, [], '{"success":true}'),
+        ]);
+
+        $key = $transfer->transfer(self::URL, static fn (string $name): string => '12/medical_certificate/abc-' . $name);
+
+        $this->assertSame('12/medical_certificate/abc-certificat.pdf', $key);
+        $this->assertSame('/api/12/medical_certificate/abc-certificat.pdf', $this->history[1]['request']->getUri()->getPath());
+    }
+
     public function testRetriesWithTheApiToken(): void
     {
         $transfer = $this->transfer([

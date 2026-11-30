@@ -44,9 +44,12 @@ return [
         // Files service (bucket of the API, private). Access key created on
         // the files service: bin/console key:create api --bucket=api
         'server' => getenv('FILES_SERVER'),
-        'bucket' => getenv('FILES_BUCKET') ?: 'api',
+        'bucket' => getenv('FILES_BUCKET') ?: 'membership',
         'key_id' => getenv('FILES_KEY_ID'),
         'secret' => getenv('FILES_SECRET'),
+        // Other buckets, by alias used in the code: $files->bucket('<alias>').
+        // An alias missing here is taken as the bucket name.
+        'buckets' => [],
     ],
     'helloasso' => [
         'organization_slug' => getenv('HELLOASSO_ORGANIZATION_SLUG'),

@@ -56,4 +56,31 @@ class PresignedUrlServiceTest extends TestCase
         $this->expectExceptionMessage('file.key_id');
         $service->download('membership/a.pdf');
     }
+
+    public function testOtherBucketsByNameOrAlias(): void
+    {
+        $service = new PresignedUrlService('https://files.test', 'api', 'FKTEST', 'secret', ['images' => 'site-media']);
+
+        $this->assertSame('/media/a.jpg', parse_url($service->bucket('media')->download('a.jpg'), PHP_URL_PATH));
+        $this->assertSame('/site-media/a.jpg', parse_url($service->bucket('images')->download('a.jpg'), PHP_URL_PATH));
+        // The default bucket is unchanged
+        $this->assertSame('/api/a.jpg', parse_url($service->download('a.jpg'), PHP_URL_PATH));
+        $this->assertSame('site-media', $service->bucket('images')->getBucket());
+    }
+
+    public function testInvalidBucket(): void
+    {
+        $service = new PresignedUrlService('https://files.test', 'api', 'FKTEST', 'secret');
+
+        $this->expectException(\InvalidArgumentException::class);
+        $service->bucket('Not_A_Bucket');
+    }
+
+    public function testPublicUrlIsNotSigned(): void
+    {
+        // No key needed for the URL of a public file
+        $service = new PresignedUrlService('https://files.test/', 'api', null, null);
+
+        $this->assertSame('https://files.test/media/events/affiche%20%C3%A9t%C3%A9.jpg', $service->bucket('media')->url('events/affiche été.jpg'));
+    }
 }
