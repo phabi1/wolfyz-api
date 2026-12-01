@@ -23,6 +23,21 @@ class RegistrationController extends ApiController
         return $res;
     }
 
+    /**
+     * Membership requests of the signed-in user (their own access token).
+     */
+    public function mineAction(Request $request)
+    {
+        $identity = $request->attributes->get('_identity');
+        if (!$identity instanceof \App\Core\Security\Identity || !$identity->isUser()) {
+            return new JsonResponse(['message' => 'Forbidden'], 403);
+        }
+
+        return $this->useCaseBus('wolf-memberships.get_user_requests', [
+            'email' => $identity->getVerifiedEmail(),
+        ]);
+    }
+
     public function calculateTotalAction(Request $request)
     {
         
