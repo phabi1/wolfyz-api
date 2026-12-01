@@ -19,6 +19,7 @@ return [
                 'registration_end' => ['type' => Field::TYPE_DATETIME, 'nullable' => true],
                 'participant_nb' => ['type' => Field::TYPE_INTEGER, 'readonly' => true],
                 'participant_max' => ['type' => Field::TYPE_INTEGER, 'nullable' => true],
+                'payment_methods' => ['type' => Field::TYPE_JSON, 'nullable' => true],
             ],
             'relations' => [
                 'sessions' => ['type' => Relation::TYPE_ONE_TO_MANY, 'target_entity' => 'wolf-events.session', 'options' => ['join_field' => 'event_id']],

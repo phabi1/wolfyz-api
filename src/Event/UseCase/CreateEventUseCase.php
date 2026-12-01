@@ -31,6 +31,7 @@ class CreateEventUseCase implements UseCaseInterface
             'registration_start' => $params['registration_start'] ?? null,
             'registration_end' => $params['registration_end'] ?? null,
             'participant_max' => $params['participant_max'] ?? null,
+            'payment_methods' => $params['payment_methods'] ?? null,
             'participant_fields' => $params['participant_fields'] ?? []
         ];
 

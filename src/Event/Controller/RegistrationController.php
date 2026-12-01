@@ -106,6 +106,7 @@ class RegistrationController extends ApiController
                 'participants' => $participants,
                 'user_id' => $userId,
                 'message' => $data['message'] ?? null,
+                'payment_method' => isset($data['payment_method']) ? (string) $data['payment_method'] : null,
             ]);
 
             return [

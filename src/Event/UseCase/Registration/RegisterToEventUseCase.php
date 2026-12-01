@@ -7,9 +7,12 @@ use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
 use App\Event\Entity\Repository\EventRepository;
 use App\Event\Entity\Repository\TicketRepository;
+use App\Event\Model\PaymentMethods;
 
 class RegisterToEventUseCase implements UseCaseInterface
 {
+    public const ERROR_PAYMENT_METHOD = 'Invalid payment method';
+
     private $participantRepository;
 
     private $checkoutRepository;
@@ -53,6 +56,17 @@ class RegisterToEventUseCase implements UseCaseInterface
         }
         $amount = $this->calculateAmount($params['participants'], $ticketsById);
 
+        // Checked before anything is saved. Events without configured
+        // methods (created before they existed) keep the previous behaviour.
+        $methods = PaymentMethods::of($event);
+        $method = null;
+        if ($amount > 0 && $methods !== []) {
+            $method = PaymentMethods::find($event, $params['payment_method'] ?? null);
+            if ($method === null) {
+                throw new \InvalidArgumentException(self::ERROR_PAYMENT_METHOD);
+            }
+        }
+
         $checkoutData = [
             'event_id' => $event->id,
             'seller_firstname' => $params['contact']['firstname'],
@@ -60,7 +74,9 @@ class RegisterToEventUseCase implements UseCaseInterface
             'seller_email' => $params['contact']['email'],
             'user_id' => $params['user_id'] ?? null,
             'amount' => $amount,
-            'meta' => []
+            'meta' => $method === null ? [] : [
+                'payment_method' => ['id' => $method['id'], 'type' => $method['type'], 'title' => $method['title']],
+            ],
         ];
 
         try {
@@ -92,12 +108,16 @@ class RegisterToEventUseCase implements UseCaseInterface
                 $this->ticketRepository->updateParticipantCount($ticketId);
             }
 
-            $paymentType = $params['payment_type'] ?? 'helloasso';
+            // Nothing to pay: the registration is complete.
+            if ($amount === 0) {
+                $this->useCaseBus->execute('wolf-events.paid_checkout', ['id' => $checkout->id]);
+                return ['success' => true, 'payment_url' => null];
+            }
 
-            $response = $this->useCaseBus->execute('wolf-billing.create_payment', [
+            $payment = [
                 'amount' => $checkout->amount,
                 'currency' => 'EUR',
-                'payment_method' => $paymentType,
+                'payment_method' => $method === null ? ($params['payment_type'] ?? 'helloasso') : PaymentMethods::strategy($method),
                 'name' => 'Inscription à l\'événement ' . $event->title,
                 'payer' => [
                     'first_name' => $checkout->seller_firstname,
@@ -105,8 +125,15 @@ class RegisterToEventUseCase implements UseCaseInterface
                     'email' => $checkout->seller_email
                 ],
                 'return_url' => getenv('SITE_EVENT_RETURN_URL'),
-                'metadata' => ['external_id' => 'event:' . $checkout->id]
-            ]);
+                'metadata' => ['external_id' => 'event:' . $checkout->id],
+                // Shown on the check / bank transfer instructions page.
+                'reference' => 'EVT-' . $checkout->id,
+            ];
+            if ($method !== null && $method['type'] === PaymentMethods::CREDIT_CARD_X) {
+                $payment['items'] = PaymentMethods::installments($method, (int) $checkout->amount, time());
+            }
+
+            $response = $this->useCaseBus->execute('wolf-billing.create_payment', $payment);
 
             return [
                 'success' => true,

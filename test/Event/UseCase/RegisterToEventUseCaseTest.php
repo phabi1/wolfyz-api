@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Test\Event\UseCase;
+
+use App\Core\Entity\EntityManager;
+use App\Core\Entity\EntityRepositoryInterface;
+use App\Core\UseCase\UseCaseBus;
+use App\Event\Entity\Repository\EventRepository;
+use App\Event\Entity\Repository\TicketRepository;
+use App\Event\UseCase\Registration\RegisterToEventUseCase;
+use PHPUnit\Framework\TestCase;
+
+class RegisterToEventUseCaseTest extends TestCase
+{
+    private array $calls = [];
+    private array $checkouts = [];
+
+    public function testPayWithTheChosenMethod(): void
+    {
+        $res = $this->useCase($this->methods())->execute($this->params(['payment_method' => 'check']));
+
+        $this->assertSame(['success' => true, 'payment_url' => 'https://pay.test'], $res);
+        [$name, $payment] = $this->calls[0];
+        $this->assertSame('wolf-billing.create_payment', $name);
+        $this->assertSame('check', $payment['payment_method']);
+        $this->assertSame(3000, $payment['amount']);
+        $this->assertSame('EVT-12', $payment['reference']);
+        $this->assertSame(['id' => 'check', 'type' => 'check', 'title' => 'Chèque'], $this->checkouts[0]['meta']['payment_method']);
+    }
+
+    public function testPayInInstallments(): void
+    {
+        $this->useCase($this->methods())->execute($this->params(['payment_method' => 'cb3']));
+
+        $payment = $this->calls[0][1];
+        $this->assertSame('multiplehelloasso', $payment['payment_method']);
+        $this->assertSame(3000, array_sum(array_column($payment['items'], 'amount')));
+        $this->assertCount(3, $payment['items']);
+    }
+
+    public function testUnknownMethodIsRefusedBeforeSaving(): void
+    {
+        try {
+            $this->useCase($this->methods())->execute($this->params(['payment_method' => 'cash']));
+            $this->fail('Exception expected');
+        } catch (\InvalidArgumentException $e) {
+            $this->assertSame(RegisterToEventUseCase::ERROR_PAYMENT_METHOD, $e->getMessage());
+        }
+        $this->assertSame([], $this->checkouts);
+        $this->assertSame([], $this->calls);
+    }
+
+    public function testEventWithoutMethodsKeepsHelloAsso(): void
+    {
+        $this->useCase([])->execute($this->params());
+
+        $this->assertSame('helloasso', $this->calls[0][1]['payment_method']);
+    }
+
+    public function testFreeRegistrationIsPaidWithoutPayment(): void
+    {
+        $res = $this->useCase($this->methods(), 0)->execute($this->params());
+
+        $this->assertSame(['success' => true, 'payment_url' => null], $res);
+        $this->assertSame([['wolf-events.paid_checkout', ['id' => 12]]], $this->calls);
+    }
+
+    private function methods(): array
+    {
+        $future = date('Y-m-d', strtotime('+1 month'));
+        $later = date('Y-m-d', strtotime('+2 months'));
+        return [
+            ['id' => 'cb3', 'title' => 'En 3 fois', 'type' => 'credit_card_x', 'options' => ['periods' => [date('Y-m-d'), $future, $later]]],
+            ['id' => 'check', 'title' => 'Chèque', 'type' => 'check'],
+        ];
+    }
+
+    private function params(array $extra = []): array
+    {
+        return $extra + [
+            'event_id' => 5,
+            'contact' => ['firstname' => 'Ada', 'lastname' => 'Lovelace', 'email' => 'ada@example.test'],
+            'participants' => [
+                ['firstname' => 'Ada', 'lastname' => 'Lovelace', 'ticket_id' => 1],
+                ['firstname' => 'Bob', 'lastname' => 'Lovelace', 'ticket_id' => 1],
+            ],
+        ];
+    }
+
+    private function useCase(array $methods, int $ticketAmount = 1500): RegisterToEventUseCase
+    {
+        $event = json_decode(json_encode(['id' => 5, 'title' => 'Stage', 'payment_methods' => $methods]));
+
+        $events = $this->createMock(EventRepository::class);
+        $events->method('findById')->willReturn($event);
+        $tickets = $this->createMock(TicketRepository::class);
+        $tickets->method('findByEventId')->willReturn([(object) ['id' => 1, 'amount' => $ticketAmount]]);
+
+        $checkouts = $this->createMock(EntityRepositoryInterface::class);
+        $checkouts->method('insert')->willReturnCallback(function (array $data) {
+            $this->checkouts[] = $data;
+            return (object) ($data + ['id' => 12]);
+        });
+        $participants = $this->createMock(EntityRepositoryInterface::class);
+        $participants->method('insert')->willReturn((object) ['id' => 1]);
+
+        $entityManager = $this->createMock(EntityManager::class);
+        $entityManager->method('getRepository')->willReturnMap([
+            ['wolf-events.participant', $participants],
+            ['wolf-events.checkout', $checkouts],
+            ['wolf-events.event', $events],
+            ['wolf-events.ticket', $tickets],
+        ]);
+
+        $bus = $this->createMock(UseCaseBus::class);
+        $bus->method('execute')->willReturnCallback(function (string $name, array $params) {
+            $this->calls[] = [$name, $params];
+            return ['redirect_url' => 'https://pay.test'];
+        });
+
+        return new RegisterToEventUseCase($entityManager, $bus);
+    }
+}
