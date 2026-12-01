@@ -23,15 +23,20 @@ class UpdateEventUseCase implements UseCaseInterface
 
     public function execute(array $params = [])
     {
-        $oldEvent = $this->eventRepository->find($params['id']);
+        $oldEvent = $this->eventRepository->findById($params['id']);
+        if (!$oldEvent) {
+            throw new \RuntimeException('Event not found');
+        }
 
         $newEvent = [];
 
         foreach ($params as $key => $value) {
-            if ($key === 'id' && $key === 'sessions' && $key === 'tickets') {
+            if (in_array($key, ['id', 'sessions', 'tickets', 'participant_fields'], true)) {
                 continue;
             }
-            if (isset($oldEvent->$key) && $oldEvent->$key != $value) {
+            // property_exists, not isset: a field that is null in the
+            // database (e.g. no payment methods yet) must still be updatable.
+            if (property_exists($oldEvent, $key) && $oldEvent->$key != $value) {
                 $newEvent[$key] = $value;
             }
         }
@@ -41,11 +46,11 @@ class UpdateEventUseCase implements UseCaseInterface
         }
 
         if (isset($params['sessions']) && !empty($params['sessions'])) {
-            $this->updateSessions($params['sessions'], $oldEvent->sessions, $oldEvent->id);
+            $this->updateSessions($params['sessions'], $this->sessionRepository->find(['event_id' => ['eq' => $oldEvent->id]]), $oldEvent->id);
         }
 
         if (isset($params['tickets']) && !empty($params['tickets'])) {
-            $this->updateTickets($params['tickets'], $oldEvent->tickets, $oldEvent->id);
+            $this->updateTickets($params['tickets'], $this->ticketRepository->find(['event_id' => ['eq' => $oldEvent->id]]), $oldEvent->id);
         }
 
         return $oldEvent->id;
@@ -55,7 +60,7 @@ class UpdateEventUseCase implements UseCaseInterface
     {
         foreach ($newSessions as $session) {
             if (isset($session['id'])) {
-                $oldSession = $this->sessionRepository->find($session['id']);
+                $oldSession = $this->sessionRepository->findById($session['id']);
                 $newSessionData = [];
 
                 foreach ($session as $key => $value) {
@@ -92,7 +97,7 @@ class UpdateEventUseCase implements UseCaseInterface
     {
         foreach ($newTickets as $ticket) {
             if (isset($ticket['id'])) {
-                $oldTicket = $this->ticketRepository->find($ticket['id']);
+                $oldTicket = $this->ticketRepository->findById($ticket['id']);
                 $newTicketData = [];
 
                 foreach ($ticket as $key => $value) {
