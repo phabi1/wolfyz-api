@@ -14,6 +14,13 @@ return array_merge(
         ]
     ),
     [
+        // Requests of the signed-in user ("Adhésions" section of the profile page of the website).
+        'membership-request-mine' => [
+            'path' => '/membership/me/requests',
+            'methods' => 'GET',
+            'controller' => [\App\Membership\Controller\RegistrationController::class, 'mine'],
+            'self' => true,
+        ],
         'membership-request-approve' => [
             'path' => '/membership/campaigns/{campaign_id}/requests/{request_id}/approve',
             'methods' => 'POST',

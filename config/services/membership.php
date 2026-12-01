@@ -476,6 +476,19 @@ return [
             ]
         ]
     ],
+    'wolf-memberships.use-case.get_user_requests' => [
+        'class' => \App\Membership\UseCase\Request\GetUserRequestsUseCase::class,
+        'arguments' => [
+            '@entity.manager',
+            '@parameters'
+        ],
+        'tags' => [
+            [
+                'name' => 'use-case',
+                'value' => 'wolf-memberships.get_user_requests'
+            ]
+        ]
+    ],
     'wolf-memberships.use-case.resend_payment' => [
         'class' => \App\Membership\UseCase\Request\ResendPaymentUseCase::class,
         'arguments' => [
