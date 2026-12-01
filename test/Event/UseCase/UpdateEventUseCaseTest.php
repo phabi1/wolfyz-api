@@ -4,6 +4,7 @@ namespace App\Test\Event\UseCase;
 
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\EntityRepositoryInterface;
+use App\Core\Entity\Exception\EntityValidationException;
 use App\Event\Entity\Repository\EventRepository;
 use App\Event\Entity\Repository\TicketRepository;
 use App\Event\UseCase\UpdateEventUseCase;
@@ -36,19 +37,38 @@ class UpdateEventUseCaseTest extends TestCase
 
     public function testNothingChanged(): void
     {
-        $this->useCase()->execute(['id' => 5, 'title' => 'Stage', 'participant_max' => 20]);
+        $this->useCase()->execute(['id' => 5, 'title' => 'Stage', 'participant_max' => 20, 'participant_nb' => 3]);
+
+        $this->assertSame([], $this->updates, 'participant_nb is never updated');
+    }
+
+    public function testUnchangedPaymentMethodsAreNotRewritten(): void
+    {
+        $methods = [['id' => 'check_1', 'title' => 'Chèque', 'type' => 'check']];
+        // Stored JSON is decoded as objects.
+        $stored = json_decode(json_encode($methods));
+
+        $this->useCase($stored)->execute(['id' => 5, 'payment_methods' => $methods]);
 
         $this->assertSame([], $this->updates);
     }
 
-    private function useCase(): UpdateEventUseCase
+    public function testInvalidPaymentMethodsAreRefused(): void
+    {
+        $this->expectException(EntityValidationException::class);
+
+        $this->useCase()->execute(['id' => 5, 'payment_methods' => [['id' => 'x', 'title' => 'X', 'type' => 'cash']]]);
+    }
+
+    private function useCase($paymentMethods = null): UpdateEventUseCase
     {
         $event = (object) [
             'id' => 5,
             'title' => 'Stage',
             'participant_max' => 20,
+            'participant_nb' => 12,
             'registration_start' => null,
-            'payment_methods' => null,
+            'payment_methods' => $paymentMethods,
         ];
 
         $events = $this->createMock(EventRepository::class);

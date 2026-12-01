@@ -2,6 +2,8 @@
 
 namespace App\Event\Model;
 
+use App\Core\Entity\Exception\EntityValidationException;
+
 /**
  * Payment methods of an event (event.payment_methods, configured in the club
  * app): [{id, title, type, options: {periods: ['YYYY-MM-DD', ...]}}].
@@ -36,7 +38,8 @@ final class PaymentMethods
 
         $res = [];
         foreach ($methods as $method) {
-            if (!is_array($method) || !isset(self::STRATEGIES[$method['type'] ?? ''])) {
+            $type = is_array($method) ? ($method['type'] ?? null) : null;
+            if (!is_string($type) || !isset(self::STRATEGIES[$type])) {
                 continue;
             }
             $res[] = [
@@ -45,6 +48,83 @@ final class PaymentMethods
                 'type' => $method['type'],
                 'options' => is_array($method['options'] ?? null) ? $method['options'] : [],
             ];
+        }
+        return $res;
+    }
+
+    /**
+     * Method chosen at registration. Without any id (website plugin older
+     * than the payment methods), the credit card one, else the first one.
+     * An unknown id gives null.
+     */
+    public static function choose(\stdClass $event, ?string $id): ?array
+    {
+        if ($id !== null && $id !== '') {
+            return self::find($event, $id);
+        }
+        $methods = self::of($event);
+        foreach ($methods as $method) {
+            if ($method['type'] === self::CREDIT_CARD) {
+                return $method;
+            }
+        }
+        return $methods[0] ?? null;
+    }
+
+    /**
+     * Checks the methods sent to save an event, and returns them cleaned.
+     *
+     * @throws EntityValidationException
+     */
+    public static function normalize($methods): array
+    {
+        $fail = function (string $message) {
+            throw new EntityValidationException('wolf-events.event', ['payment_methods' => $message]);
+        };
+
+        if ($methods === null) {
+            return [];
+        }
+        if (!is_array($methods) || !array_is_list($methods)) {
+            $fail('Payment methods must be a list.');
+        }
+
+        $res = [];
+        $ids = [];
+        foreach ($methods as $index => $method) {
+            $id = is_array($method) ? ($method['id'] ?? null) : null;
+            $title = is_array($method) ? ($method['title'] ?? null) : null;
+            $type = is_array($method) ? ($method['type'] ?? null) : null;
+            if (!is_string($id) || trim($id) === '' || isset($ids[$id])) {
+                $fail("Payment method $index: a unique id is required.");
+            }
+            if (!is_string($title) || trim($title) === '') {
+                $fail("Payment method $index: a title is required.");
+            }
+            if (!is_string($type) || !isset(self::STRATEGIES[$type])) {
+                $fail("Payment method $index: unknown type.");
+            }
+            $ids[$id] = true;
+
+            $clean = ['id' => $id, 'title' => trim($title), 'type' => $type];
+            if ($type === self::CREDIT_CARD_X) {
+                $periods = $method['options']['periods'] ?? null;
+                if (!is_array($periods)) {
+                    $fail("Payment method $index: installment dates are required.");
+                }
+                foreach ($periods as $period) {
+                    if (!is_string($period) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $period) || strtotime($period) === false) {
+                        $fail("Payment method $index: installment dates must be YYYY-MM-DD.");
+                    }
+                }
+                $periods = array_values(array_unique($periods));
+                sort($periods);
+                if (count($periods) < 2) {
+                    $fail("Payment method $index: at least 2 installment dates are required.");
+                }
+                $clean['options'] = ['periods' => $periods];
+            }
+            $res[] = $clean;
         }
         return $res;
     }

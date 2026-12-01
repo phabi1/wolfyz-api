@@ -50,6 +50,15 @@ class RegisterToEventUseCaseTest extends TestCase
         $this->assertSame([], $this->calls);
     }
 
+    public function testWithoutChosenMethodTheFirstOneIsUsed(): void
+    {
+        // Website plugin older than the payment methods: no payment_method.
+        $this->useCase($this->methods())->execute($this->params());
+
+        $this->assertSame('multiplehelloasso', $this->calls[0][1]['payment_method']);
+        $this->assertSame('cb3', $this->checkouts[0]['meta']['payment_method']['id']);
+    }
+
     public function testEventWithoutMethodsKeepsHelloAsso(): void
     {
         $this->useCase([])->execute($this->params());

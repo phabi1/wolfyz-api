@@ -10,6 +10,17 @@ return array_merge(
                 'id' => '[0-9]+',
             ],
         ],
+        // Payment received outside of HelloAsso (check, bank transfer).
+        'event-checkout-paid' => [
+            'path' => '/event/events/{id}/checkouts/{checkout_id}/paid',
+            'methods' => ['POST'],
+            'controller' => [\App\Event\Controller\CheckoutController::class, 'paid'],
+            'permission' => ['event.edit'],
+            'requirements' => [
+                'id' => '[0-9]+',
+                'checkout_id' => '[0-9]+',
+            ],
+        ],
     ],
     \App\Core\Rest\Routes::create(
         'event-event',

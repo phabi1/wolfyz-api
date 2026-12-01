@@ -61,7 +61,7 @@ class RegisterToEventUseCase implements UseCaseInterface
         $methods = PaymentMethods::of($event);
         $method = null;
         if ($amount > 0 && $methods !== []) {
-            $method = PaymentMethods::find($event, $params['payment_method'] ?? null);
+            $method = PaymentMethods::choose($event, $params['payment_method'] ?? null);
             if ($method === null) {
                 throw new \InvalidArgumentException(self::ERROR_PAYMENT_METHOD);
             }
