@@ -9,7 +9,8 @@ use App\Event\Entity\Repository\CheckoutRepositoryInterface;
 /**
  * Event registrations of a signed-in user ("My registrations" block of the
  * website): those made while signed in, or with their verified email.
- * Only what the user needs to see: no payment or participant form data.
+ * Only what the user needs to see: no payment or participant form data
+ * (the token of a registration still to pay, for its payment page).
  */
 class GetUserRegistrationsUseCase implements UseCaseInterface
 {
@@ -58,6 +59,9 @@ class GetUserRegistrationsUseCase implements UseCaseInterface
                 'status' => $checkout->status,
                 'amount' => $checkout->amount,
                 'payed_at' => $checkout->payed_at ?? null,
+                // Their own registration still to pay: the website links to
+                // its payment page.
+                'token' => $checkout->status === 'pending' && (int) $checkout->amount > 0 ? ($checkout->token ?? null) : null,
                 'event' => $event ? [
                     'id' => $event->id,
                     'title' => $event->title,

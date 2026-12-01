@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Test\Event\UseCase;
+
+use App\Core\Entity\EntityManager;
+use App\Core\Entity\EntityRepositoryInterface;
+use App\Core\UseCase\UseCaseBus;
+use App\Event\UseCase\Registration\CheckoutPaymentUseCase;
+use PHPUnit\Framework\TestCase;
+
+class CheckoutPaymentUseCaseTest extends TestCase
+{
+    private const TOKEN = '0123456789abcdef0123456789abcdef';
+
+    private array $calls = [];
+    private array $updates = [];
+
+    public function testPage(): void
+    {
+        $res = $this->useCase()->execute($this->params());
+
+        $this->assertSame('pending', $res['status']);
+        $this->assertSame(3000, $res['amount']);
+        $this->assertSame('EVT-12', $res['reference']);
+        $this->assertSame('Stage', $res['event']['title']);
+        $this->assertSame([['firstname' => 'Ada', 'lastname' => 'Lovelace', 'ticket' => 'Adulte']], $res['participants']);
+        $this->assertSame(['check'], array_column($res['payment_methods'], 'id'));
+        $this->assertSame([], $this->calls);
+    }
+
+    public function testWrongTokenOrEventIsNotFound(): void
+    {
+        $useCase = $this->useCase();
+
+        $this->assertSame(['error' => 'not_found'], $useCase->execute($this->params(['token' => 'other'])));
+        $this->assertSame(['error' => 'not_found'], $useCase->execute($this->params(['token' => ''])));
+        $this->assertSame(['error' => 'not_found'], $useCase->execute($this->params(['event_id' => 6])));
+        $this->assertSame(['error' => 'not_found'], $useCase->execute($this->params(['checkout_id' => 99])));
+        $this->assertSame(['error' => 'not_found'], $this->useCase(['token' => null])->execute($this->params()));
+        $this->assertSame([], $this->calls);
+    }
+
+    public function testPay(): void
+    {
+        $res = $this->useCase()->execute($this->params(['payment_method' => 'check']));
+
+        $this->assertSame(['redirect_url' => 'https://pay.test'], $res);
+        [$name, $params] = $this->calls[0];
+        $this->assertSame('wolf-events.start_checkout_payment', $name);
+        $this->assertSame('check', $params['method']['id']);
+        $this->assertSame(12, $params['checkout']->id);
+        $this->assertSame([12, ['meta' => [
+            'other' => 'kept',
+            'payment_method' => ['id' => 'check', 'type' => 'check', 'title' => 'Chèque'],
+        ]]], $this->updates[0]);
+    }
+
+    public function testPayNeedsAPendingRegistration(): void
+    {
+        $res = $this->useCase(['status' => 'paid'])->execute($this->params(['payment_method' => 'check']));
+
+        $this->assertSame(['error' => 'not_pending', 'status' => 'paid'], $res);
+        $this->assertSame([], $this->calls);
+    }
+
+    public function testPayRefusesAnUnknownMethod(): void
+    {
+        $res = $this->useCase()->execute($this->params(['payment_method' => 'cash']));
+
+        $this->assertSame(['error' => 'invalid_payment_method'], $res);
+        $this->assertSame([], $this->calls);
+    }
+
+    public function testEventWithoutMethodsPaysWithHelloAsso(): void
+    {
+        $this->useCase([], [])->execute($this->params(['payment_method' => null]));
+
+        $this->assertNull($this->calls[0][1]['method']);
+        $this->assertSame([], $this->updates);
+    }
+
+    private function params(array $extra = []): array
+    {
+        return $extra + ['event_id' => 5, 'checkout_id' => 12, 'token' => self::TOKEN];
+    }
+
+    private function useCase(array $checkout = [], ?array $methods = null): CheckoutPaymentUseCase
+    {
+        $checkout = (object) ($checkout + [
+            'id' => 12,
+            'event_id' => 5,
+            'token' => self::TOKEN,
+            'status' => 'pending',
+            'amount' => 3000,
+            'meta' => (object) ['other' => 'kept'],
+        ]);
+        $event = json_decode(json_encode([
+            'id' => 5,
+            'title' => 'Stage',
+            'payment_methods' => $methods ?? [['id' => 'check', 'title' => 'Chèque', 'type' => 'check']],
+        ]));
+
+        $checkouts = $this->createMock(EntityRepositoryInterface::class);
+        $checkouts->method('findById')->willReturnCallback(fn ($id) => (int) $id === 12 ? $checkout : null);
+        $checkouts->method('update')->willReturnCallback(function ($id, array $data) {
+            $this->updates[] = [$id, $data];
+            return (object) $data;
+        });
+        $events = $this->createMock(EntityRepositoryInterface::class);
+        $events->method('findById')->willReturnCallback(fn ($id) => (int) $id === 5 ? $event : null);
+        $participants = $this->createMock(EntityRepositoryInterface::class);
+        $participants->method('find')->willReturn([(object) ['firstname' => 'Ada', 'lastname' => 'Lovelace', 'ticket_id' => 1]]);
+        $tickets = $this->createMock(EntityRepositoryInterface::class);
+        $tickets->method('find')->willReturn([(object) ['id' => 1, 'title' => 'Adulte']]);
+
+        $entityManager = $this->createMock(EntityManager::class);
+        $entityManager->method('getRepository')->willReturnMap([
+            ['wolf-events.checkout', $checkouts],
+            ['wolf-events.event', $events],
+            ['wolf-events.participant', $participants],
+            ['wolf-events.ticket', $tickets],
+        ]);
+
+        $bus = $this->createMock(UseCaseBus::class);
+        $bus->method('execute')->willReturnCallback(function (string $name, array $params) {
+            $this->calls[] = [$name, $params];
+            return ['redirect_url' => 'https://pay.test'];
+        });
+
+        return new CheckoutPaymentUseCase($entityManager, $bus);
+    }
+}

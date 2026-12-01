@@ -7,9 +7,12 @@ use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
 use App\Event\Entity\Repository\EventRepository;
 use App\Event\Entity\Repository\TicketRepository;
+use App\Event\Model\PaymentMethods;
 
 class RegisterToEventUseCase implements UseCaseInterface
 {
+    public const ERROR_PAYMENT_METHOD = 'Invalid payment method';
+
     private $participantRepository;
 
     private $checkoutRepository;
@@ -53,14 +56,30 @@ class RegisterToEventUseCase implements UseCaseInterface
         }
         $amount = $this->calculateAmount($params['participants'], $ticketsById);
 
+        // Checked before anything is saved. Events without configured
+        // methods (created before they existed) keep the previous behaviour.
+        $methods = PaymentMethods::of($event);
+        $method = null;
+        if ($amount > 0 && $methods !== []) {
+            $method = PaymentMethods::choose($event, $params['payment_method'] ?? null);
+            if ($method === null) {
+                throw new \InvalidArgumentException(self::ERROR_PAYMENT_METHOD);
+            }
+        }
+
+        // Authorizes the payment page of the registration on the website.
+        $token = bin2hex(random_bytes(16));
         $checkoutData = [
             'event_id' => $event->id,
+            'token' => $token,
             'seller_firstname' => $params['contact']['firstname'],
             'seller_lastname' => $params['contact']['lastname'],
             'seller_email' => $params['contact']['email'],
             'user_id' => $params['user_id'] ?? null,
             'amount' => $amount,
-            'meta' => []
+            'meta' => $method === null ? [] : [
+                'payment_method' => ['id' => $method['id'], 'type' => $method['type'], 'title' => $method['title']],
+            ],
         ];
 
         try {
@@ -92,25 +111,26 @@ class RegisterToEventUseCase implements UseCaseInterface
                 $this->ticketRepository->updateParticipantCount($ticketId);
             }
 
-            $paymentType = $params['payment_type'] ?? 'helloasso';
+            // Nothing to pay: the registration is complete.
+            if ($amount === 0) {
+                $this->useCaseBus->execute('wolf-events.paid_checkout', ['id' => $checkout->id]);
+                return ['success' => true, 'payment_url' => null];
+            }
 
-            $response = $this->useCaseBus->execute('wolf-billing.create_payment', [
-                'amount' => $checkout->amount,
-                'currency' => 'EUR',
-                'payment_method' => $paymentType,
-                'name' => 'Inscription à l\'événement ' . $event->title,
-                'payer' => [
-                    'first_name' => $checkout->seller_firstname,
-                    'last_name' => $checkout->seller_lastname,
-                    'email' => $checkout->seller_email
-                ],
-                'return_url' => getenv('SITE_EVENT_RETURN_URL'),
-                'metadata' => ['external_id' => 'event:' . $checkout->id]
+            $response = $this->useCaseBus->execute('wolf-events.start_checkout_payment', [
+                'checkout' => $checkout,
+                'event' => $event,
+                'method' => $method,
+                'payment_type' => $params['payment_type'] ?? null,
             ]);
 
             return [
                 'success' => true,
-                'payment_url' => $response['redirect_url'] ?? null
+                'payment_url' => $response['redirect_url'] ?? null,
+                // To pay later from the payment page of the website (e.g.
+                // payment page left before paying).
+                'checkout_id' => (int) $checkout->id,
+                'token' => $token,
             ];
        } catch (\Exception $e) {
             throw new \Exception("Error during registration: " . $e->getMessage());

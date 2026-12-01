@@ -5,6 +5,7 @@ namespace App\Event\UseCase;
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
 use App\Event\Entity\Repository\TicketRepositoryInterface;
+use App\Event\Model\PaymentMethods;
 
 class CreateEventUseCase implements UseCaseInterface
 {
@@ -31,6 +32,7 @@ class CreateEventUseCase implements UseCaseInterface
             'registration_start' => $params['registration_start'] ?? null,
             'registration_end' => $params['registration_end'] ?? null,
             'participant_max' => $params['participant_max'] ?? null,
+            'payment_methods' => isset($params['payment_methods']) ? PaymentMethods::normalize($params['payment_methods']) : null,
             'participant_fields' => $params['participant_fields'] ?? []
         ];
 

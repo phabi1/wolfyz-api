@@ -3,6 +3,7 @@
 namespace App\Event\UseCase;
 
 use App\Core\Entity\EntityManager;
+use App\Core\Entity\Exception\EntityNotFoundException;
 use App\Core\UseCase\UseCaseInterface;
 use App\Event\Entity\Repository\CheckoutRepository;
 use App\Event\Model\CheckoutStatus;
@@ -28,8 +29,10 @@ class PaidCheckoutUseCase implements UseCaseInterface
         }
 
         $checkout = $this->checkoutRepository->findById($checkoutId);
-        if (!$checkout) {
-            throw new \Exception("Checkout not found");
+        // event_id: called for a given event (club app), the checkout must
+        // belong to it.
+        if (!$checkout || (isset($params['event_id']) && (int) $checkout->event_id !== (int) $params['event_id'])) {
+            throw new EntityNotFoundException('wolf-events.checkout', "Checkout not found");
         }
 
         if ($checkout->status === CheckoutStatus::PAID) {

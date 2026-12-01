@@ -3,6 +3,7 @@
 namespace App\Event\Controller;
 
 use App\Core\Mvc\Controller\ApiController;
+use App\Event\UseCase\Registration\CheckoutPaymentUseCase;
 use App\File\Presign\PresignedUrlService;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -106,6 +107,7 @@ class RegistrationController extends ApiController
                 'participants' => $participants,
                 'user_id' => $userId,
                 'message' => $data['message'] ?? null,
+                'payment_method' => isset($data['payment_method']) ? (string) $data['payment_method'] : null,
             ]);
 
             return [
@@ -118,6 +120,34 @@ class RegistrationController extends ApiController
         }
 
 
+    }
+
+    /**
+     * Payment page of a registration: GET (token in the query) what the page
+     * shows, POST (token and payment_method in the body) starts the payment.
+     */
+    public function paymentAction(Request $request)
+    {
+        $params = [
+            'event_id' => (int) $request->attributes->get('id'),
+            'checkout_id' => (int) $request->attributes->get('checkout_id'),
+        ];
+        if ($request->isMethod('POST')) {
+            $data = $request->getPayload()->all();
+            $params['token'] = is_string($data['token'] ?? null) ? $data['token'] : '';
+            $params['payment_method'] = is_string($data['payment_method'] ?? null) ? $data['payment_method'] : null;
+        } else {
+            $params['token'] = (string) $request->query->get('token', '');
+        }
+
+        $res = $this->useCaseBus('wolf-events.checkout_payment', $params);
+
+        return match ($res['error'] ?? null) {
+            CheckoutPaymentUseCase::ERROR_NOT_FOUND => new JsonResponse($res, 404),
+            CheckoutPaymentUseCase::ERROR_NOT_PENDING => new JsonResponse($res, 409),
+            CheckoutPaymentUseCase::ERROR_PAYMENT_METHOD => new JsonResponse($res, 400),
+            default => $res,
+        };
     }
 
     public function uploadFileAction(Request $request)

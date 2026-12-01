@@ -19,6 +19,7 @@ return [
                 'registration_end' => ['type' => Field::TYPE_DATETIME, 'nullable' => true],
                 'participant_nb' => ['type' => Field::TYPE_INTEGER, 'readonly' => true],
                 'participant_max' => ['type' => Field::TYPE_INTEGER, 'nullable' => true],
+                'payment_methods' => ['type' => Field::TYPE_JSON, 'nullable' => true],
             ],
             'relations' => [
                 'sessions' => ['type' => Relation::TYPE_ONE_TO_MANY, 'target_entity' => 'wolf-events.session', 'options' => ['join_field' => 'event_id']],
@@ -67,6 +68,8 @@ return [
                 'event_id' => ['type' => Field::TYPE_INTEGER, 'required' => true],
                 // Auth server user who registered while signed in on the website.
                 'user_id' => ['type' => Field::TYPE_STRING, 'nullable' => true],
+                // Secret of the payment page of the registration on the website.
+                'token' => ['type' => Field::TYPE_STRING, 'nullable' => true],
                 'amount' => ['type' => Field::TYPE_INTEGER, 'required' => true],
                 'seller_firstname' => ['type' => Field::TYPE_STRING, 'required' => true],
                 'seller_lastname' => ['type' => Field::TYPE_STRING, 'required' => true],

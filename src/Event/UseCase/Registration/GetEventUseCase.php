@@ -4,6 +4,7 @@ namespace App\Event\UseCase\Registration;
 
 use App\Core\Entity\EntityManager;
 use App\Core\UseCase\UseCaseInterface;
+use App\Event\Model\PaymentMethods;
 
 class GetEventUseCase implements UseCaseInterface
 {
@@ -61,6 +62,7 @@ class GetEventUseCase implements UseCaseInterface
                 'participant_max' => $event->participant_max
             ],
             'tickets' => $tickets,
+            'payment_methods' => PaymentMethods::forRegistration($event, time()),
         ];
     }
 }

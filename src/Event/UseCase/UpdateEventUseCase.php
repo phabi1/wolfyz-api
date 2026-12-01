@@ -5,6 +5,7 @@ namespace App\Event\UseCase;
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
 use App\Event\Entity\Repository\TicketRepositoryInterface;
+use App\Event\Model\PaymentMethods;
 
 class UpdateEventUseCase implements UseCaseInterface
 {
@@ -23,15 +24,30 @@ class UpdateEventUseCase implements UseCaseInterface
 
     public function execute(array $params = [])
     {
-        $oldEvent = $this->eventRepository->find($params['id']);
+        $oldEvent = $this->eventRepository->findById($params['id']);
+        if (!$oldEvent) {
+            throw new \RuntimeException('Event not found');
+        }
 
         $newEvent = [];
 
         foreach ($params as $key => $value) {
-            if ($key === 'id' && $key === 'sessions' && $key === 'tickets') {
+            // participant_nb is maintained by the registrations.
+            if (in_array($key, ['id', 'sessions', 'tickets', 'participant_fields', 'participant_nb'], true)) {
                 continue;
             }
-            if (isset($oldEvent->$key) && $oldEvent->$key != $value) {
+            if ($key === 'payment_methods') {
+                $value = PaymentMethods::normalize($value);
+                // Stored JSON is decoded as objects: compare as arrays.
+                $old = json_decode(json_encode($oldEvent->payment_methods ?? []), true);
+                if ($old != $value) {
+                    $newEvent[$key] = $value;
+                }
+                continue;
+            }
+            // property_exists, not isset: a field that is null in the
+            // database (e.g. no payment methods yet) must still be updatable.
+            if (property_exists($oldEvent, $key) && $oldEvent->$key != $value) {
                 $newEvent[$key] = $value;
             }
         }
@@ -41,11 +57,11 @@ class UpdateEventUseCase implements UseCaseInterface
         }
 
         if (isset($params['sessions']) && !empty($params['sessions'])) {
-            $this->updateSessions($params['sessions'], $oldEvent->sessions, $oldEvent->id);
+            $this->updateSessions($params['sessions'], $this->sessionRepository->find(['event_id' => ['eq' => $oldEvent->id]]), $oldEvent->id);
         }
 
         if (isset($params['tickets']) && !empty($params['tickets'])) {
-            $this->updateTickets($params['tickets'], $oldEvent->tickets, $oldEvent->id);
+            $this->updateTickets($params['tickets'], $this->ticketRepository->find(['event_id' => ['eq' => $oldEvent->id]]), $oldEvent->id);
         }
 
         return $oldEvent->id;
@@ -55,14 +71,14 @@ class UpdateEventUseCase implements UseCaseInterface
     {
         foreach ($newSessions as $session) {
             if (isset($session['id'])) {
-                $oldSession = $this->sessionRepository->find($session['id']);
+                $oldSession = $this->sessionRepository->findById($session['id']);
                 $newSessionData = [];
 
                 foreach ($session as $key => $value) {
                     if ($key === 'id') {
                         continue;
                     }
-                    if (isset($oldSession->$key) && $oldSession->$key != $value) {
+                    if (property_exists($oldSession, $key) && $oldSession->$key != $value) {
                         $newSessionData[$key] = $value;
                     }
                 }
@@ -92,14 +108,14 @@ class UpdateEventUseCase implements UseCaseInterface
     {
         foreach ($newTickets as $ticket) {
             if (isset($ticket['id'])) {
-                $oldTicket = $this->ticketRepository->find($ticket['id']);
+                $oldTicket = $this->ticketRepository->findById($ticket['id']);
                 $newTicketData = [];
 
                 foreach ($ticket as $key => $value) {
                     if ($key === 'id') {
                         continue;
                     }
-                    if (isset($oldTicket->$key) && $oldTicket->$key != $value) {
+                    if (property_exists($oldTicket, $key) && $oldTicket->$key != $value) {
                         $newTicketData[$key] = $value;
                     }
                 }
