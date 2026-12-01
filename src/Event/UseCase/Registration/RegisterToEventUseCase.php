@@ -67,8 +67,11 @@ class RegisterToEventUseCase implements UseCaseInterface
             }
         }
 
+        // Authorizes the payment page of the registration on the website.
+        $token = bin2hex(random_bytes(16));
         $checkoutData = [
             'event_id' => $event->id,
+            'token' => $token,
             'seller_firstname' => $params['contact']['firstname'],
             'seller_lastname' => $params['contact']['lastname'],
             'seller_email' => $params['contact']['email'],
@@ -114,30 +117,20 @@ class RegisterToEventUseCase implements UseCaseInterface
                 return ['success' => true, 'payment_url' => null];
             }
 
-            $payment = [
-                'amount' => $checkout->amount,
-                'currency' => 'EUR',
-                'payment_method' => $method === null ? ($params['payment_type'] ?? 'helloasso') : PaymentMethods::strategy($method),
-                'name' => 'Inscription à l\'événement ' . $event->title,
-                'payer' => [
-                    'first_name' => $checkout->seller_firstname,
-                    'last_name' => $checkout->seller_lastname,
-                    'email' => $checkout->seller_email
-                ],
-                'return_url' => getenv('SITE_EVENT_RETURN_URL'),
-                'metadata' => ['external_id' => 'event:' . $checkout->id],
-                // Shown on the check / bank transfer instructions page.
-                'reference' => 'EVT-' . $checkout->id,
-            ];
-            if ($method !== null && $method['type'] === PaymentMethods::CREDIT_CARD_X) {
-                $payment['items'] = PaymentMethods::installments($method, (int) $checkout->amount, time());
-            }
-
-            $response = $this->useCaseBus->execute('wolf-billing.create_payment', $payment);
+            $response = $this->useCaseBus->execute('wolf-events.start_checkout_payment', [
+                'checkout' => $checkout,
+                'event' => $event,
+                'method' => $method,
+                'payment_type' => $params['payment_type'] ?? null,
+            ]);
 
             return [
                 'success' => true,
-                'payment_url' => $response['redirect_url'] ?? null
+                'payment_url' => $response['redirect_url'] ?? null,
+                // To pay later from the payment page of the website (e.g.
+                // payment page left before paying).
+                'checkout_id' => (int) $checkout->id,
+                'token' => $token,
             ];
        } catch (\Exception $e) {
             throw new \Exception("Error during registration: " . $e->getMessage());

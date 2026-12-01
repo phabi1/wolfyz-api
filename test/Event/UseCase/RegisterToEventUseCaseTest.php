@@ -8,6 +8,7 @@ use App\Core\UseCase\UseCaseBus;
 use App\Event\Entity\Repository\EventRepository;
 use App\Event\Entity\Repository\TicketRepository;
 use App\Event\UseCase\Registration\RegisterToEventUseCase;
+use App\Event\UseCase\Registration\StartCheckoutPaymentUseCase;
 use PHPUnit\Framework\TestCase;
 
 class RegisterToEventUseCaseTest extends TestCase
@@ -19,7 +20,9 @@ class RegisterToEventUseCaseTest extends TestCase
     {
         $res = $this->useCase($this->methods())->execute($this->params(['payment_method' => 'check']));
 
-        $this->assertSame(['success' => true, 'payment_url' => 'https://pay.test'], $res);
+        $token = $this->checkouts[0]['token'];
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $token);
+        $this->assertSame(['success' => true, 'payment_url' => 'https://pay.test', 'checkout_id' => 12, 'token' => $token], $res);
         [$name, $payment] = $this->calls[0];
         $this->assertSame('wolf-billing.create_payment', $name);
         $this->assertSame('check', $payment['payment_method']);
@@ -122,7 +125,11 @@ class RegisterToEventUseCaseTest extends TestCase
         ]);
 
         $bus = $this->createMock(UseCaseBus::class);
-        $bus->method('execute')->willReturnCallback(function (string $name, array $params) {
+        $bus->method('execute')->willReturnCallback(function (string $name, array $params) use (&$bus) {
+            // The real payment start: the calls recorded are the billing ones.
+            if ($name === 'wolf-events.start_checkout_payment') {
+                return (new StartCheckoutPaymentUseCase($bus))->execute($params);
+            }
             $this->calls[] = [$name, $params];
             return ['redirect_url' => 'https://pay.test'];
         });

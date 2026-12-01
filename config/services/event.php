@@ -120,6 +120,22 @@
         ],
         'shared' => false
     ],
+    'wolf-events.use-case.start_checkout_payment' => [
+        'class' => \App\Event\UseCase\Registration\StartCheckoutPaymentUseCase::class,
+        'arguments' => ['@use-case-bus'],
+        'tags' => [
+            ['name' => 'use-case', 'value' => 'wolf-events.start_checkout_payment']
+        ],
+        'shared' => false
+    ],
+    'wolf-events.use-case.checkout_payment' => [
+        'class' => \App\Event\UseCase\Registration\CheckoutPaymentUseCase::class,
+        'arguments' => ['@entity.manager', '@use-case-bus'],
+        'tags' => [
+            ['name' => 'use-case', 'value' => 'wolf-events.checkout_payment']
+        ],
+        'shared' => false
+    ],
     'wolf-events.use-case.paid_checkout' => [
         'class' => \App\Event\UseCase\PaidCheckoutUseCase::class,
         'arguments' => ['@entity.manager'],

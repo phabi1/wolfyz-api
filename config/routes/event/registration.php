@@ -37,6 +37,17 @@ return [
             'id' => '\d+'
         ]
     ],
+    // Payment page of a registration on the website (authorized by its token).
+    'event-registration-payment' => [
+        'path' => '/event/registration/{id}/checkouts/{checkout_id}/payment',
+        'controller' => [RegistrationController::class, 'payment'],
+        'permission' => ['event.registration'],
+        'methods' => ['GET', 'POST'],
+        'requirements' => [
+            'id' => '\d+',
+            'checkout_id' => '\d+',
+        ]
+    ],
     'event-registration-upload-file' => [
         'path' => '/event/registration/{id}/upload-file',
         'controller' => [RegistrationController::class, 'uploadFile'],
