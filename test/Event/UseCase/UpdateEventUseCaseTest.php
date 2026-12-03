@@ -53,6 +53,25 @@ class UpdateEventUseCaseTest extends TestCase
         $this->assertSame([], $this->updates);
     }
 
+    public function testEventType(): void
+    {
+        $this->useCase()->execute(['id' => 5, 'event_type' => 'competition']);
+        $this->assertSame([[5, ['event_type' => 'competition']]], $this->updates);
+    }
+
+    public function testEmptyEventTypeIsOther(): void
+    {
+        $this->useCase()->execute(['id' => 5, 'event_type' => '']);
+        $this->assertSame([], $this->updates, 'already "other"');
+    }
+
+    public function testUnknownEventTypeIsRefused(): void
+    {
+        $this->expectException(EntityValidationException::class);
+
+        $this->useCase()->execute(['id' => 5, 'event_type' => 'party']);
+    }
+
     public function testInvalidPaymentMethodsAreRefused(): void
     {
         $this->expectException(EntityValidationException::class);
@@ -68,6 +87,7 @@ class UpdateEventUseCaseTest extends TestCase
             'participant_max' => 20,
             'participant_nb' => 12,
             'registration_start' => null,
+            'event_type' => 'other',
             'payment_methods' => $paymentMethods,
         ];
 

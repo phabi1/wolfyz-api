@@ -5,6 +5,7 @@ namespace App\Event\UseCase;
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
 use App\Event\Entity\Repository\TicketRepositoryInterface;
+use App\Event\Model\EventType;
 use App\Event\Model\PaymentMethods;
 
 class CreateEventUseCase implements UseCaseInterface
@@ -26,6 +27,7 @@ class CreateEventUseCase implements UseCaseInterface
     {
         $data = [
             'title' => $params['title'] ?? 'Untitled Event',
+            'event_type' => EventType::normalize($params['event_type'] ?? null),
             'slug' => $params['slug'] ?? null,
             'event_start' => $params['event_start'],
             'event_end' => $params['event_end'],
