@@ -5,6 +5,7 @@ namespace App\Event\UseCase\Registration;
 use App\Core\UseCase\UseCaseBus;
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
+use App\Core\Helper\PhoneHelper;
 use App\Event\Entity\Repository\EventRepository;
 use App\Event\Entity\Repository\TicketRepository;
 use App\Event\Model\PaymentMethods;
@@ -23,8 +24,11 @@ class RegisterToEventUseCase implements UseCaseInterface
 
     private TicketRepository $ticketRepository;
 
-    public function __construct(EntityManager $entityManager, UseCaseBus $useCaseBus)
+    private PhoneHelper $phoneHelper;
+
+    public function __construct(EntityManager $entityManager, UseCaseBus $useCaseBus, PhoneHelper $phoneHelper)
     {
+        $this->phoneHelper = $phoneHelper;
 
         $this->participantRepository = $entityManager->getRepository('wolf-events.participant');
         $this->checkoutRepository = $entityManager->getRepository('wolf-events.checkout');
@@ -75,6 +79,7 @@ class RegisterToEventUseCase implements UseCaseInterface
             'seller_firstname' => $params['contact']['firstname'],
             'seller_lastname' => $params['contact']['lastname'],
             'seller_email' => $params['contact']['email'],
+            'seller_phone' => $this->phoneHelper->sanitize($params['contact']['phone'] ?? null),
             'user_id' => $params['user_id'] ?? null,
             'amount' => $amount,
             'meta' => $method === null ? [] : [

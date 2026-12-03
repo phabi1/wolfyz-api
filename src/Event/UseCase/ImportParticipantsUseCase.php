@@ -4,6 +4,7 @@ namespace App\Event\UseCase;
 
 use App\Core\Entity\EntityManager;
 use App\Core\Helper\NameHelper;
+use App\Core\Helper\PhoneHelper;
 use App\Core\UseCase\UseCaseInterface;
 use App\Event\Entity\Repository\EventRepository;
 use App\Event\Entity\Repository\TicketRepository;
@@ -24,7 +25,7 @@ use App\Event\Model\CheckoutStatus;
  *     'fields' => array, values keyed by participant field id,
  *     'status' => 'paid'|'pending' (default paid),
  *     'paid_at' => ?int timestamp,
- *     'payer' => ['firstname' => ?string, 'lastname' => ?string, 'email' => ?string],
+ *     'payer' => ['firstname' => ?string, 'lastname' => ?string, 'email' => ?string, 'phone' => ?string],
  *   ]
  *
  * A participant already registered to the event (same first and last name,
@@ -41,10 +42,12 @@ class ImportParticipantsUseCase implements UseCaseInterface
     private $participantRepository;
     private $checkoutRepository;
     private NameHelper $nameHelper;
+    private PhoneHelper $phoneHelper;
 
-    public function __construct(EntityManager $entityManager, NameHelper $nameHelper)
+    public function __construct(EntityManager $entityManager, NameHelper $nameHelper, PhoneHelper $phoneHelper)
     {
         $this->nameHelper = $nameHelper;
+        $this->phoneHelper = $phoneHelper;
 
         $eventRepository = $entityManager->getRepository('wolf-events.event');
         if (!($eventRepository instanceof EventRepository)) {
@@ -179,6 +182,7 @@ class ImportParticipantsUseCase implements UseCaseInterface
             'seller_firstname' => $this->formatFirstname($payer['firstname'] ?? '') ?: $first['firstname'],
             'seller_lastname' => $this->formatLastname($payer['lastname'] ?? '') ?: $first['lastname'],
             'seller_email' => trim((string) ($payer['email'] ?? '')),
+            'seller_phone' => $this->phoneHelper->sanitize(isset($payer['phone']) ? (string) $payer['phone'] : null),
             'status' => $first['status'],
             'payed_at' => $paid ? ($first['paid_at'] ?? time()) : null,
             'meta' => $meta,

@@ -47,6 +47,11 @@ class PrintParticipantsUseCaseTest extends TestCase
         // Registrations older than the configurable fields.
         $this->assertSame('0611111111', $list->phoneOf((object) ['fields' => (object) ['telephone' => '0611111111']]));
         $this->assertSame('', $list->phoneOf((object) ['fields' => null]));
+
+        // The payer's phone first: the one to call for a child.
+        $list->setPayerPhones([12 => '+33700000000', 13 => null]);
+        $this->assertSame('+33700000000', $list->phoneOf((object) ['checkout_id' => 12, 'fields' => (object) ['7' => '0600000000']]));
+        $this->assertSame('0600000000', $list->phoneOf((object) ['checkout_id' => 13, 'fields' => (object) ['7' => '0600000000']]));
     }
 
     private function useCase(array $sessions): PrintParticipantsUseCase
@@ -63,12 +68,16 @@ class PrintParticipantsUseCaseTest extends TestCase
         $fields = $this->createMock(EntityRepositoryInterface::class);
         $fields->method('find')->willReturn([(object) ['id' => 7, 'type' => 'phone']]);
 
+        $checkouts = $this->createMock(EntityRepositoryInterface::class);
+        $checkouts->method('find')->willReturn([(object) ['id' => 12, 'seller_phone' => '+33700000000']]);
+
         $entityManager = $this->createMock(EntityManager::class);
         $entityManager->method('getRepository')->willReturnMap([
             ['wolf-events.event', $events],
             ['wolf-events.session', $sessionRepository],
             ['wolf-events.participant', $participants],
             ['wolf-events.participant-field', $fields],
+            ['wolf-events.checkout', $checkouts],
         ]);
 
         return new PrintParticipantsUseCase($entityManager);

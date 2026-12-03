@@ -29,12 +29,15 @@ class PrintParticipantsUseCase implements UseCaseInterface
 
     private $participantFieldRepository;
 
+    private $checkoutRepository;
+
     public function __construct(EntityManager $entityManager)
     {
         $this->eventRepository = $entityManager->getRepository('wolf-events.event');
         $this->participantRepository = $entityManager->getRepository('wolf-events.participant');
         $this->sessionRepository = $entityManager->getRepository('wolf-events.session');
         $this->participantFieldRepository = $entityManager->getRepository('wolf-events.participant-field');
+        $this->checkoutRepository = $entityManager->getRepository('wolf-events.checkout');
     }
 
     public function execute(array $params = [])
@@ -58,6 +61,11 @@ class PrintParticipantsUseCase implements UseCaseInterface
             }
         }
 
+        $payerPhones = [];
+        foreach ($this->checkoutRepository->find(['event_id' => ['eq' => $eventId]]) as $checkout) {
+            $payerPhones[$checkout->id] = $checkout->seller_phone ?? null;
+        }
+
         $participants = $this->participantRepository->findByEventId($eventId);
 
         usort($participants, function ($a, $b) {
@@ -69,6 +77,7 @@ class PrintParticipantsUseCase implements UseCaseInterface
         $pdf->setSessions($sessionHeaders);
         $pdf->setTitle($event->title);
         $pdf->setPhoneFieldId($phoneFieldId);
+        $pdf->setPayerPhones($payerPhones);
         
         $pdfContent = $pdf->render();
         return [

@@ -75,6 +75,7 @@ return [
                 'seller_firstname' => ['type' => Field::TYPE_STRING, 'required' => true],
                 'seller_lastname' => ['type' => Field::TYPE_STRING, 'required' => true],
                 'seller_email' => ['type' => Field::TYPE_STRING, 'required' => true],
+                'seller_phone' => ['type' => Field::TYPE_STRING, 'nullable' => true],
                 'status' => [
                     'type' => Field::TYPE_STRING,
                     'required' => true,

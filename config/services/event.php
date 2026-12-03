@@ -114,7 +114,7 @@
     ],
     'wolf-events.use-case.register_to_event' => [
         'class' => \App\Event\UseCase\Registration\RegisterToEventUseCase::class,
-        'arguments' => ['@entity.manager', '@use-case-bus'],
+        'arguments' => ['@entity.manager', '@use-case-bus', '@helper.phone'],
         'tags' => [
             ['name' => 'use-case', 'value' => 'wolf-events.register_to_event']
         ],
@@ -162,7 +162,7 @@
     ],
     'wolf-events.use-case.import_participants' => [
         'class' => \App\Event\UseCase\ImportParticipantsUseCase::class,
-        'arguments' => ['@entity.manager', '@helper.name'],
+        'arguments' => ['@entity.manager', '@helper.name', '@helper.phone'],
         'tags' => [
             ['name' => 'use-case', 'value' => 'wolf-events.import_participants']
         ],

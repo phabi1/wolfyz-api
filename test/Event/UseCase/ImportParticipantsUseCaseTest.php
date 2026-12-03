@@ -5,6 +5,7 @@ namespace App\Test\Event\UseCase;
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Helper\NameHelper;
+use App\Core\Helper\PhoneHelper;
 use App\Event\Entity\Repository\EventRepository;
 use App\Event\Entity\Repository\ParticipantRepository;
 use App\Event\Entity\Repository\TicketRepository;
@@ -37,6 +38,7 @@ class ImportParticipantsUseCaseTest extends TestCase
         $this->assertSame(['Lina', 'MARTIN'], [$this->participants[0]['firstname'], $this->participants[0]['lastname']]);
         $this->assertSame(['Jean Marie', 'DE LUCCA'], [$this->participants[2]['firstname'], $this->participants[2]['lastname']]);
         $this->assertSame('MARTIN', $this->checkouts[0]['seller_lastname']);
+        $this->assertSame('+33600000000', $this->checkouts[0]['seller_phone']);
         $this->assertSame(['3' => '0600000000'], $this->participants[0]['fields']);
     }
 
@@ -73,7 +75,7 @@ class ImportParticipantsUseCaseTest extends TestCase
             'lastname' => $lastname,
             'ticket_id' => $ticketId,
             'fields' => ['3' => '0600000000'],
-            'payer' => ['firstname' => 'Sarah', 'lastname' => 'Martin', 'email' => 'payer@example.test'],
+            'payer' => ['firstname' => 'Sarah', 'lastname' => 'Martin', 'email' => 'payer@example.test', 'phone' => ' +33 6 00 00  00 00 '],
         ];
     }
 
@@ -110,6 +112,6 @@ class ImportParticipantsUseCaseTest extends TestCase
             ['wolf-events.ticket', $tickets],
         ]);
 
-        return new ImportParticipantsUseCase($entityManager, new NameHelper());
+        return new ImportParticipantsUseCase($entityManager, new NameHelper(), new PhoneHelper());
     }
 }

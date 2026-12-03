@@ -4,6 +4,7 @@ namespace App\Test\Event\UseCase;
 
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\EntityRepositoryInterface;
+use App\Core\Helper\PhoneHelper;
 use App\Core\UseCase\UseCaseBus;
 use App\Event\Entity\Repository\EventRepository;
 use App\Event\Entity\Repository\TicketRepository;
@@ -29,6 +30,7 @@ class RegisterToEventUseCaseTest extends TestCase
         $this->assertSame(3000, $payment['amount']);
         $this->assertSame('EVT-12', $payment['reference']);
         $this->assertSame(['id' => 'check', 'type' => 'check', 'title' => 'Chèque'], $this->checkouts[0]['meta']['payment_method']);
+        $this->assertSame('+33612345678', $this->checkouts[0]['seller_phone']);
     }
 
     public function testPayInInstallments(): void
@@ -91,7 +93,7 @@ class RegisterToEventUseCaseTest extends TestCase
     {
         return $extra + [
             'event_id' => 5,
-            'contact' => ['firstname' => 'Ada', 'lastname' => 'Lovelace', 'email' => 'ada@example.test'],
+            'contact' => ['firstname' => 'Ada', 'lastname' => 'Lovelace', 'email' => 'ada@example.test', 'phone' => '06 12 34 56 78'],
             'participants' => [
                 ['firstname' => 'Ada', 'lastname' => 'Lovelace', 'ticket_id' => 1],
                 ['firstname' => 'Bob', 'lastname' => 'Lovelace', 'ticket_id' => 1],
@@ -134,6 +136,6 @@ class RegisterToEventUseCaseTest extends TestCase
             return ['redirect_url' => 'https://pay.test'];
         });
 
-        return new RegisterToEventUseCase($entityManager, $bus);
+        return new RegisterToEventUseCase($entityManager, $bus, new PhoneHelper());
     }
 }

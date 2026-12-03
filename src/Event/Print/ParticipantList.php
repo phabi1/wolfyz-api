@@ -26,6 +26,15 @@ class ParticipantList
     /** Participant field (type "phone") whose value is printed. */
     private $phoneFieldId = null;
 
+    /** Phone of the payer of each registration: checkout id => phone. */
+    private $payerPhones = [];
+
+    public function setPayerPhones(array $payerPhones)
+    {
+        $this->payerPhones = $payerPhones;
+        return $this;
+    }
+
     public function setPhoneFieldId($phoneFieldId)
     {
         $this->phoneFieldId = $phoneFieldId;
@@ -33,11 +42,17 @@ class ParticipantList
     }
 
     /**
-     * Phone of a participant: values of the fields are keyed by field id
-     * ("telephone": registrations older than the configurable fields).
+     * Phone to call for a participant: the payer's, otherwise the phone field
+     * of the participant (values of the fields are keyed by field id,
+     * "telephone": registrations older than the configurable fields).
      */
     public function phoneOf($participant): string
     {
+        $payerPhone = $this->payerPhones[$participant->checkout_id ?? null] ?? null;
+        if (is_string($payerPhone) && $payerPhone !== '') {
+            return $payerPhone;
+        }
+
         $fields = (array) ($participant->fields ?? []);
         $phone = $this->phoneFieldId !== null ? ($fields[(string) $this->phoneFieldId] ?? null) : null;
         $phone = $phone ?? $fields['telephone'] ?? '';
