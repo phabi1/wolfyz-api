@@ -5,6 +5,7 @@ namespace App\Event\UseCase;
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
 use App\Event\Entity\Repository\TicketRepositoryInterface;
+use App\Event\Model\EventType;
 use App\Event\Model\PaymentMethods;
 
 class UpdateEventUseCase implements UseCaseInterface
@@ -35,6 +36,9 @@ class UpdateEventUseCase implements UseCaseInterface
             // participant_nb is maintained by the registrations.
             if (in_array($key, ['id', 'sessions', 'tickets', 'participant_fields', 'participant_nb'], true)) {
                 continue;
+            }
+            if ($key === 'event_type') {
+                $value = EventType::normalize($value);
             }
             if ($key === 'payment_methods') {
                 $value = PaymentMethods::normalize($value);

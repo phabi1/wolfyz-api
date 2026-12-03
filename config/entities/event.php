@@ -3,6 +3,7 @@
 use App\Core\Entity\Definition\Field;
 use App\Core\Entity\Definition\Relation;
 use App\Event\Model\CheckoutStatus;
+use App\Event\Model\EventType;
 
 return [
     'wolf-events.event' =>
@@ -12,7 +13,7 @@ return [
             'fields' => [
                 'id' => ['type' => Field::TYPE_INTEGER],
                 'title' => ['type' => Field::TYPE_STRING, 'required' => true],
-                'event_type' => ['type' => Field::TYPE_STRING],
+                'event_type' => ['type' => Field::TYPE_STRING, 'enum' => EventType::ALL, 'default' => EventType::OTHER],
                 'event_start' => ['type' => Field::TYPE_DATETIME, 'nullable' => true],
                 'event_end' => ['type' => Field::TYPE_DATETIME, 'nullable' => true],
                 'registration_start' => ['type' => Field::TYPE_DATETIME, 'nullable' => true],
