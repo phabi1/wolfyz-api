@@ -8,12 +8,7 @@ class RoutesFactory
 {
     public static function create()
     {
-        if (file_exists(CACHE_DIR . '/routes.php')) {
-            $routes = require CACHE_DIR . '/routes.php';
-        } else {
-            $routes = require APP_DIR . '/config/routes.php';
-            file_put_contents(CACHE_DIR . '/routes.php', '<?php return ' . var_export($routes, true) . ';');
-        }
+        $routes = \App\Core\PhpFileCache::remember('routes.php', fn () => require APP_DIR . '/config/routes.php');
 
         $collection = new RouteCollection();
         foreach ($routes as $name => $info) {
