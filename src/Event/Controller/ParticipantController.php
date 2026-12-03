@@ -4,6 +4,7 @@ namespace App\Event\Controller;
 
 use App\Core\Mvc\Controller\EntityController;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class ParticipantController extends EntityController
 {
@@ -39,14 +40,22 @@ class ParticipantController extends EntityController
         ]);
     }
 
+    /**
+     * Attendance list of the event, as a PDF: one line per participant, one
+     * column per session to tick.
+     */
     public function printAction(Request $request)
     {
         $eventId = (int) $request->attributes->get('event_id');
-        $res = $this->getService('use-case-bus')->execute('wolf-events.print_participants', ['eventId' => $eventId, 'days' => 5]);
-        header('Content-Type: application/pdf');
-        header('Content-Disposition: attachment;filename="' . $res['filename'] . '"');
+        $res = $this->useCaseBus('wolf-events.print_participants', ['eventId' => $eventId]);
 
-        echo base64_decode($res['pdf']);
-        exit;
+        $pdf = base64_decode($res['pdf']);
+        $response = new Response($pdf);
+        $response->headers->set('Content-Type', 'application/pdf');
+        $response->headers->set('Content-Disposition', 'attachment; filename="' . $res['filename'] . '"');
+        $response->headers->set('Content-Length', (string) strlen($pdf));
+        $response->headers->set('Cache-Control', 'no-cache, no-store, must-revalidate');
+        $response->headers->set('Access-Control-Expose-Headers', 'Content-Disposition');
+        return $response;
     }
 }

@@ -11,6 +11,16 @@ return array_merge(
                 'event_id' => '[0-9]+',
             ],
         ],
+        // Attendance list (PDF).
+        'event-participant-print' => [
+            'path' => '/event/events/{event_id}/participants/print',
+            'methods' => ['GET'],
+            'controller' => [\App\Event\Controller\ParticipantController::class, 'print'],
+            'permission' => ['event.view'],
+            'requirements' => [
+                'event_id' => '[0-9]+',
+            ],
+        ],
     ],
     \App\Core\Rest\Routes::create(
         'event-participant',
