@@ -160,6 +160,14 @@
         ],
         'shared' => false
     ],
+    'wolf-events.use-case.import_participants' => [
+        'class' => \App\Event\UseCase\ImportParticipantsUseCase::class,
+        'arguments' => ['@entity.manager', '@helper.name'],
+        'tags' => [
+            ['name' => 'use-case', 'value' => 'wolf-events.import_participants']
+        ],
+        'shared' => false
+    ],
     'wolf-events.use-case.create_participant' => [
         'class' => \App\Event\UseCase\CreateParticipantUseCase::class,
         'arguments' => ['@entity.manager'],

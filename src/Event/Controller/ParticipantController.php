@@ -25,6 +25,20 @@ class ParticipantController extends EntityController
         return $prepared;
     }
 
+    /**
+     * Body: {"rows": [...], "dry_run": bool}, see ImportParticipantsUseCase.
+     */
+    public function importAction(Request $request)
+    {
+        $payload = $request->getPayload()->all();
+
+        return $this->useCaseBus('wolf-events.import_participants', [
+            'event_id' => (int) $request->attributes->get('event_id'),
+            'rows' => $payload['rows'] ?? [],
+            'dry_run' => (bool) ($payload['dry_run'] ?? false),
+        ]);
+    }
+
     public function printAction(Request $request)
     {
         $eventId = (int) $request->attributes->get('event_id');

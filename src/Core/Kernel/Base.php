@@ -22,12 +22,7 @@ abstract class Base
 
     private function setupDependencyInjection()
     {
-        if (file_exists(CACHE_DIR . '/services.php')) {
-            $definitions = require CACHE_DIR . '/services.php';
-        } else {
-            $definitions = require APP_DIR . '/config/services.php';
-            file_put_contents(CACHE_DIR . '/services.php', '<?php return ' . var_export($definitions, true) . ';');
-        }
+        $definitions = \App\Core\PhpFileCache::remember('services.php', fn () => require APP_DIR . '/config/services.php');
 
         $container = new Di\Container($definitions);
         $this->container = $container;
