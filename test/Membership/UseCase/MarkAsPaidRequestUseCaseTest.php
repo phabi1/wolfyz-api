@@ -10,7 +10,8 @@ use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Events\EventDispatcher;
 use App\Core\Mail\Mailer;
 use App\Membership\Event\RequestStatusChangedEvent;
-use App\Membership\UseCase\MarkAsPaidRequestUseCase;
+use App\Membership\Request\Invoice;
+use App\Membership\UseCase\Request\MarkAsPaidRequestUseCase;
 use PHPUnit\Framework\TestCase;
 
 final class MarkAsPaidRequestUseCaseTest extends TestCase
@@ -66,11 +67,12 @@ final class MarkAsPaidRequestUseCaseTest extends TestCase
             ->method('sendMail')
             ->with(
                 'bob@example.com',
-                'wolf-membership:request-paid',
+                'membership/request-paid',
                 self::callback(function (array $vars): bool {
                     return $vars['campaignName'] === 'Summer Camp'
                         && $vars['request_id'] === 12
-                        && $vars['contactUrl'] === 'https://club.local/contact';
+                        && $vars['contactUrl'] === 'https://club.local/contact'
+                        && $vars['invoiceUrl'] === 'https://api.local/invoice/12';
                 })
             )
             ->willReturn(true);
@@ -78,7 +80,7 @@ final class MarkAsPaidRequestUseCaseTest extends TestCase
         $dispatcher->expects(self::once())
             ->method('dispatch')
             ->with(
-                'wolf_memberships_request_status_changed',
+                RequestStatusChangedEvent::EVENT,
                 self::callback(function ($event) use ($updatedRequest): bool {
                     return $event instanceof RequestStatusChangedEvent
                         && $event->getStatus() === 'paid'
@@ -86,7 +88,7 @@ final class MarkAsPaidRequestUseCaseTest extends TestCase
                 })
             );
 
-        $useCase = new MarkAsPaidRequestUseCase($entityManager, $mailer, $parameters, $dispatcher);
+        $useCase = new MarkAsPaidRequestUseCase($entityManager, $mailer, $parameters, $dispatcher, $this->createInvoice());
         self::assertSame([], $useCase->execute([
             'campaign_id' => 2,
             'request_id' => 12,
@@ -107,7 +109,8 @@ final class MarkAsPaidRequestUseCaseTest extends TestCase
             ),
             $this->createMock(Mailer::class),
             $this->createMock(Parameters::class),
-            $this->createMock(EventDispatcher::class)
+            $this->createMock(EventDispatcher::class),
+            $this->createMock(Invoice::class)
         );
 
         $this->expectException(\Exception::class);
@@ -152,18 +155,26 @@ final class MarkAsPaidRequestUseCaseTest extends TestCase
         $dispatcher->expects(self::once())
             ->method('dispatch')
             ->with(
-                'wolf_memberships_request_status_changed',
+                RequestStatusChangedEvent::EVENT,
                 self::callback(function ($event): bool {
                     return $event instanceof RequestStatusChangedEvent && $event->getStatus() === 'paid';
                 })
             );
 
-        $useCase = new MarkAsPaidRequestUseCase($entityManager, $mailer, $parameters, $dispatcher);
+        $useCase = new MarkAsPaidRequestUseCase($entityManager, $mailer, $parameters, $dispatcher, $this->createInvoice());
         self::assertSame([], $useCase->execute([
             'campaign_id' => 6,
             'request_id' => 15,
             'user_id' => 1,
         ]));
+    }
+
+    private function createInvoice(): Invoice
+    {
+        $invoice = $this->createMock(Invoice::class);
+        $invoice->method('url')->willReturnCallback(fn (\stdClass $request): string => 'https://api.local/invoice/' . $request->id);
+
+        return $invoice;
     }
 
     private function createEntityManager(

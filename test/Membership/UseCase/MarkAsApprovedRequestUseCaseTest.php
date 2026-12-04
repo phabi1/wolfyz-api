@@ -9,12 +9,15 @@ use App\Core\Entity\EntityManager;
 use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Events\EventDispatcher;
 use App\Core\Mail\Mailer;
+use App\Core\UseCase\UseCaseBus;
 use App\Membership\Event\RequestStatusChangedEvent;
-use App\Membership\UseCase\MarkAsApprovedRequestUseCase;
+use App\Membership\UseCase\Request\MarkAsApprovedRequestUseCase;
 use PHPUnit\Framework\TestCase;
 
 final class MarkAsApprovedRequestUseCaseTest extends TestCase
 {
+    private const PRICING_ITEMS = [['label' => 'Adhésion', 'amount' => 12000]];
+
     public function testExecuteApprovesRequestAndDispatchesEvent(): void
     {
         $requestRepository = $this->createMock(EntityRepositoryInterface::class);
@@ -46,7 +49,7 @@ final class MarkAsApprovedRequestUseCaseTest extends TestCase
             ->willReturn($request);
         $requestRepository->expects(self::once())
             ->method('update')
-            ->with(42, ['status' => 'approved'])
+            ->with(42, ['status' => 'approved', 'pricing_breakdown' => self::PRICING_ITEMS])
             ->willReturn($updatedRequest);
         $campaignRepository->expects(self::once())
             ->method('findById')
@@ -79,7 +82,7 @@ final class MarkAsApprovedRequestUseCaseTest extends TestCase
         $dispatcher->expects(self::once())
             ->method('dispatch')
             ->with(
-                'wolf_memberships_request_status_changed',
+                RequestStatusChangedEvent::EVENT,
                 self::callback(function ($event) use ($updatedRequest): bool {
                     return $event instanceof RequestStatusChangedEvent
                         && $event->getStatus() === 'approved'
@@ -87,7 +90,17 @@ final class MarkAsApprovedRequestUseCaseTest extends TestCase
                 })
             );
 
-        $useCase = new MarkAsApprovedRequestUseCase($entityManager, $mailer, $parameters, $dispatcher);
+        $useCaseBus = $this->createMock(UseCaseBus::class);
+        $useCaseBus->expects(self::once())
+            ->method('execute')
+            ->with('wolf-memberships.calculate_registration_total', [
+                'campaign_id' => 10,
+                'participants' => [],
+                'discount_amount' => 0,
+            ])
+            ->willReturn(['items' => self::PRICING_ITEMS]);
+
+        $useCase = new MarkAsApprovedRequestUseCase($entityManager, $mailer, $parameters, $dispatcher, $useCaseBus);
         self::assertSame([], $useCase->execute([
             'campaign_id' => 10,
             'request_id' => 42,
@@ -105,7 +118,8 @@ final class MarkAsApprovedRequestUseCaseTest extends TestCase
             ),
             $this->createMock(Mailer::class),
             $this->createMock(Parameters::class),
-            $this->createMock(EventDispatcher::class)
+            $this->createMock(EventDispatcher::class),
+            $this->createMock(UseCaseBus::class)
         );
 
         $this->expectException(\InvalidArgumentException::class);
@@ -148,13 +162,13 @@ final class MarkAsApprovedRequestUseCaseTest extends TestCase
         $dispatcher->expects(self::once())
             ->method('dispatch')
             ->with(
-                'wolf_memberships_request_status_changed',
+                RequestStatusChangedEvent::EVENT,
                 self::callback(function ($event): bool {
                     return $event instanceof RequestStatusChangedEvent && $event->getStatus() === 'approved';
                 })
             );
 
-        $useCase = new MarkAsApprovedRequestUseCase($entityManager, $mailer, $parameters, $dispatcher);
+        $useCase = new MarkAsApprovedRequestUseCase($entityManager, $mailer, $parameters, $dispatcher, $this->createMock(UseCaseBus::class));
         self::assertSame([], $useCase->execute([
             'campaign_id' => 3,
             'request_id' => 11,
