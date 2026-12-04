@@ -105,6 +105,17 @@ for a while. Later
 syncs keep the transferred files instead of the HelloAsso links. Run it after
 each sync.
 
+## Membership request emails
+
+Submitting or updating a membership request sends:
+
+- to the member, the confirmation ("Bienvenue !") with the link to edit the
+  request (`site_membership_request_edit_url`, required) and the club contact
+  address `contact_email` (`CONTACT_EMAIL`), also as its Reply-To;
+- to `contact_email`, the new request notice (Reply-To: the member), with a
+  link to the request in the club app when `club_url` (`CLUB_URL`) is set.
+  Without `contact_email`, no notice is sent.
+
 ## Tests
 
 ```sh

@@ -113,6 +113,13 @@ return [
             '@entity.manager',
         ]
     ],
+    'wolf-memberships.request.mails' => [
+        'class' => \App\Membership\Request\RequestMails::class,
+        'arguments' => [
+            '@mailer',
+            '@parameters'
+        ]
+    ],
     'wolf-memberships.request.invoice' => [
         'class' => \App\Membership\Request\Invoice::class,
         'arguments' => [
@@ -276,7 +283,7 @@ return [
         'class' => \App\Membership\UseCase\Request\RegisterToCampaignUseCase::class,
         'arguments' => [
             '@entity.manager',
-            '@mailer'
+            '@wolf-memberships.request.mails'
         ],
         'tags' => [
             [
@@ -289,7 +296,7 @@ return [
         'class' => \App\Membership\UseCase\Request\UpdateRequestUseCase::class,
         'arguments' => [
             '@entity.manager',
-            '@mailer'
+            '@wolf-memberships.request.mails'
         ],
         'tags' => [
             [

@@ -1,1 +1,1 @@
-New request
+Nouvelle demande d'adhésion

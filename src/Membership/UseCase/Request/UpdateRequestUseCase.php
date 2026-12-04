@@ -5,7 +5,7 @@ namespace App\Membership\UseCase\Request;
 use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
-use App\Core\Mail\Mailer;
+use App\Membership\Request\RequestMails;
 
 class UpdateRequestUseCase implements UseCaseInterface
 {
@@ -15,14 +15,14 @@ class UpdateRequestUseCase implements UseCaseInterface
 
     private EntityRepositoryInterface $requestLogRepository;
 
-    private Mailer $mailService;
+    private RequestMails $mails;
 
-    public function __construct(EntityManager $entityManager, Mailer $mailService)
+    public function __construct(EntityManager $entityManager, RequestMails $mails)
     {
         $this->campaignRepository = $entityManager->getRepository('wolf-memberships.campaign');
         $this->requestRepository = $entityManager->getRepository('wolf-memberships.request');
         $this->requestLogRepository = $entityManager->getRepository('wolf-memberships.request_log');
-        $this->mailService = $mailService;
+        $this->mails = $mails;
     }
 
     public function execute(array $params = []): array
@@ -82,44 +82,16 @@ class UpdateRequestUseCase implements UseCaseInterface
             'changed_by' => null,
         ]);
 
-        if ($this->sendConfirmationEmail($campaign, $request) === false) {
+        if ($this->mails->sendConfirmation($campaign, $request) === false) {
             throw new \Exception('Failed to send confirmation email.');
         }
 
-        if ($this->sendNewRequestEmail($campaign, $request) === false) {
+        if ($this->mails->sendNewRequest($campaign, $request) === false) {
             throw new \Exception('Failed to send new request email.');
         }
 
         return [
             'request_id' => $request->id,
         ];
-    }
-
-    private function buildEditUrl($campaign, $request): string
-    {
-        $pageId = get_option('wolf_membership_registration_page');
-
-        return get_permalink($pageId) . "?campaign_id={$campaign->id}&request_id={$request->id}&token={$request->token}";
-    }
-
-    private function sendConfirmationEmail($campaign, $request): bool
-    {
-        $email = $request->email;
-        $context = ['editUrl' => $this->buildEditUrl($campaign, $request)];
-        return $this->mailService->sendMail($email, 'wolf-membership:request-confirmation', $context);
-
-    }
-
-    private function sendNewRequestEmail($campaign, $request): bool
-    {
-        $email = 'phabi1@hotmail.fr';
-        $context = [
-            'campaignName' => $campaign->name,
-            'memberName' => $request->firstname . ' ' . $request->lastname,
-            'memberEmail' => $request->email,
-            'requestId' => $request->id,
-            'adminUrl' => admin_url('admin.php?page=wolf-membership-requests'),
-        ];
-        return $this->mailService->sendMail($email, 'wolf-membership:new-request', $context);
     }
 }
