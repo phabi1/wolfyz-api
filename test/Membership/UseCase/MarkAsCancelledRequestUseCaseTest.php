@@ -10,7 +10,7 @@ use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Events\EventDispatcher;
 use App\Core\Mail\Mailer;
 use App\Membership\Event\RequestStatusChangedEvent;
-use App\Membership\UseCase\MarkAsCancelledRequestUseCase;
+use App\Membership\UseCase\Request\MarkAsCancelledRequestUseCase;
 use PHPUnit\Framework\TestCase;
 
 final class MarkAsCancelledRequestUseCaseTest extends TestCase
@@ -72,7 +72,7 @@ final class MarkAsCancelledRequestUseCaseTest extends TestCase
         $dispatcher->expects(self::once())
             ->method('dispatch')
             ->with(
-                'wolf_memberships_request_status_changed',
+                RequestStatusChangedEvent::EVENT,
                 self::callback(function ($event) use ($updatedRequest): bool {
                     return $event instanceof RequestStatusChangedEvent
                         && $event->getStatus() === 'cancelled'
@@ -143,7 +143,7 @@ final class MarkAsCancelledRequestUseCaseTest extends TestCase
         $dispatcher->expects(self::once())
             ->method('dispatch')
             ->with(
-                'wolf_memberships_request_status_changed',
+                RequestStatusChangedEvent::EVENT,
                 self::callback(function ($event): bool {
                     return $event instanceof RequestStatusChangedEvent && $event->getStatus() === 'cancelled';
                 })

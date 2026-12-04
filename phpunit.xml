@@ -12,6 +12,7 @@
 	<testsuites>
 		<testsuite name="API Test Suite">
 			<directory>test</directory>
+			<exclude>test/Integration</exclude>
 		</testsuite>
 		<testsuite name="Integration">
 			<directory>test/Integration</directory>
