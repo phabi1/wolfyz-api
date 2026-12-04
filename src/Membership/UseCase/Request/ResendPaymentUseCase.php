@@ -15,7 +15,7 @@ class ResendPaymentUseCase implements UseCaseInterface
     private EntityRepositoryInterface $requestEntityRepository;
     private EntityRepositoryInterface $requestLogEntityRepository;
     private Mailer $mailService;
-    private string $paymentPageUrl;
+    private ?string $paymentPageUrl;
 
     public function __construct(EntityManager $entityManager, Mailer $mailService, Parameters $parameters)
     {
@@ -23,7 +23,7 @@ class ResendPaymentUseCase implements UseCaseInterface
         $this->requestEntityRepository = $entityManager->getRepository('wolf-memberships.request');
         $this->requestLogEntityRepository = $entityManager->getRepository('wolf-memberships.request_log');
         $this->mailService = $mailService;
-        $this->paymentPageUrl = $parameters->get('site_membership_request_payment_url');
+        $this->paymentPageUrl = $parameters->get('site_membership_request_payment_url') ?: null;
     }
 
     public function execute(array $params = [])
@@ -48,34 +48,37 @@ class ResendPaymentUseCase implements UseCaseInterface
 
         $paymentUrl = $this->buildPaymentUrl($campaign->id, $request);
 
-         try {
+        try {
             $this->mailService->sendMail(
                 $request->email,
-                'wolf-membership:request-resend-payment',
+                'membership/request-resend-payment',
                 [
                     'firstname' => $request->firstname,
                     'lastname' => $request->lastname,
                     'campaignName' => $campaign->title,
                     'request_id' => $requestId,
-                    'paymentUrl' => $paymentUrl ?? null,
+                    'paymentUrl' => $paymentUrl,
                 ]
             );
         } catch (\Exception $e) {
             // Log the error or handle it as needed
-            error_log('Failed to send approval email: ' . $e->getMessage());
+            error_log('Failed to send the payment email again: ' . $e->getMessage());
         }
 
-        // Log the resend action
+        // Not a status change: the history shows it as its own entry
         $this->requestLogEntityRepository->insert([
             'request_id' => $requestId,
-            'action' => 'resend_payment',
+            'status' => 'payment_resent',
             'changed_at' => time(),
-            'changed_by' => null,
+            'changed_by' => $params['user_id'] ?? null,
         ]);
     }
 
     private function buildPaymentUrl($campaignId, $request)
     {
+        if (!$this->paymentPageUrl) {
+            throw new \RuntimeException('Payment page is not configured.');
+        }
         return $this->paymentPageUrl . "?campaign_id={$campaignId}&request_id={$request->id}&token={$request->token}";
     }
 }

@@ -141,6 +141,7 @@ class RequestController extends AbstractCampaignController
         $this->useCaseBus('wolf-memberships.resend_payment', [
             'campaign_id' => $campaignId,
             'request_id' => $requestId,
+            'user_id' => $this->callerId($request),
         ]);
 
         return [

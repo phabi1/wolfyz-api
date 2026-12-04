@@ -1,12 +1,6 @@
 <?php
 
 return [
-    'wolf-billing.controller.billing' => [
-        'class' => \App\Billing\Controller\BillingController::class
-    ],
-    'wolf-billing.controller.payment' => [
-        'class' => \App\Billing\Controller\PaymentController::class
-    ],
     'wolf-billing.repository.payment' => [
         'class' => \App\Billing\Entity\Repository\PaymentRepository::class,
         'tags' => [
@@ -18,14 +12,14 @@ return [
     ],
     'wolf-billing.payment.strategy.check' => [
         'class' => \App\Billing\Payment\Strategy\Check::class,
-        'arguments' => ['@settings'],
+        'arguments' => ['@parameters'],
         'tags' => [
             ['name' => 'wolf_billing.payment.strategy', 'value' => 'check']
         ]
     ],
     'wolf-billing.payment.strategy.bank_transfer' => [
         'class' => \App\Billing\Payment\Strategy\BankTransfert::class,
-        'arguments' => ['@settings'],
+        'arguments' => ['@parameters'],
         'tags' => [
             ['name' => 'wolf_billing.payment.strategy', 'value' => 'bank_transfer']
         ]

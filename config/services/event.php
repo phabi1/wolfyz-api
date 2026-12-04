@@ -1,28 +1,4 @@
 <?php return [
-    'wolf-events.controller.checkout' => [
-        'class' => \App\Event\Controller\CheckoutController::class,
-    ],
-    'wolf-events.controller.event' => [
-        'class' => \App\Event\Controller\EventController::class,
-        'arguments' => [
-            '@wolf-events.event.entity.service'
-        ]
-    ],
-    'wolf-events.controller.participant' => [
-        'class' => \App\Event\Controller\ParticipantController::class,
-        'arguments' => [
-            '@wolf-events.participant.entity.service'
-        ]
-    ],
-    'wolf-events.controller.session' => [
-        'class' => \App\Event\Controller\SessionController::class
-    ],
-    'wolf-events.controller.ticket' => [
-        'class' => \App\Event\Controller\TicketController::class
-    ],
-    'wolf-events.controller.registration' => [
-        'class' => \App\Event\Controller\RegistrationController::class
-    ],
     'wolf-events.repository.event' => [
         'class' => \App\Event\Entity\Repository\EventRepository::class
     ],

@@ -40,6 +40,8 @@ return [
         'secret' => 'test-secret-test-secret',
     ],
     'site_contact_url' => getenv('SITE_CONTACT_URL'),
+    'site_billing_check_instructions_url' => getenv('SITE_BILLING_CHECK_INSTRUCTIONS_URL'),
+    'site_billing_bank_transfer_instructions_url' => getenv('SITE_BILLING_BANK_TRANSFER_INSTRUCTIONS_URL'),
     // Club contact address: given in the membership confirmation email (also
     // as Reply-To) and recipient of the new request notice.
     'contact_email' => getenv('CONTACT_EMAIL') ?: '',
