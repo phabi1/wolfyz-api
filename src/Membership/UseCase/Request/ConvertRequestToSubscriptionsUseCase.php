@@ -6,7 +6,6 @@ use App\Membership\Entity\Service\SubscriptionEntityService;
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\UseCase\UseCaseInterface;
-use App\Core\Helper\DateHelper;
 use App\Membership\Helper\MemberHelper;
 use App\Membership\Model\LicenseType;
 
@@ -24,11 +23,9 @@ class ConvertRequestToSubscriptionsUseCase implements UseCaseInterface
 
     private $memberHelper;
 
-    private $dateHelper;
-
     private SubscriptionEntityService $subscriptionService;
 
-    public function __construct(EntityManager $entityManager, MemberHelper $memberHelper, DateHelper $dateHelper)
+    public function __construct(EntityManager $entityManager, MemberHelper $memberHelper)
     {
         $this->memberRepository = $entityManager->getRepository('wolf-memberships.member');
         $this->requestRepository = $entityManager->getRepository('wolf-memberships.request');
@@ -38,7 +35,6 @@ class ConvertRequestToSubscriptionsUseCase implements UseCaseInterface
         $this->contactRepository = $entityManager->getRepository('wolf-memberships.contact');
         $this->sessionRepository = $entityManager->getRepository('wolf-memberships.session');
         $this->memberHelper = $memberHelper;
-        $this->dateHelper = $dateHelper;
     }
 
     public function execute(array $params = [])
@@ -135,12 +131,17 @@ class ConvertRequestToSubscriptionsUseCase implements UseCaseInterface
         return $log;
     }
 
-    private function extractGender(array &$data): ?string
+    /**
+     * The registration form sends "male" / "female"; "M" / "F" are kept for
+     * older requests.
+     */
+    private function extractGender(\stdClass $data): ?string
     {
-        if (!isset($data['gender'])) {
-            return null;
-        }
-        return ($data['gender'] === 'F') ? 'female' : 'male';
+        return match ($data->gender ?? null) {
+            'female', 'F' => 'female',
+            'male', 'M' => 'male',
+            default => null,
+        };
     }
 
     private function extractAddress(\stdClass $data): array

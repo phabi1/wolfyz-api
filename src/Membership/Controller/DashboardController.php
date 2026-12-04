@@ -4,6 +4,8 @@ namespace App\Membership\Controller;
 
 use App\Core\Mvc\Controller\AbstractController;
 use App\Membership\Dashboard\SourceBus;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 
 class DashboardController extends AbstractController
 {
@@ -14,11 +16,11 @@ class DashboardController extends AbstractController
         $this->sourceBus = $sourceBus;
     }
 
-    public function sourceAction($request)
+    public function sourceAction(Request $request)
     {
-        $data = $request->get_query_params();
+        $data = $request->query->all();
         if (empty($data['type'])) {
-            return new \WP_Error('missing_type', 'Type parameter is required', ['status' => 400]);
+            return new JsonResponse(['error' => 'missing_type', 'message' => 'Type parameter is required'], 400);
         }
         return $this->sourceBus->execute($data['type'], $data);
     }

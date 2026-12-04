@@ -107,21 +107,14 @@ class Client
             ]);
 
             return json_decode($response->getBody(), true);
-        } catch (\GuzzleHttp\Exception\RequestException $e) {
+        } catch (\GuzzleHttp\Exception\ResponseException $e) {
             $response = $e->getResponse();
-            if ($response) {
-                $statusCode = $response->getStatusCode();
-                $body = (string) $response->getBody();
+            $statusCode = $response->getStatusCode();
+            $body = (string) $response->getBody();
 
-                if ($statusCode === 403) {
-                    echo 'Body: ' . $body;
-                    echo 'Access Token: ' . $accessToken;
-                }
-
-                throw new \Exception("HTTP request failed with status code $statusCode: $body");
-            } else {
-                throw new \Exception("HTTP request failed: " . $e->getMessage());
-            }
+            throw new \Exception("HTTP request failed with status code $statusCode: $body", 0, $e);
+        } catch (\GuzzleHttp\Exception\RequestException $e) {
+            throw new \Exception("HTTP request failed: " . $e->getMessage(), 0, $e);
         }
     }
 

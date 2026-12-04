@@ -4,6 +4,7 @@ namespace App\Event\UseCase;
 
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
+use App\Core\Entity\Repositories;
 use App\Event\Entity\Repository\TicketRepositoryInterface;
 use App\Event\Model\EventType;
 use App\Event\Model\PaymentMethods;
@@ -19,7 +20,7 @@ class UpdateEventUseCase implements UseCaseInterface
     public function __construct(EntityManager $entityManager)
     {
         $this->eventRepository = $entityManager->getRepository('wolf-events.event');
-        $this->ticketRepository = $entityManager->getRepository('wolf-events.ticket');
+        $this->ticketRepository = Repositories::expect($entityManager->getRepository('wolf-events.ticket'), TicketRepositoryInterface::class);
         $this->sessionRepository = $entityManager->getRepository('wolf-events.session');
     }
 

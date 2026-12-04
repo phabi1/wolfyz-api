@@ -8,7 +8,6 @@ use App\Core\Entity\Exception\EntityNotFoundException;
 use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Translation\Translator;
 use App\Core\UseCase\UseCaseInterface;
-use App\Membership\Entity\Repository\MemberEntityRepository;
 
 class ExportSubscriptionsUseCase implements UseCaseInterface
 {
@@ -21,7 +20,7 @@ class ExportSubscriptionsUseCase implements UseCaseInterface
     private $campaignRepository;
 
     /**
-     * @var MemberEntityRepository 
+     * @var EntityRepositoryInterface
      */
     private $memberRepository;
     /**

@@ -3,20 +3,14 @@
 namespace App\HelloAsso\Webhook\Handler;
 
 use App\Core\Events\EventDispatcher;
-use App\Core\Helper\StringHelper;
 use App\HelloAsso\Event\OrderSuccessEvent;
 
 class ReceiveOrderHandler implements WebhookHandlerInterface
 {
-    private $stringHelper;
-
     private EventDispatcher $eventDispatcher;
 
-    public function __construct(
-        StringHelper $stringHelper,
-        EventDispatcher $eventDispatcher
-    ) {
-        $this->stringHelper = $stringHelper;
+    public function __construct(EventDispatcher $eventDispatcher)
+    {
         $this->eventDispatcher = $eventDispatcher;
     }
 

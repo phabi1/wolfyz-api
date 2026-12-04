@@ -9,6 +9,6 @@ class ParticipantRepository extends EntityRepository implements ParticipantRepos
 
     public function deleteByCheckoutId($checkoutId)
     {
-        $this->db->delete($this->definition['table'], ['checkout_id' => $checkoutId]);
+        $this->db->delete($this->definition['table'], $this->db->expr()->eq('checkout_id', $checkoutId));
     }
 }

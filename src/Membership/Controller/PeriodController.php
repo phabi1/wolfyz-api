@@ -28,7 +28,7 @@ class PeriodController extends AbstractCampaignController
         $res = new Response($log['pdf']);
         $res->headers->set('Content-Type', 'application/pdf');
         $res->headers->set('Content-Disposition', 'attachment; filename="period_' . $periodId . '.pdf"');
-        $res->headers->set('Content-Length', strlen($log['pdf']));
+        $res->headers->set('Content-Length', (string) strlen($log['pdf']));
         $res->headers->set('Cache-Control', 'no-cache, no-store, must-revalidate');
         $res->headers->set('Pragma', 'no-cache');
         $res->headers->set('Expires', '0');

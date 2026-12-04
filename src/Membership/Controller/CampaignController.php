@@ -31,7 +31,7 @@ class CampaignController extends EntityController
             return ['items' => []];
         }
 
-        $wheelsStr = $request->query->get('wheels', '') ?? null;
+        $wheelsStr = (string) $request->query->get('wheels', '');
         $wheels = $wheelsStr ? explode(',', $wheelsStr) : [];
 
         $items = $this->useCaseBus('wolf-memberships.current_wheels', [

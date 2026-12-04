@@ -32,7 +32,7 @@ return [
     ],
     'wolf-helloasso.webhook.handler.receive_order' => [
         'class' => \App\HelloAsso\Webhook\Handler\ReceiveOrderHandler::class,
-        'arguments' => ['@helper.string', '@event.dispatcher'],
+        'arguments' => ['@event.dispatcher'],
         'tags' => [
             [
                 'name' => 'wolf-helloasso.webhook_handler',
@@ -55,7 +55,7 @@ return [
     ],
     'wolf-helloasso.use-case.sync_requests' => [
         'class' => \App\HelloAsso\UseCase\SyncRequestsUseCase::class,
-        'arguments' => ['@wolf-helloasso.sdk', '@entity.manager'],
+        'arguments' => ['@wolf-helloasso.sdk'],
         'tags' => [
             ['name' => 'use-case', 'value' => 'wolf-helloasso.sync_requests']
         ],

@@ -3,7 +3,7 @@
 namespace App\Membership\UseCase;
 
 use App\Core\Entity\EntityManager;
-use App\Core\Entity\EntityRepository;
+use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\UseCase\UseCaseInterface;
 use App\Membership\Print\PresenceList;
 
@@ -11,25 +11,25 @@ class PrintPeriodUseCase implements UseCaseInterface
 {
     /**
      * Summary of PeriodRepository
-     * @var EntityRepository
+     * @var EntityRepositoryInterface
      */
-    private EntityRepository $periodRepository;
+    private EntityRepositoryInterface $periodRepository;
 
     /**
      * Summary of lessonRepository
-     * @var EntityRepository
+     * @var EntityRepositoryInterface
      */
-    private EntityRepository $lessonRepository;
+    private EntityRepositoryInterface $lessonRepository;
 
-    private EntityRepository $sessionRepository;
+    private EntityRepositoryInterface $sessionRepository;
 
     /**
      * Summary of MemberRepository
-     * @var EntityRepository
+     * @var EntityRepositoryInterface
      */
-    private EntityRepository $memberRepository;
-    private EntityRepository $contactRepository;
-    private EntityRepository $subscriptionRepository;
+    private EntityRepositoryInterface $memberRepository;
+    private EntityRepositoryInterface $contactRepository;
+    private EntityRepositoryInterface $subscriptionRepository;
 
 
     public function __construct(EntityManager $entityManager)

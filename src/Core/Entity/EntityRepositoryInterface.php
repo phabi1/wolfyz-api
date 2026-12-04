@@ -30,4 +30,6 @@ interface EntityRepositoryInterface
     public function delete($id);
 
     public function deleteBy($filters = []);
+
+    public function unserialize($data): \stdClass;
 }

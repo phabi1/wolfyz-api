@@ -13,7 +13,7 @@ class Orders
 
     public function list(string $formType, string $formSlug)
     {
-        $organizationSlug = $organizationSlug ?? $this->client->getOrganizationSlug();
+        $organizationSlug = $this->client->getOrganizationSlug();
        return $this->client->request('GET', 'organizations/' . $organizationSlug . '/forms/' . $formType . '/' . $formSlug . '/orders');
     }
 }

@@ -4,7 +4,7 @@ namespace App\Membership\HelloAsso;
 
 use App\File\Presign\PresignedUrlService;
 use GuzzleHttp\ClientInterface;
-use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Exception\ResponseException;
 use Psr\Http\Message\ResponseInterface;
 
 /**
@@ -140,7 +140,7 @@ class FileTransfer
             try {
                 $this->token = ($this->accessToken)();
             } catch (\Throwable $e) {
-                $status = $e instanceof RequestException ? $e->getResponse()?->getStatusCode() : null;
+                $status = $e instanceof ResponseException ? $e->getResponse()->getStatusCode() : null;
                 self::assertNotRateLimited((int) $status);
                 throw new TransferAbortedException('Cannot get the HelloAsso API token: ' . $e->getMessage(), 0, $e);
             }

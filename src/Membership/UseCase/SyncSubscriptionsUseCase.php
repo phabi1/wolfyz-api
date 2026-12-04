@@ -6,7 +6,6 @@ use App\Membership\Entity\Service\SubscriptionEntityService;
 use App\Core\Di\Locator;
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\EntityRepositoryInterface;
-use App\Core\Helper\DateHelper;
 use App\Core\Helper\NameHelper;
 use App\Core\Helper\EmailHelper;
 use App\Core\Helper\PhoneHelper;
@@ -27,8 +26,6 @@ class SyncSubscriptionsUseCase implements UseCaseInterface, WatchdogAwareInterfa
 
     private $memberHelper;
 
-    private DateHelper $dateHelper;
-
     private PhoneHelper $phoneHelper;
 
     private EmailHelper $emailHelper;
@@ -45,7 +42,6 @@ class SyncSubscriptionsUseCase implements UseCaseInterface, WatchdogAwareInterfa
         $this->subscriptionService = new SubscriptionEntityService($entityManager);
         $this->contactRepository = $entityManager->getRepository('wolf-memberships.contact');
         $this->memberHelper = $memberHelper;
-        $this->dateHelper = $helpers->get('date');
         $this->phoneHelper = $helpers->get('phone');
         $this->emailHelper = $helpers->get('email');
         $this->nameHelper = $helpers->get('name');

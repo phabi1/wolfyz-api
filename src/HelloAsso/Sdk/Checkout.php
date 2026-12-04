@@ -63,12 +63,12 @@ class Checkout
             $payload['initialAmount'] = (int) $order->amount_cents;
         } else {
             $terms = $order->terms;
-            $payload['initialAmount'] = (int) $terms[0]['amount'] ?? 0;
+            $payload['initialAmount'] = (int) ($terms[0]['amount'] ?? 0);
             // Remove first term from the list of terms to avoid duplication
             array_shift($terms);
             $payload['terms'] = array_map(function ($term) {
                 return [
-                    'amount' => (int) $term['amount'] ?? 0,
+                    'amount' => (int) ($term['amount'] ?? 0),
                     'date' => date('Y-m-d H:i:s', $term['date']),
                 ];
             }, $terms);

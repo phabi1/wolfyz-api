@@ -3,6 +3,7 @@
 namespace App\Event\UseCase;
 
 use App\Core\Entity\EntityManager;
+use App\Core\Entity\Repositories;
 use App\Core\UseCase\UseCaseInterface;
 use App\Event\Entity\Repository\EventRepositoryInterface;
 use App\Event\Entity\Repository\ParticipantRepositoryInterface;
@@ -17,14 +18,9 @@ class CreateParticipantUseCase implements UseCaseInterface
     public function __construct(
         EntityManager $entityManager
     ) {
-        $eventRepository = $entityManager->getRepository('wolf-events.event');
-        $this->eventRepository = $eventRepository;
-
-        $ticketRepository = $entityManager->getRepository('wolf-events.ticket');
-        $this->ticketRepository = $ticketRepository;
-
-        $participantRespository = $entityManager->getRepository('wolf-events.participant');
-        $this->participantRepository = $participantRespository;
+        $this->eventRepository = Repositories::expect($entityManager->getRepository('wolf-events.event'), EventRepositoryInterface::class);
+        $this->ticketRepository = Repositories::expect($entityManager->getRepository('wolf-events.ticket'), TicketRepositoryInterface::class);
+        $this->participantRepository = Repositories::expect($entityManager->getRepository('wolf-events.participant'), ParticipantRepositoryInterface::class);
     }
 
     public function execute(array $params = [])

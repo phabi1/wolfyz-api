@@ -7,6 +7,11 @@ use App\Core\Di\ContainerAwareTrait;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Controller helpers, resolved by __call() from the "controller.helpers" locator.
+ *
+ * @method mixed useCaseBus(string $useCase, array $data = [])
+ */
 abstract class AbstractController implements ContainerAwareInterface
 {
     use ContainerAwareTrait;

@@ -37,9 +37,6 @@
         'class' => \App\Event\Entity\Service\ParticipantEntityService::class,
         'arguments' => ['@use-case-bus', '@entity.manager']
     ],
-    'wolf-events.token.service' => [
-        'class' => \App\Event\Token\TokenService::class,
-    ],
     'wolf-events.use-case.get_event' => [
         'class' => \App\Event\UseCase\Registration\GetEventUseCase::class,
         'arguments' => ['@entity.manager'],
@@ -141,14 +138,6 @@
         'arguments' => ['@entity.manager'],
         'tags' => [
             ['name' => 'use-case', 'value' => 'wolf-events.paid_checkout']
-        ],
-        'shared' => false
-    ],
-    'wolf-events.use-case.get_checkout_result' => [
-        'class' => \App\Event\UseCase\GetCheckoutResultUseCase::class,
-        'arguments' => ['@entity.manager', '@wolf-events.token.service'],
-        'tags' => [
-            ['name' => 'use-case', 'value' => 'wolf-events.get_checkout_result']
         ],
         'shared' => false
     ],
