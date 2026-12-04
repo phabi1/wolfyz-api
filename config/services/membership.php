@@ -34,70 +34,6 @@ return [
             ]
         ]
     ],
-    'wolf-memberships.controller.dashboard' => [
-        'class' => \App\Membership\Controller\DashboardController::class,
-        'arguments' => [
-            '@wolf-memberships.dashboard.source_bus'
-        ]
-    ],
-    'wolf-memberships.controller.campaign' => [
-        'class' => \App\Membership\Controller\CampaignController::class
-    ],
-    'wolf-memberships.controller.member' => [
-        'class' => \App\Membership\Controller\MemberController::class,
-        'arguments' => [
-            '@use-case-bus',
-            '@wolf-memberships.entity.service.member'
-        ]
-    ],
-    'wolf-memberships.controller.subscription' => [
-        'class' => \App\Membership\Controller\SubscriptionController::class,
-        'arguments' => [
-            '@use-case-bus'
-        ]
-    ],
-    'wolf-memberships.controller.discipline' => [
-        'class' => \App\Membership\Controller\DisciplineController::class
-    ],
-    'wolf-memberships.controller.subscription_discipline' => [
-        'class' => \App\Membership\Controller\SubscriptionDisciplineController::class
-    ],
-    'wolf-memberships.controller.session' => [
-        'class' => \App\Membership\Controller\SessionController::class
-    ],
-    'wolf-memberships.controller.lesson' => [
-        'class' => \App\Membership\Controller\LessonController::class,
-        'arguments' => [
-            '@use-case-bus'
-        ]
-    ],
-    'wolf-memberships.controller.period' => [
-        'class' => \App\Membership\Controller\PeriodController::class,
-        'arguments' => [
-            '@use-case-bus'
-        ]
-    ],
-    'wolf-memberships.controller.registration' => [
-        'class' => \App\Membership\Controller\RegistrationController::class,
-        'arguments' => [
-            '@use-case-bus'
-        ]
-    ],
-    'wolf-memberships.controller.contact' => [
-        'class' => \App\Membership\Controller\ContactController::class
-    ],
-    'wolf-memberships.controller.wheel' => [
-        'class' => \App\Membership\Controller\WheelController::class
-    ],
-    'wolf-memberships.controller.wheel_assignment' => [
-        'class' => \App\Membership\Controller\WheelAssignmentController::class
-    ],
-    'wolf-memberships.controller.request' => [
-        'class' => \App\Membership\Controller\RequestController::class
-    ],
-    'wolf-memberships.controller.file' => [
-        'class' => \App\Membership\Controller\FileController::class
-    ],
     'wolf-memberships.dashboard.source_bus' => [
         'class' => \App\Membership\Dashboard\SourceBus::class
     ],
@@ -496,7 +432,8 @@ return [
         'class' => \App\Membership\UseCase\Request\ResendPaymentUseCase::class,
         'arguments' => [
             '@entity.manager',
-            '@mailer'
+            '@mailer',
+            '@parameters'
         ],
         'tags' => [
             [

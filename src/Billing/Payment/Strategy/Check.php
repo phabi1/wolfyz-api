@@ -3,22 +3,23 @@
 namespace App\Billing\Payment\Strategy;
 
 use App\Billing\Payment\Strategy\StrategyInterface;
-use App\Core\Config\Settings;
+use App\Core\Config\Parameters;
 
 class Check implements StrategyInterface
 {
-    private $settings;
+    private ?string $instructionsUrl;
 
-    function __construct(Settings $settings)
+    public function __construct(Parameters $parameters)
     {
-        $this->settings = $settings;
+        $this->instructionsUrl = $parameters->get('site_billing_check_instructions_url') ?: null;
     }
     public function payment(array $params)
     {
         $amount = $params['amount'] ?? 0;
         $reference = $params['reference'] ?? '';
 
-        $paymentUrl = $this->settings->get('wolf_billing_check_instruction_page');
+        $paymentUrl = $this->instructionsUrl
+            ?? throw new \RuntimeException('The check instructions page is not configured (site_billing_check_instructions_url).');
 
         // Append the amount and reference as query parameters to the payment URL
         $paymentUrl = $this->addQueryArgs([

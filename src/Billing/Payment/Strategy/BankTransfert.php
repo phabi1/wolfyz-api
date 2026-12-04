@@ -2,15 +2,15 @@
 
 namespace App\Billing\Payment\Strategy;
 use App\Billing\Payment\Strategy\StrategyInterface;
-use App\Core\Config\Settings;
+use App\Core\Config\Parameters;
 
 class BankTransfert implements StrategyInterface
 {
-    private $settings;
+    private ?string $instructionsUrl;
 
-    function __construct(Settings $settings)
+    public function __construct(Parameters $parameters)
     {
-        $this->settings = $settings;
+        $this->instructionsUrl = $parameters->get('site_billing_bank_transfer_instructions_url') ?: null;
     }
 
     public function payment(array $params)
@@ -18,7 +18,8 @@ class BankTransfert implements StrategyInterface
         $amount = $params['amount'] ?? 0;
         $reference = $params['reference'] ?? '';
 
-        $paymentUrl = $this->settings->get('wolf_billing_bank_transfer_instruction_page');
+        $paymentUrl = $this->instructionsUrl
+            ?? throw new \RuntimeException('The bank transfer instructions page is not configured (site_billing_bank_transfer_instructions_url).');
 
         // Append the amount and reference as query parameters to the payment URL
         $paymentUrl = $this->addQueryArgs([

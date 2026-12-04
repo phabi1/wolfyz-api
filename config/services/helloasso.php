@@ -24,9 +24,6 @@ return [
             ['name' => 'wolf_billing.payment.strategy', 'value' => 'multiplehelloasso']
         ]
     ],
-    'wolf-helloasso.controller.webhook' => [
-        'class' => \App\HelloAsso\Controller\WebhookController::class,
-    ],
     'wolf-helloasso.webhook_bus' => [
         'class' => \App\HelloAsso\Webhook\WebhookBus::class,
     ],
@@ -49,9 +46,6 @@ return [
                 'value' => 'receive_payment',
             ]
         ]
-    ],
-    'wolf-helloasso.controller.request' => [
-        'class' => \App\HelloAsso\Controller\RequestController::class,
     ],
     'wolf-helloasso.use-case.sync_requests' => [
         'class' => \App\HelloAsso\UseCase\SyncRequestsUseCase::class,

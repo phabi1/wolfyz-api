@@ -61,12 +61,6 @@ parameters:
 			path: src/Billing/Payment/Strategy/BankTransfert.php
 
 		-
-			message: '#^Property App\\Billing\\Payment\\Strategy\\BankTransfert\:\:\$settings has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Billing/Payment/Strategy/BankTransfert.php
-
-		-
 			message: '#^Method App\\Billing\\Payment\\Strategy\\Check\:\:addQueryArgs\(\) has parameter \$args with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -93,12 +87,6 @@ parameters:
 		-
 			message: '#^Method App\\Billing\\Payment\\Strategy\\Check\:\:payment\(\) has parameter \$params with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: src/Billing/Payment/Strategy/Check.php
-
-		-
-			message: '#^Property App\\Billing\\Payment\\Strategy\\Check\:\:\$settings has no type specified\.$#'
-			identifier: missingType.property
 			count: 1
 			path: src/Billing/Payment/Strategy/Check.php
 
@@ -305,54 +293,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: src/Core/Config/Parameters.php
-
-		-
-			message: '#^Method App\\Core\\Config\\Settings\:\:__construct\(\) has parameter \$table with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Core/Config/Settings.php
-
-		-
-			message: '#^Method App\\Core\\Config\\Settings\:\:get\(\) has parameter \$default with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Core/Config/Settings.php
-
-		-
-			message: '#^Method App\\Core\\Config\\Settings\:\:get\(\) has parameter \$key with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Core/Config/Settings.php
-
-		-
-			message: '#^Method App\\Core\\Config\\Settings\:\:set\(\) has parameter \$key with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Core/Config/Settings.php
-
-		-
-			message: '#^Method App\\Core\\Config\\Settings\:\:set\(\) has parameter \$value with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Core/Config/Settings.php
-
-		-
-			message: '#^Property App\\Core\\Config\\Settings\:\:\$db has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Core/Config/Settings.php
-
-		-
-			message: '#^Property App\\Core\\Config\\Settings\:\:\$settings has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Core/Config/Settings.php
-
-		-
-			message: '#^Property App\\Core\\Config\\Settings\:\:\$table has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Core/Config/Settings.php
 
 		-
 			message: '#^Method App\\Core\\Db\\Db\:\:__construct\(\) has parameter \$handler with no type specified\.$#'
@@ -5691,12 +5631,6 @@ parameters:
 		-
 			message: '#^Method App\\Membership\\Controller\\DashboardController\:\:sourceAction\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: src/Membership/Controller/DashboardController.php
-
-		-
-			message: '#^Property App\\Membership\\Controller\\DashboardController\:\:\$sourceBus has no type specified\.$#'
-			identifier: missingType.property
 			count: 1
 			path: src/Membership/Controller/DashboardController.php
 
