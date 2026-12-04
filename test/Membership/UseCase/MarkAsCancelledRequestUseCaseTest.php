@@ -7,20 +7,27 @@ namespace App\Test\Membership\UseCase;
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Events\EventDispatcher;
-use App\Core\Mail\Mailer;
 use App\Membership\Event\RequestStatusChangedEvent;
+use App\Membership\Request\RequestMails;
 use App\Membership\UseCase\Request\MarkAsCancelledRequestUseCase;
 use PHPUnit\Framework\TestCase;
 
 final class MarkAsCancelledRequestUseCaseTest extends TestCase
 {
+    private object $campaign;
+
+    protected function setUp(): void
+    {
+        $this->campaign = (object) ['id' => 7, 'title' => 'Saison 2026'];
+    }
+
     public function testExecuteCancelsRequestAndDispatchesEvent(): void
     {
         $requestRepository = $this->createMock(EntityRepositoryInterface::class);
         $requestLogRepository = $this->createMock(EntityRepositoryInterface::class);
         $entityManager = $this->createEntityManager($requestRepository, $requestLogRepository);
 
-        $mailer = $this->createMock(Mailer::class);
+        $mails = $this->createMock(RequestMails::class);
         $dispatcher = $this->createMock(EventDispatcher::class);
 
         $request = (object) ['id' => 3, 'status' => 'approved'];
@@ -50,17 +57,9 @@ final class MarkAsCancelledRequestUseCaseTest extends TestCase
             }))
             ->willReturn((object) []);
 
-        $mailer->expects(self::once())
-            ->method('sendMail')
-            ->with(
-                'user@example.com',
-                'membership/request-cancelled',
-                self::callback(function (array $vars): bool {
-                    return $vars['campaign_id'] === 7
-                        && $vars['request_id'] === 3
-                        && $vars['firstname'] === 'Jane';
-                })
-            )
+        $mails->expects(self::once())
+            ->method('sendCancellation')
+            ->with($this->campaign, $updatedRequest)
             ->willReturn(true);
 
         $dispatcher->expects(self::once())
@@ -74,7 +73,7 @@ final class MarkAsCancelledRequestUseCaseTest extends TestCase
                 })
             );
 
-        $useCase = new MarkAsCancelledRequestUseCase($entityManager, $mailer, $dispatcher);
+        $useCase = new MarkAsCancelledRequestUseCase($entityManager, $mails, $dispatcher);
         self::assertSame([], $useCase->execute([
             'campaign_id' => 7,
             'request_id' => 3,
@@ -92,7 +91,7 @@ final class MarkAsCancelledRequestUseCaseTest extends TestCase
                 $requestRepository,
                 $this->createMock(EntityRepositoryInterface::class)
             ),
-            $this->createMock(Mailer::class),
+            $this->createMock(RequestMails::class),
             $this->createMock(EventDispatcher::class)
         );
 
@@ -111,7 +110,7 @@ final class MarkAsCancelledRequestUseCaseTest extends TestCase
         $requestLogRepository = $this->createMock(EntityRepositoryInterface::class);
         $entityManager = $this->createEntityManager($requestRepository, $requestLogRepository);
 
-        $mailer = $this->createMock(Mailer::class);
+        $mails = $this->createMock(RequestMails::class);
         $dispatcher = $this->createMock(EventDispatcher::class);
 
         $requestRepository->method('findById')->willReturn((object) ['id' => 4, 'status' => 'approved']);
@@ -124,8 +123,8 @@ final class MarkAsCancelledRequestUseCaseTest extends TestCase
         $requestRepository->method('update')->willReturn($updatedRequest);
         $requestLogRepository->method('insert')->willReturn((object) []);
 
-        $mailer->expects(self::once())
-            ->method('sendMail')
+        $mails->expects(self::once())
+            ->method('sendCancellation')
             ->willThrowException(new \RuntimeException('smtp down'));
 
         $dispatcher->expects(self::once())
@@ -137,7 +136,7 @@ final class MarkAsCancelledRequestUseCaseTest extends TestCase
                 })
             );
 
-        $useCase = new MarkAsCancelledRequestUseCase($entityManager, $mailer, $dispatcher);
+        $useCase = new MarkAsCancelledRequestUseCase($entityManager, $mails, $dispatcher);
         self::assertSame([], $useCase->execute([
             'campaign_id' => 10,
             'request_id' => 4,
@@ -149,12 +148,17 @@ final class MarkAsCancelledRequestUseCaseTest extends TestCase
         EntityRepositoryInterface $requestRepository,
         EntityRepositoryInterface $requestLogRepository
     ): EntityManager {
+        $campaignRepository = $this->createMock(EntityRepositoryInterface::class);
+        $campaignRepository->method('findById')
+            ->willReturnCallback(fn ($id) => (int) $id === $this->campaign->id ? $this->campaign : null);
+
         $entityManager = $this->createMock(EntityManager::class);
         $entityManager->method('getRepository')
-            ->willReturnCallback(function (string $name) use ($requestRepository, $requestLogRepository) {
+            ->willReturnCallback(function (string $name) use ($requestRepository, $requestLogRepository, $campaignRepository) {
                 return match ($name) {
                     'wolf-memberships.request' => $requestRepository,
                     'wolf-memberships.request_log' => $requestLogRepository,
+                    'wolf-memberships.campaign' => $campaignRepository,
                     default => throw new \InvalidArgumentException('Unexpected repository ' . $name),
                 };
             });
