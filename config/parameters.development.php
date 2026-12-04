@@ -66,6 +66,11 @@ return [
         ]
     ],
     'site_contact_url' => getenv('SITE_CONTACT_URL'),
+    // Club contact address: given in the membership confirmation email (also
+    // as Reply-To) and recipient of the new request notice.
+    'contact_email' => getenv('CONTACT_EMAIL') ?: '',
+    // Club app (admin) URL, for the "see the request" link of the notice.
+    'club_url' => getenv('CLUB_URL') ?: '',
     'site_event_return_url' => getenv('SITE_EVENT_RETURN_URL'),
     'site_membership_request_edit_url' => getenv('SITE_MEMBERSHIP_REQUEST_EDIT_URL'),
     'site_membership_request_payment_url' => getenv('SITE_MEMBERSHIP_REQUEST_PAYMENT_URL'),
