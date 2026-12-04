@@ -6,26 +6,29 @@ use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Events\EventDispatcher;
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
-use App\Core\Mail\Mailer;
 use App\Membership\Event\RequestStatusChangedEvent;
+use App\Membership\Request\RequestMails;
 
 class MarkAsCancelledRequestUseCase implements UseCaseInterface
 {
     private $requestRepository;
 
+    private EntityRepositoryInterface $campaignRepository;
+
     private EntityRepositoryInterface $requestLogRepository;
 
-    private $mailService;
+    private RequestMails $mails;
     private $eventDispatcher;
 
     public function __construct(
         EntityManager $entityManager,
-        Mailer $mailService,
+        RequestMails $mails,
         EventDispatcher $eventDispatcher
     ) {
         $this->requestRepository = $entityManager->getRepository('wolf-memberships.request');
+        $this->campaignRepository = $entityManager->getRepository('wolf-memberships.campaign');
         $this->requestLogRepository = $entityManager->getRepository('wolf-memberships.request_log');
-        $this->mailService = $mailService;
+        $this->mails = $mails;
         $this->eventDispatcher = $eventDispatcher;
     }
 
@@ -63,24 +66,14 @@ class MarkAsCancelledRequestUseCase implements UseCaseInterface
             'changed_by' => $params['user_id'] ?? null,
         ]);
 
-        // Send an email notification to the user
+        // The cancellation is done even when the email cannot be sent
         try {
-            $this->mailService->sendMail(
-                $updatedRequest->email,
-                'membership/request-cancelled',
-                [
-                    'firstname' => $updatedRequest->firstname,
-                    'lastname' => $updatedRequest->lastname,
-                    'campaign_id' => $campaignId,
-                    'request_id' => $requestId,
-                ]
-            );
+            $this->mails->sendCancellation($this->campaignRepository->findById($campaignId), $updatedRequest);
         } catch (\Exception $e) {
-            // Log the error or handle it as needed
             error_log('Failed to send cancellation email: ' . $e->getMessage());
         }
 
-                $this->eventDispatcher->dispatch(
+        $this->eventDispatcher->dispatch(
             RequestStatusChangedEvent::EVENT,
             new RequestStatusChangedEvent($updatedRequest, 'cancelled')
         );

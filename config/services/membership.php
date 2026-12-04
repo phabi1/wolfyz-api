@@ -356,7 +356,7 @@ return [
         'class' => \App\Membership\UseCase\Request\MarkAsCancelledRequestUseCase::class,
         'arguments' => [
             '@entity.manager',
-            '@mailer',
+            '@wolf-memberships.request.mails',
             '@event.dispatcher'
         ],
         'tags' => [

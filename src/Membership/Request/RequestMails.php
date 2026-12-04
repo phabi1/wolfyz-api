@@ -6,8 +6,9 @@ use App\Core\Config\Parameters;
 use App\Core\Mail\Mailer;
 
 /**
- * Emails sent when a membership request is submitted or updated: the
- * confirmation ("Bienvenue !") to the member and the notice to the club.
+ * Emails sent when a membership request is submitted, updated or
+ * cancelled: the confirmation ("Bienvenue !") and the cancellation notice
+ * to the member, and the notice to the club.
  */
 class RequestMails
 {
@@ -52,6 +53,20 @@ class RequestMails
                 ? rtrim($clubUrl, '/') . "/membership/campaign/{$campaign->id}/requests/{$request->id}"
                 : null,
         ], $request->email ? ['reply_to' => ['email' => $request->email]] : []);
+    }
+
+    /**
+     * Tells the member their request was cancelled, with the club's
+     * contact address to answer.
+     */
+    public function sendCancellation(?object $campaign, object $request): bool
+    {
+        $contactEmail = $this->contactEmail();
+
+        return $this->mailer->sendMail($request->email, 'membership/request-cancelled', [
+            'campaignName' => $campaign?->title,
+            'contactEmail' => $contactEmail,
+        ], $contactEmail ? ['reply_to' => ['email' => $contactEmail]] : []);
     }
 
     private function contactEmail(): ?string

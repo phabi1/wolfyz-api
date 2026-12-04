@@ -103,6 +103,31 @@ final class RequestMailsTest extends TestCase
         self::assertTrue($this->mails(['club_url' => 'https://club.example'])->sendNewRequest($this->campaign, $this->request));
     }
 
+    public function testCancellationGivesTheCampaignAndTheClubContact(): void
+    {
+        $this->mailer->expects(self::once())->method('sendMail')
+            ->with('alice@example.com', 'membership/request-cancelled', [
+                'campaignName' => 'Saison 2026',
+                'contactEmail' => 'contact@club.example',
+            ], ['reply_to' => ['email' => 'contact@club.example']])
+            ->willReturn(true);
+
+        self::assertTrue($this->mails(['contact_email' => 'contact@club.example'])
+            ->sendCancellation($this->campaign, $this->request));
+    }
+
+    public function testCancellationWithoutCampaignOrContact(): void
+    {
+        $this->mailer->expects(self::once())->method('sendMail')
+            ->with('alice@example.com', 'membership/request-cancelled', [
+                'campaignName' => null,
+                'contactEmail' => null,
+            ], [])
+            ->willReturn(true);
+
+        self::assertTrue($this->mails([])->sendCancellation(null, $this->request));
+    }
+
     public function testTemplatesRender(): void
     {
         $view = $this->view();
@@ -130,6 +155,15 @@ final class RequestMailsTest extends TestCase
         self::assertStringContainsString('href="https://club.example/membership/campaign/5/requests/8"', $html);
         $html = $view->render('mails/membership/new-request.html', ['adminUrl' => null] + $notice);
         self::assertStringNotContainsString('Voir la demande', $html);
+
+        $cancellation = ['campaignName' => 'Saison <2026>', 'contactEmail' => 'contact@club.example'];
+        $html = $view->render('mails/membership/request-cancelled.html', $cancellation);
+        self::assertStringContainsString('Votre demande d\'inscription pour <strong>"Saison &lt;2026&gt;"</strong> a été annulée.', $html);
+        self::assertStringContainsString('contactez le club à <a href="mailto:contact@club.example" style="color: #9e1c1c;">contact@club.example</a>.', $html);
+        $html = $view->render('mails/membership/request-cancelled.html', ['campaignName' => null, 'contactEmail' => null]);
+        self::assertStringContainsString('Votre demande d\'inscription a été annulée.', $html);
+        self::assertStringNotContainsString('mailto', $html);
+        self::assertSame('Inscription annulée', $view->render('mails/membership/request-cancelled.subject', []));
     }
 
     private function mails(array $parameters): RequestMails

@@ -7219,12 +7219,6 @@ parameters:
 			path: src/Membership/UseCase/Request/MarkAsCancelledRequestUseCase.php
 
 		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\MarkAsCancelledRequestUseCase\:\:\$mailService has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsCancelledRequestUseCase.php
-
-		-
 			message: '#^Property App\\Membership\\UseCase\\Request\\MarkAsCancelledRequestUseCase\:\:\$requestRepository has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
