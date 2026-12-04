@@ -31,7 +31,7 @@ class RequestPaymentUseCase implements UseCaseInterface
     }
 
     /**
-     * @param array{campaign_id: int|string, request_id: int|string, token: string, payment_method?: string, return_url?: string} $params
+     * @param array{campaign_id?: int|string, request_id?: int|string, token?: string, payment_method?: string, return_url?: string} $params
      * @return array{error?: string, status?: string, payment_methods?: array, total_amount?: int, currency?: string, items?: array, redirect_url?: string}
      */
     public function execute(array $params = []): array

@@ -32,7 +32,7 @@ class CalculateRegistrationTotalUseCase implements UseCaseInterface
         }
 
         $this->licenses = $campaign->settings->licenses ?? [];
-        $this->unitPrice = (int) $campaign->settings->contribution_amount ?? 0;
+        $this->unitPrice = (int) ($campaign->settings->contribution_amount ?? 0);
         
         $participants = $params['participants'] ?? [];
         

@@ -3,6 +3,7 @@
 namespace App\Event\UseCase;
 
 use App\Core\Entity\EntityManager;
+use App\Core\Entity\Repositories;
 use App\Core\UseCase\UseCaseInterface;
 use App\Event\Entity\Repository\CheckoutRepositoryInterface;
 
@@ -13,7 +14,7 @@ class GetAmountForEventUseCase implements UseCaseInterface
 
     public function __construct(EntityManager $entityManager)
     {
-        $this->checkoutRepository = $entityManager->getRepository('wolf-events.checkout');
+        $this->checkoutRepository = Repositories::expect($entityManager->getRepository('wolf-events.checkout'), CheckoutRepositoryInterface::class);
     }
 
     function execute(array $data = [])

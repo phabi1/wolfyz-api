@@ -39,7 +39,7 @@ class CheckoutPaymentUseCase implements UseCaseInterface
     }
 
     /**
-     * @param array{event_id: int|string, checkout_id: int|string, token: string, payment_method?: string|null} $params
+     * @param array{event_id?: int|string, checkout_id?: int|string, token?: string, payment_method?: string|null} $params
      */
     public function execute(array $params = []): array
     {

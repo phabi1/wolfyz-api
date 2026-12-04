@@ -61,10 +61,6 @@ return
         'controller.helpers' => [
             'class' => \App\Core\Mvc\Controller\Helpers::class
         ],
-        'controller.helper.identity' => [
-            'class' => \App\Core\Mvc\Controller\Helper\Identity::class,
-            'tags' => [['name' => 'controller.helper', 'value' => 'identity']]
-        ],
         'controller.helper.use-case-bus' => [
             'class' => \App\Core\Mvc\Controller\Helper\UseCaseBus::class,
             'arguments' => ['@use-case-bus'],

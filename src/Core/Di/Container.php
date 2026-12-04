@@ -83,6 +83,8 @@ class Container
             $args = isset($definition['arguments']) ? $definition['arguments'] : array();
             $resolvedArgs = $this->resolveArguments($args);
             $service = call_user_func_array($factory, $resolvedArgs);
+        } else {
+            throw new \RuntimeException("Service $name has neither a class nor a factory.");
         }
 
         if ($service instanceof ContainerAwareInterface) {

@@ -5,7 +5,6 @@ namespace App\Membership\UseCase\Request;
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Mail\Mailer;
-use App\Core\UseCase\UseCaseBus;
 use App\Core\UseCase\UseCaseInterface;
 use App\Membership\Request\Invoice;
 
@@ -15,16 +14,13 @@ class SendInvoiceEmailFromRequestUseCase implements UseCaseInterface
 
     private EntityRepositoryInterface $requestRepository;
 
-    private UseCaseBus $useCaseBus;
-
     private Mailer $mailService;
     private Invoice $invoice;
 
-    public function __construct(EntityManager $entityManager, UseCaseBus $useCaseBus, Mailer $mailService, Invoice $invoice)
+    public function __construct(EntityManager $entityManager, Mailer $mailService, Invoice $invoice)
     {
         $this->campaignRepository = $entityManager->getRepository('wolf-memberships.campaign');
         $this->requestRepository = $entityManager->getRepository('wolf-memberships.request');
-        $this->useCaseBus = $useCaseBus;
         $this->mailService = $mailService;
         $this->invoice = $invoice;
     }

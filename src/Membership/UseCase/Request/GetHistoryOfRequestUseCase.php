@@ -3,12 +3,12 @@
 namespace App\Membership\UseCase\Request;
 
 use App\Core\Entity\EntityManager;
-use App\Core\Entity\EntityRepository;
+use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\UseCase\UseCaseInterface;
 
 class GetHistoryOfRequestUseCase implements UseCaseInterface
 {
-    private EntityRepository $requestLogRepository;
+    private EntityRepositoryInterface $requestLogRepository;
 
     function __construct(EntityManager $entityManager)
     {

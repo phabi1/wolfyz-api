@@ -5,6 +5,7 @@ namespace App\Membership\UseCase\Request;
 use App\Membership\Entity\Repository\RequestEntityRepositoryInterface;
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
+use App\Core\Entity\Repositories;
 
 class CountRequestStatusUseCase implements UseCaseInterface
 {
@@ -12,7 +13,7 @@ class CountRequestStatusUseCase implements UseCaseInterface
 
     public function __construct(EntityManager $entityManager)
     {
-        $this->requestRepository = $entityManager->getRepository('wolf-memberships.request');
+        $this->requestRepository = Repositories::expect($entityManager->getRepository('wolf-memberships.request'), RequestEntityRepositoryInterface::class);
     }
 
     public function execute(array $params = []): array

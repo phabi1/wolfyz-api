@@ -316,11 +316,11 @@ class ImportSubscriptionsUseCase implements UseCaseInterface, WatchdogAwareInter
             $updateData['license_number'] = $data['licence'];
         }
         if (isset($data['phone']) && $data['phone'] !== $member->phone) {
-            $updateData['phone'] = $this->phoneHelper->sanitize($data['phone'] ?? null);
+            $updateData['phone'] = $this->phoneHelper->sanitize($data['phone']);
         }
 
         if (isset($data['email']) && $data['email'] !== $member->email) {
-            $updateData['email'] = $this->emailHelper->sanitize($data['email'] ?? null);
+            $updateData['email'] = $this->emailHelper->sanitize($data['email']);
         }
 
         $gender = $this->extractGender($data);

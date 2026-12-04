@@ -346,7 +346,6 @@ return [
         'class' => \App\Membership\UseCase\Request\SendInvoiceEmailFromRequestUseCase::class,
         'arguments' => [
             '@entity.manager',
-            '@use-case-bus',
             '@mailer',
             '@wolf-memberships.request.invoice'
         ],
@@ -361,7 +360,6 @@ return [
         'class' => \App\Membership\UseCase\Request\DownloadInvoiceFromRequestUseCase::class,
         'arguments' => [
             '@entity.manager',
-            '@use-case-bus',
             '@parameters'
         ],
         'tags' => [
@@ -423,7 +421,6 @@ return [
         'arguments' => [
             '@entity.manager',
             '@mailer',
-            '@parameters',
             '@event.dispatcher'
         ],
         'tags' => [
@@ -449,8 +446,7 @@ return [
         'class' => \App\Membership\UseCase\Request\ConvertRequestToSubscriptionsUseCase::class,
         'arguments' => [
             '@entity.manager',
-            '@wolf-memberships.helper.member',
-            '@helper.date'
+            '@wolf-memberships.helper.member'
         ],
         'tags' => [
             [

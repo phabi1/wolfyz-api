@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Test\Membership\UseCase;
 
-use App\Core\Config\Parameters;
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Events\EventDispatcher;
@@ -22,12 +21,7 @@ final class MarkAsCancelledRequestUseCaseTest extends TestCase
         $entityManager = $this->createEntityManager($requestRepository, $requestLogRepository);
 
         $mailer = $this->createMock(Mailer::class);
-        $parameters = $this->createMock(Parameters::class);
         $dispatcher = $this->createMock(EventDispatcher::class);
-
-        $parameters->method('get')
-            ->with('site_contact_url')
-            ->willReturn('https://club.local/contact');
 
         $request = (object) ['id' => 3, 'status' => 'approved'];
         $updatedRequest = (object) [
@@ -80,7 +74,7 @@ final class MarkAsCancelledRequestUseCaseTest extends TestCase
                 })
             );
 
-        $useCase = new MarkAsCancelledRequestUseCase($entityManager, $mailer, $parameters, $dispatcher);
+        $useCase = new MarkAsCancelledRequestUseCase($entityManager, $mailer, $dispatcher);
         self::assertSame([], $useCase->execute([
             'campaign_id' => 7,
             'request_id' => 3,
@@ -99,7 +93,6 @@ final class MarkAsCancelledRequestUseCaseTest extends TestCase
                 $this->createMock(EntityRepositoryInterface::class)
             ),
             $this->createMock(Mailer::class),
-            $this->createMock(Parameters::class),
             $this->createMock(EventDispatcher::class)
         );
 
@@ -119,12 +112,7 @@ final class MarkAsCancelledRequestUseCaseTest extends TestCase
         $entityManager = $this->createEntityManager($requestRepository, $requestLogRepository);
 
         $mailer = $this->createMock(Mailer::class);
-        $parameters = $this->createMock(Parameters::class);
         $dispatcher = $this->createMock(EventDispatcher::class);
-
-        $parameters->method('get')
-            ->with('site_contact_url')
-            ->willReturn('https://club.local/contact');
 
         $requestRepository->method('findById')->willReturn((object) ['id' => 4, 'status' => 'approved']);
         $updatedRequest = (object) [
@@ -149,7 +137,7 @@ final class MarkAsCancelledRequestUseCaseTest extends TestCase
                 })
             );
 
-        $useCase = new MarkAsCancelledRequestUseCase($entityManager, $mailer, $parameters, $dispatcher);
+        $useCase = new MarkAsCancelledRequestUseCase($entityManager, $mailer, $dispatcher);
         self::assertSame([], $useCase->execute([
             'campaign_id' => 10,
             'request_id' => 4,

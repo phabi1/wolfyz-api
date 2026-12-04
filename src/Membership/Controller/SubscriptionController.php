@@ -64,7 +64,7 @@ class SubscriptionController extends AbstractCampaignController
             'campaign_id' => $campaignId,
             'filters' => $filters ?? [],
             'reverse' => $reverse ?? false,
-            'ids' => $ids ?? []
+            'ids' => $ids
         ];
 
         if ($request->query->has('format')) {
@@ -191,7 +191,7 @@ class SubscriptionController extends AbstractCampaignController
             return new JsonResponse(['error' => 'campaign_id_required', 'message' => 'Campaign ID parameter is required'], 400);
         }
 
-        $licenseTypes = $request->query->get('license_types', []);
+        $licenseTypes = $request->query->all('license_types');
 
         $repository = $this->getService('entity.manager')->getRepository('wolf-memberships.subscription');
         $countByLicenseType = $repository->countByLicenseType($campaignId, $licenseTypes);

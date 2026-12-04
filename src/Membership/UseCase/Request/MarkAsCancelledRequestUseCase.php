@@ -2,7 +2,6 @@
 
 namespace App\Membership\UseCase\Request;
 
-use App\Core\Config\Parameters;
 use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Events\EventDispatcher;
 use App\Core\UseCase\UseCaseInterface;
@@ -17,19 +16,16 @@ class MarkAsCancelledRequestUseCase implements UseCaseInterface
     private EntityRepositoryInterface $requestLogRepository;
 
     private $mailService;
-    private $contactPageUrl;
     private $eventDispatcher;
 
     public function __construct(
         EntityManager $entityManager,
         Mailer $mailService,
-        Parameters $parameters,
         EventDispatcher $eventDispatcher
     ) {
         $this->requestRepository = $entityManager->getRepository('wolf-memberships.request');
         $this->requestLogRepository = $entityManager->getRepository('wolf-memberships.request_log');
         $this->mailService = $mailService;
-        $this->contactPageUrl = $parameters->get('site_contact_url');
         $this->eventDispatcher = $eventDispatcher;
     }
 

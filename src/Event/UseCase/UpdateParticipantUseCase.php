@@ -4,25 +4,25 @@ namespace App\Event\UseCase;
 
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
-use App\Event\Entity\Repository\ParticipantRespository;
+use App\Event\Entity\Repository\ParticipantRepositoryInterface;
 
 class UpdateParticipantUseCase implements UseCaseInterface
 {
-    private ParticipantRespository $participantRepository;
+    private ParticipantRepositoryInterface $participantRepository;
 
     public function __construct(
         EntityManager $entityManager,
     ) {
         $participantRepository = $entityManager->getRepository('wolf-events.participant');
-        if (!($participantRepository instanceof ParticipantRespository)) {
-            throw new \Exception("Participant repository must be instance of ParticipantRespository");
+        if (!($participantRepository instanceof ParticipantRepositoryInterface)) {
+            throw new \Exception("Participant repository must be instance of ParticipantRepositoryInterface");
         }
         $this->participantRepository = $participantRepository;
     }
 
     public function execute(array $params = [])
     {
-        $participant = $this->participantRepository->find($params['id']);
+        $participant = $this->participantRepository->findById($params['id']);
         if (!$participant) {
             throw new \Exception('Participant not found');
         }

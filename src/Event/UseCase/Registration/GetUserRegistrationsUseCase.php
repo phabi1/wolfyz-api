@@ -26,7 +26,7 @@ class GetUserRegistrationsUseCase implements UseCaseInterface
     }
 
     /**
-     * @param array{user_id: string, email?: string|null} $params
+     * @param array{user_id?: string, email?: string|null} $params
      */
     public function execute(array $params = [])
     {

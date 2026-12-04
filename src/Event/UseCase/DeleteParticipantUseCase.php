@@ -5,12 +5,12 @@ namespace App\Event\UseCase;
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
 use App\Event\Entity\Repository\EventRepository;
-use App\Event\Entity\Repository\ParticipantRespository;
+use App\Event\Entity\Repository\ParticipantRepositoryInterface;
 use App\Event\Entity\Repository\TicketRepository;
 
 class DeleteParticipantUseCase implements UseCaseInterface
 {
-    private ParticipantRespository $participantRepository;
+    private ParticipantRepositoryInterface $participantRepository;
     private EventRepository $eventRepository;
 
     private TicketRepository $ticketRepository;
@@ -19,8 +19,8 @@ class DeleteParticipantUseCase implements UseCaseInterface
         EntityManager $entityManager,
     ) {
         $participantRepository = $entityManager->getRepository('wolf-events.participant');
-        if (!($participantRepository instanceof ParticipantRespository)) {
-            throw new \Exception("Participant repository must be instance of ParticipantRespository");
+        if (!($participantRepository instanceof ParticipantRepositoryInterface)) {
+            throw new \Exception("Participant repository must be instance of ParticipantRepositoryInterface");
         }
         $this->participantRepository = $participantRepository;
 

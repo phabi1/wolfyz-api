@@ -3,17 +3,17 @@
 namespace App\Event\UseCase;
 
 use App\Core\Entity\EntityManager;
-use App\Core\Entity\EntityRepository;
+use App\Core\Entity\Repositories;
+use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Entity\Exception\EntityNotFoundException;
 use App\Core\UseCase\UseCaseInterface;
 use App\Event\Entity\Repository\ParticipantRepositoryInterface;
 use App\Event\Print\ParticipantList;
-use App\Event\Entity\Repository\ParticipantRespository;
 use App\Event\Entity\Repository\SessionRepository;
 
 class PrintParticipantsUseCase implements UseCaseInterface
 {
-    private EntityRepository $eventRepository;
+    private EntityRepositoryInterface $eventRepository;
 
     /**
      * Summary of SessionRepository
@@ -34,8 +34,8 @@ class PrintParticipantsUseCase implements UseCaseInterface
     public function __construct(EntityManager $entityManager)
     {
         $this->eventRepository = $entityManager->getRepository('wolf-events.event');
-        $this->participantRepository = $entityManager->getRepository('wolf-events.participant');
-        $this->sessionRepository = $entityManager->getRepository('wolf-events.session');
+        $this->participantRepository = Repositories::expect($entityManager->getRepository('wolf-events.participant'), ParticipantRepositoryInterface::class);
+        $this->sessionRepository = Repositories::expect($entityManager->getRepository('wolf-events.session'), SessionRepository::class);
         $this->participantFieldRepository = $entityManager->getRepository('wolf-events.participant-field');
         $this->checkoutRepository = $entityManager->getRepository('wolf-events.checkout');
     }

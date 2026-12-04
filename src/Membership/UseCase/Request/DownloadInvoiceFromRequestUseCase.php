@@ -5,7 +5,6 @@ namespace App\Membership\UseCase\Request;
 use App\Core\Config\Parameters;
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\EntityRepositoryInterface;
-use App\Core\UseCase\UseCaseBus;
 use App\Core\UseCase\UseCaseInterface;
 use Fpdf\Fpdf;
 
@@ -15,15 +14,12 @@ class DownloadInvoiceFromRequestUseCase implements UseCaseInterface
 
     private EntityRepositoryInterface $campaignRepository;
 
-    private UseCaseBus $useCaseBus;
-
     private Parameters $parameters;
 
-    public function __construct(EntityManager $entityManager, UseCaseBus $useCaseBus, Parameters $parameters)
+    public function __construct(EntityManager $entityManager, Parameters $parameters)
     {
         $this->requestRepository = $entityManager->getRepository('wolf-memberships.request');
         $this->campaignRepository = $entityManager->getRepository('wolf-memberships.campaign');
-        $this->useCaseBus = $useCaseBus;
         $this->parameters = $parameters;
     }
 

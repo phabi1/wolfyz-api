@@ -21,8 +21,6 @@ class GetBankAmountUseCase implements UseCaseInterface
 
     public function execute(array $params = [])
     {
-        $amount = $this->paymentRepository->amount();
-
-        return $amount ?? 0; // Replace with the actual amount
+        return $this->paymentRepository->amount();
     }
 }
