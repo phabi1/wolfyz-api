@@ -11,7 +11,7 @@ class UseCaseBus implements ContainerAwareInterface
 
     private $locator;
 
-    public function execute($useCaseClass, $request)
+    public function execute(string $useCaseClass, object $input): mixed
     {
         if (!$this->locator) {
             $this->locator = new Locator('use-case');
@@ -27,7 +27,7 @@ class UseCaseBus implements ContainerAwareInterface
             throw new \Exception("Use case $useCaseClass must implement UseCaseInterface");
         }
 
-        return $useCase->execute($request);
+        return $useCase->execute($input);
     }
 
 }

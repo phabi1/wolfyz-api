@@ -11,6 +11,7 @@ use App\Core\Events\EventDispatcher;
 use App\Core\Mail\Mailer;
 use App\Membership\Event\RequestStatusChangedEvent;
 use App\Membership\Request\Invoice;
+use App\Membership\UseCase\Request\MarkAsPaidRequestInput;
 use App\Membership\UseCase\Request\MarkAsPaidRequestUseCase;
 use PHPUnit\Framework\TestCase;
 
@@ -58,7 +59,7 @@ final class MarkAsPaidRequestUseCaseTest extends TestCase
             ->with(self::callback(function (array $log): bool {
                 return $log['request_id'] === 12
                     && $log['status'] === 'paid'
-                    && $log['changed_by'] === 99
+                    && $log['changed_by'] === '99'
                     && is_int($log['changed_at']);
             }))
             ->willReturn((object) []);
@@ -89,11 +90,11 @@ final class MarkAsPaidRequestUseCaseTest extends TestCase
             );
 
         $useCase = new MarkAsPaidRequestUseCase($entityManager, $mailer, $parameters, $dispatcher, $this->createInvoice());
-        self::assertSame([], $useCase->execute([
-            'campaign_id' => 2,
-            'request_id' => 12,
-            'user_id' => 99,
-        ]));
+        self::assertSame([], $useCase->execute(new MarkAsPaidRequestInput(
+            campaignId: 2,
+            requestId: 12,
+            userId: '99',
+        )));
     }
 
     public function testExecuteThrowsWhenRequestStatusIsInvalid(): void
@@ -116,10 +117,10 @@ final class MarkAsPaidRequestUseCaseTest extends TestCase
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('Only approved or rejected requests can be marked as paid.');
 
-        $useCase->execute([
-            'campaign_id' => 1,
-            'request_id' => 20,
-        ]);
+        $useCase->execute(new MarkAsPaidRequestInput(
+            campaignId: 1,
+            requestId: 20,
+        ));
     }
 
     public function testExecuteContinuesWhenMailerThrows(): void
@@ -162,11 +163,11 @@ final class MarkAsPaidRequestUseCaseTest extends TestCase
             );
 
         $useCase = new MarkAsPaidRequestUseCase($entityManager, $mailer, $parameters, $dispatcher, $this->createInvoice());
-        self::assertSame([], $useCase->execute([
-            'campaign_id' => 6,
-            'request_id' => 15,
-            'user_id' => 1,
-        ]));
+        self::assertSame([], $useCase->execute(new MarkAsPaidRequestInput(
+            campaignId: 6,
+            requestId: 15,
+            userId: '1',
+        )));
     }
 
     private function createInvoice(): Invoice

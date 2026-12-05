@@ -6,6 +6,9 @@ use App\Core\Entity\EntityManager;
 use App\Core\UseCase\UseCaseInterface;
 use App\Membership\Helper\MemberHelper;
 
+/**
+ * @implements UseCaseInterface<ImportMembersInput, array{created: int, updated: int, skipped: int}>
+ */
 class ImportMembersUseCase implements UseCaseInterface
 {
     private $memberRepository;
@@ -17,9 +20,9 @@ class ImportMembersUseCase implements UseCaseInterface
         $this->memberHelper = $memberHelper;
     }
 
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
-        $file = $params['file'] ?? null;
+        $file = $input->file;
         if (!$file) {
             throw new \InvalidArgumentException('File parameter is required');
         }

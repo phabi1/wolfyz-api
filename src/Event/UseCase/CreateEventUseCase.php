@@ -9,6 +9,9 @@ use App\Event\Entity\Repository\TicketRepositoryInterface;
 use App\Event\Model\EventType;
 use App\Event\Model\PaymentMethods;
 
+/**
+ * @implements UseCaseInterface<CreateEventInput, \stdClass>
+ */
 class CreateEventUseCase implements UseCaseInterface
 {
     private $eventRepository;
@@ -24,43 +27,39 @@ class CreateEventUseCase implements UseCaseInterface
         $this->sessionRepository = $entityManager->getRepository('wolf-events.session');
     }
 
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
         $data = [
-            'title' => $params['title'] ?? 'Untitled Event',
-            'event_type' => EventType::normalize($params['event_type'] ?? null),
-            'slug' => $params['slug'] ?? null,
-            'event_start' => $params['event_start'],
-            'event_end' => $params['event_end'],
-            'registration_start' => $params['registration_start'] ?? null,
-            'registration_end' => $params['registration_end'] ?? null,
-            'participant_max' => $params['participant_max'] ?? null,
-            'payment_methods' => isset($params['payment_methods']) ? PaymentMethods::normalize($params['payment_methods']) : null,
-            'participant_fields' => $params['participant_fields'] ?? []
+            'title' => $input->title,
+            'event_type' => EventType::normalize($input->eventType),
+            'slug' => $input->slug,
+            'event_start' => $input->eventStart,
+            'event_end' => $input->eventEnd,
+            'registration_start' => $input->registrationStart,
+            'registration_end' => $input->registrationEnd,
+            'participant_max' => $input->participantMax,
+            'payment_methods' => $input->paymentMethods !== null ? PaymentMethods::normalize($input->paymentMethods) : null,
+            'participant_fields' => $input->participantFields
         ];
 
         $event= $this->eventRepository->insert($data);
 
-        if (!empty($params['sessions'])) {
-            foreach ($params['sessions'] as $session) {
-                $this->sessionRepository->insert([
-                    'title' => $session['title'],
-                    'session_start' => $session['session_start'],
-                    'session_end' => $session['session_end'],
-                    'event_id' => $event->id
-                ]);
-            }
+        foreach ($input->sessions as $session) {
+            $this->sessionRepository->insert([
+                'title' => $session['title'],
+                'session_start' => $session['session_start'],
+                'session_end' => $session['session_end'],
+                'event_id' => $event->id
+            ]);
         }
 
-        if (!empty($params['tickets'])) {
-            foreach ($params['tickets'] as $ticket) {
-                $this->ticketRepository->insert([
-                    'title' => $ticket['title'],
-                    'amount' => $ticket['amount'],
-                    'participant_fields' => $ticket['participant_fields'] ?? [],
-                    'event_id' => $event->id
-                ]);
-            }
+        foreach ($input->tickets as $ticket) {
+            $this->ticketRepository->insert([
+                'title' => $ticket['title'],
+                'amount' => $ticket['amount'],
+                'participant_fields' => $ticket['participant_fields'] ?? [],
+                'event_id' => $event->id
+            ]);
         }
 
         return $event;

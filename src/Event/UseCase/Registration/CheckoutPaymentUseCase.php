@@ -18,6 +18,8 @@ use App\Event\Model\PaymentMethods;
  *   participants, payment methods);
  * - with payment_method: starts the payment, returns the URL to redirect the
  *   payer to.
+ *
+ * @implements UseCaseInterface<CheckoutPaymentInput, array<string, mixed>>
  */
 class CheckoutPaymentUseCase implements UseCaseInterface
 {
@@ -38,16 +40,13 @@ class CheckoutPaymentUseCase implements UseCaseInterface
         $this->ticketRepository = $entityManager->getRepository('wolf-events.ticket');
     }
 
-    /**
-     * @param array{event_id?: int|string, checkout_id?: int|string, token?: string, payment_method?: string|null} $params
-     */
-    public function execute(array $params = []): array
+    public function execute(object $input): array
     {
-        $checkout = $this->checkoutRepository->findById((int) ($params['checkout_id'] ?? 0));
-        $token = (string) ($params['token'] ?? '');
+        $checkout = $this->checkoutRepository->findById($input->checkoutId);
+        $token = $input->token;
         // Unknown registration, other event or wrong token: same answer.
         if (!$checkout
-            || (int) $checkout->event_id !== (int) ($params['event_id'] ?? 0)
+            || (int) $checkout->event_id !== $input->eventId
             || $token === ''
             || !is_string($checkout->token ?? null)
             || !hash_equals($checkout->token, $token)
@@ -60,7 +59,7 @@ class CheckoutPaymentUseCase implements UseCaseInterface
             return ['error' => self::ERROR_NOT_FOUND];
         }
 
-        if (!array_key_exists('payment_method', $params)) {
+        if (!$input->startPayment) {
             return $this->page($checkout, $event);
         }
 
@@ -70,7 +69,7 @@ class CheckoutPaymentUseCase implements UseCaseInterface
 
         $method = null;
         if (PaymentMethods::of($event) !== []) {
-            $method = PaymentMethods::choose($event, $params['payment_method'] ?? null);
+            $method = PaymentMethods::choose($event, $input->paymentMethod);
             if ($method === null) {
                 return ['error' => self::ERROR_PAYMENT_METHOD];
             }
@@ -79,11 +78,11 @@ class CheckoutPaymentUseCase implements UseCaseInterface
             $this->checkoutRepository->update($checkout->id, ['meta' => $meta]);
         }
 
-        $res = $this->useCaseBus->execute('wolf-events.start_checkout_payment', [
-            'checkout' => $checkout,
-            'event' => $event,
-            'method' => $method,
-        ]);
+        $res = $this->useCaseBus->execute('wolf-events.start_checkout_payment', new StartCheckoutPaymentInput(
+            checkout: $checkout,
+            event: $event,
+            method: $method,
+        ));
 
         return ['redirect_url' => $res['redirect_url'] ?? null];
     }

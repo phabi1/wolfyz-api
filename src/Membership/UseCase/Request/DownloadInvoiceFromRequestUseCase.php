@@ -8,6 +8,9 @@ use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\UseCase\UseCaseInterface;
 use Fpdf\Fpdf;
 
+/**
+ * @implements UseCaseInterface<DownloadInvoiceFromRequestInput, array{content: string, filename: string, mime_type: string}>
+ */
 class DownloadInvoiceFromRequestUseCase implements UseCaseInterface
 {
     private EntityRepositoryInterface $requestRepository;
@@ -23,11 +26,11 @@ class DownloadInvoiceFromRequestUseCase implements UseCaseInterface
         $this->parameters = $parameters;
     }
 
-    public function execute(array $params = []): array
+    public function execute(object $input): array
     {
-        $campaignId = (int) ($params['campaign_id'] ?? 0);
-        $requestId = (int) ($params['request_id'] ?? 0);
-        $token = (string) ($params['token'] ?? '');
+        $campaignId = $input->campaignId;
+        $requestId = $input->requestId;
+        $token = $input->token;
 
         if ($campaignId <= 0 || $requestId <= 0) {
             throw new \InvalidArgumentException('Campaign ID and request ID are required.');

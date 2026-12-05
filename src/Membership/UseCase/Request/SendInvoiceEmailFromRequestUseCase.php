@@ -8,6 +8,9 @@ use App\Core\Mail\Mailer;
 use App\Core\UseCase\UseCaseInterface;
 use App\Membership\Request\Invoice;
 
+/**
+ * @implements UseCaseInterface<SendInvoiceEmailFromRequestInput, array{request_id: int, email: string}>
+ */
 class SendInvoiceEmailFromRequestUseCase implements UseCaseInterface
 {
     private EntityRepositoryInterface $campaignRepository;
@@ -25,14 +28,14 @@ class SendInvoiceEmailFromRequestUseCase implements UseCaseInterface
         $this->invoice = $invoice;
     }
 
-    public function execute(array $params = []): array
+    public function execute(object $input): array
     {
-        $campaignId = (int) ($params['campaign_id'] ?? 0);
+        $campaignId = $input->campaignId;
         if ($campaignId <= 0) {
             throw new \InvalidArgumentException('Campaign ID is required.');
         }
 
-        $requestId = (int) ($params['request_id'] ?? 0);
+        $requestId = $input->requestId;
         if ($requestId <= 0) {
             throw new \InvalidArgumentException('Request ID is required.');
         }

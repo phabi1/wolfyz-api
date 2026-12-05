@@ -115,46 +115,10 @@ parameters:
 			path: src/Billing/Payment/Strategy/StrategyInterface.php
 
 		-
-			message: '#^Method App\\Billing\\UseCase\\AddPaymentUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Billing/UseCase/AddPaymentUseCase.php
-
-		-
-			message: '#^Method App\\Billing\\UseCase\\AddPaymentUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Billing/UseCase/AddPaymentUseCase.php
-
-		-
 			message: '#^Property App\\Billing\\UseCase\\AddPaymentUseCase\:\:\$paymentRepository has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
 			path: src/Billing/UseCase/AddPaymentUseCase.php
-
-		-
-			message: '#^Method App\\Billing\\UseCase\\CreatePaymentUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Billing/UseCase/CreatePaymentUseCase.php
-
-		-
-			message: '#^Method App\\Billing\\UseCase\\CreatePaymentUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Billing/UseCase/CreatePaymentUseCase.php
-
-		-
-			message: '#^Method App\\Billing\\UseCase\\GetBankAmountUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Billing/UseCase/GetBankAmountUseCase.php
-
-		-
-			message: '#^Method App\\Billing\\UseCase\\GetBankAmountUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Billing/UseCase/GetBankAmountUseCase.php
 
 		-
 			message: '#^Method App\\Billing\\UseCase\\GetPaymentsByMetaUseCase\:\:__construct\(\) has parameter \$paymentRepository with no type specified\.$#'
@@ -2929,12 +2893,6 @@ parameters:
 			path: src/Core/Mail/Mailer.php
 
 		-
-			message: '#^Class App\\Core\\Mvc\\Controller\\AbstractController has PHPDoc tag @method for method useCaseBus\(\) parameter \#2 \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/Mvc/Controller/AbstractController.php
-
-		-
 			message: '#^Method App\\Core\\Mvc\\Controller\\AbstractController\:\:__call\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -3251,42 +3209,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: src/Core/Mvc/Controller/EntityController.php
-
-		-
-			message: '#^Method App\\Core\\Mvc\\Controller\\Helper\\UseCaseBus\:\:__invoke\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Core/Mvc/Controller/Helper/UseCaseBus.php
-
-		-
-			message: '#^Method App\\Core\\Mvc\\Controller\\Helper\\UseCaseBus\:\:__invoke\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/Mvc/Controller/Helper/UseCaseBus.php
-
-		-
-			message: '#^Method App\\Core\\Mvc\\Controller\\Helper\\UseCaseBus\:\:__invoke\(\) has parameter \$useCase with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Core/Mvc/Controller/Helper/UseCaseBus.php
-
-		-
-			message: '#^Method App\\Core\\Mvc\\Controller\\Helper\\UseCaseBus\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Core/Mvc/Controller/Helper/UseCaseBus.php
-
-		-
-			message: '#^Method App\\Core\\Mvc\\Controller\\Helper\\UseCaseBus\:\:execute\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/Mvc/Controller/Helper/UseCaseBus.php
-
-		-
-			message: '#^Method App\\Core\\Mvc\\Controller\\Helper\\UseCaseBus\:\:execute\(\) has parameter \$useCase with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Core/Mvc/Controller/Helper/UseCaseBus.php
 
 		-
 			message: '#^Method App\\Core\\Mvc\\Controller\\Helpers\:\:get\(\) has no return type specified\.$#'
@@ -3685,24 +3607,6 @@ parameters:
 			path: src/Core/Translation/Translator.php
 
 		-
-			message: '#^Method App\\Core\\UseCase\\UseCaseBus\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Core/UseCase/UseCaseBus.php
-
-		-
-			message: '#^Method App\\Core\\UseCase\\UseCaseBus\:\:execute\(\) has parameter \$request with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Core/UseCase/UseCaseBus.php
-
-		-
-			message: '#^Method App\\Core\\UseCase\\UseCaseBus\:\:execute\(\) has parameter \$useCaseClass with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Core/UseCase/UseCaseBus.php
-
-		-
 			message: '#^Method App\\Core\\UseCase\\UseCaseBus\:\:setContainer\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -3719,18 +3623,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: src/Core/UseCase/UseCaseBus.php
-
-		-
-			message: '#^Method App\\Core\\UseCase\\UseCaseInterface\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Core/UseCase/UseCaseInterface.php
-
-		-
-			message: '#^Method App\\Core\\UseCase\\UseCaseInterface\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/UseCase/UseCaseInterface.php
 
 		-
 			message: '#^Method App\\Core\\Watchdog\\Storage\\DbStorage\:\:log\(\) has no return type specified\.$#'
@@ -4483,18 +4375,6 @@ parameters:
 			path: src/Event/Print/ParticipantList.php
 
 		-
-			message: '#^Method App\\Event\\UseCase\\CopyEventUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Event/UseCase/CopyEventUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\CopyEventUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Event/UseCase/CopyEventUseCase.php
-
-		-
 			message: '#^Property App\\Event\\UseCase\\CopyEventUseCase\:\:\$eventRepository has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -4519,18 +4399,6 @@ parameters:
 			path: src/Event/UseCase/CopyEventUseCase.php
 
 		-
-			message: '#^Method App\\Event\\UseCase\\CreateEventUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Event/UseCase/CreateEventUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\CreateEventUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Event/UseCase/CreateEventUseCase.php
-
-		-
 			message: '#^Property App\\Event\\UseCase\\CreateEventUseCase\:\:\$eventRepository has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -4543,76 +4411,16 @@ parameters:
 			path: src/Event/UseCase/CreateEventUseCase.php
 
 		-
-			message: '#^Method App\\Event\\UseCase\\CreateParticipantUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Event/UseCase/CreateParticipantUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\CreateParticipantUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Event/UseCase/CreateParticipantUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\CreateSessionForEventUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Event/UseCase/CreateSessionForEventUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\CreateSessionForEventUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Event/UseCase/CreateSessionForEventUseCase.php
-
-		-
 			message: '#^Property App\\Event\\UseCase\\CreateSessionForEventUseCase\:\:\$sessionRepository has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
 			path: src/Event/UseCase/CreateSessionForEventUseCase.php
 
 		-
-			message: '#^Method App\\Event\\UseCase\\CreateTicketForEventUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Event/UseCase/CreateTicketForEventUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\CreateTicketForEventUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Event/UseCase/CreateTicketForEventUseCase.php
-
-		-
 			message: '#^Property App\\Event\\UseCase\\CreateTicketForEventUseCase\:\:\$ticketRepository has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
 			path: src/Event/UseCase/CreateTicketForEventUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\DeleteParticipantUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Event/UseCase/DeleteParticipantUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\DeleteParticipantUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Event/UseCase/DeleteParticipantUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\GetAmountForEventUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Event/UseCase/GetAmountForEventUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\GetAmountForEventUseCase\:\:execute\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Event/UseCase/GetAmountForEventUseCase.php
 
 		-
 			message: '#^Method App\\Event\\UseCase\\ImportParticipantsUseCase\:\:createCheckout\(\) has parameter \$participants with no value type specified in iterable type array\.$#'
@@ -4622,18 +4430,6 @@ parameters:
 
 		-
 			message: '#^Method App\\Event\\UseCase\\ImportParticipantsUseCase\:\:createCheckout\(\) has parameter \$tickets with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Event/UseCase/ImportParticipantsUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\ImportParticipantsUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Event/UseCase/ImportParticipantsUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\ImportParticipantsUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Event/UseCase/ImportParticipantsUseCase.php
@@ -4663,34 +4459,10 @@ parameters:
 			path: src/Event/UseCase/ImportParticipantsUseCase.php
 
 		-
-			message: '#^Method App\\Event\\UseCase\\PaidCheckoutUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Event/UseCase/PaidCheckoutUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\PaidCheckoutUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Event/UseCase/PaidCheckoutUseCase.php
-
-		-
 			message: '#^Property App\\Event\\UseCase\\PaidCheckoutUseCase\:\:\$checkoutRepository has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
 			path: src/Event/UseCase/PaidCheckoutUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\PrintParticipantsUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Event/UseCase/PrintParticipantsUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\PrintParticipantsUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Event/UseCase/PrintParticipantsUseCase.php
 
 		-
 			message: '#^Method App\\Event\\UseCase\\PrintParticipantsUseCase\:\:generateFilename\(\) has no return type specified\.$#'
@@ -4723,46 +4495,16 @@ parameters:
 			path: src/Event/UseCase/PrintParticipantsUseCase.php
 
 		-
-			message: '#^Method App\\Event\\UseCase\\Registration\\CheckSubscriptionUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Event/UseCase/Registration/CheckSubscriptionUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\Registration\\CheckSubscriptionUseCase\:\:execute\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Event/UseCase/Registration/CheckSubscriptionUseCase.php
-
-		-
 			message: '#^Property App\\Event\\UseCase\\Registration\\CheckSubscriptionUseCase\:\:\$useCaseBus has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
 			path: src/Event/UseCase/Registration/CheckSubscriptionUseCase.php
 
 		-
-			message: '#^Method App\\Event\\UseCase\\Registration\\CheckoutPaymentUseCase\:\:execute\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Event/UseCase/Registration/CheckoutPaymentUseCase.php
-
-		-
 			message: '#^Method App\\Event\\UseCase\\Registration\\CheckoutPaymentUseCase\:\:page\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Event/UseCase/Registration/CheckoutPaymentUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\Registration\\GetEventUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Event/UseCase/Registration/GetEventUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\Registration\\GetEventUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Event/UseCase/Registration/GetEventUseCase.php
 
 		-
 			message: '#^Property App\\Event\\UseCase\\Registration\\GetEventUseCase\:\:\$eventRepository has no type specified\.$#'
@@ -4789,12 +4531,6 @@ parameters:
 			path: src/Event/UseCase/Registration/GetUserRegistrationsUseCase.php
 
 		-
-			message: '#^Method App\\Event\\UseCase\\Registration\\GetUserRegistrationsUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Event/UseCase/Registration/GetUserRegistrationsUseCase.php
-
-		-
 			message: '#^Method App\\Event\\UseCase\\Registration\\RegisterToEventUseCase\:\:calculateAmount\(\) has parameter \$participants with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -4802,18 +4538,6 @@ parameters:
 
 		-
 			message: '#^Method App\\Event\\UseCase\\Registration\\RegisterToEventUseCase\:\:calculateAmount\(\) has parameter \$tickets with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Event/UseCase/Registration/RegisterToEventUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\Registration\\RegisterToEventUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Event/UseCase/Registration/RegisterToEventUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\Registration\\RegisterToEventUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Event/UseCase/Registration/RegisterToEventUseCase.php
@@ -4829,30 +4553,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: src/Event/UseCase/Registration/RegisterToEventUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\Registration\\StartCheckoutPaymentUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Event/UseCase/Registration/StartCheckoutPaymentUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\Registration\\StartCheckoutPaymentUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Event/UseCase/Registration/StartCheckoutPaymentUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\UpdateEventUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Event/UseCase/UpdateEventUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\UpdateEventUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Event/UseCase/UpdateEventUseCase.php
 
 		-
 			message: '#^Method App\\Event\\UseCase\\UpdateEventUseCase\:\:updateSessions\(\) has no return type specified\.$#'
@@ -4913,18 +4613,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: src/Event/UseCase/UpdateEventUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\UpdateParticipantUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Event/UseCase/UpdateParticipantUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\UpdateParticipantUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Event/UseCase/UpdateParticipantUseCase.php
 
 		-
 			message: '#^Method App\\File\\Presign\\PresignedUrlService\:\:presign\(\) has parameter \$query with no value type specified in iterable type array\.$#'
@@ -5461,34 +5149,10 @@ parameters:
 			path: src/HelloAsso/Sdk/Orders.php
 
 		-
-			message: '#^Method App\\HelloAsso\\UseCase\\SyncRequestsUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/HelloAsso/UseCase/SyncRequestsUseCase.php
-
-		-
-			message: '#^Method App\\HelloAsso\\UseCase\\SyncRequestsUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/HelloAsso/UseCase/SyncRequestsUseCase.php
-
-		-
 			message: '#^Method App\\HelloAsso\\Webhook\\Handler\\ReceiveOrderHandler\:\:handle\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/HelloAsso/Webhook/Handler/ReceiveOrderHandler.php
-
-		-
-			message: '#^Method App\\HelloAsso\\Webhook\\Handler\\ReceivePaymentHandler\:\:addPayment\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/HelloAsso/Webhook/Handler/ReceivePaymentHandler.php
-
-		-
-			message: '#^Method App\\HelloAsso\\Webhook\\Handler\\ReceivePaymentHandler\:\:addPayment\(\) has parameter \$payer with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/HelloAsso/Webhook/Handler/ReceivePaymentHandler.php
 
 		-
 			message: '#^Method App\\HelloAsso\\Webhook\\Handler\\ReceivePaymentHandler\:\:handle\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
@@ -5780,12 +5444,6 @@ parameters:
 
 		-
 			message: '#^Method App\\Membership\\Controller\\RequestController\:\:historyAction\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Membership/Controller/RequestController.php
-
-		-
-			message: '#^Method App\\Membership\\Controller\\RequestController\:\:invoiceAction\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: src/Membership/Controller/RequestController.php
@@ -6625,30 +6283,6 @@ parameters:
 			path: src/Membership/Request/RequestMails.php
 
 		-
-			message: '#^Method App\\Membership\\UseCase\\Campaign\\GetCurrentCampaignUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Membership/UseCase/Campaign/GetCurrentCampaignUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Campaign\\GetCurrentCampaignUseCase\:\:execute\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Campaign/GetCurrentCampaignUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\CurrentWheelsUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Membership/UseCase/CurrentWheelsUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\CurrentWheelsUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/CurrentWheelsUseCase.php
-
-		-
 			message: '#^Method App\\Membership\\UseCase\\GetLessonsCompletudeUseCase\:\:buildTitle\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -6679,18 +6313,6 @@ parameters:
 			path: src/Membership/UseCase/GetLessonsCompletudeUseCase.php
 
 		-
-			message: '#^Method App\\Membership\\UseCase\\GetLessonsCompletudeUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Membership/UseCase/GetLessonsCompletudeUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\GetLessonsCompletudeUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/GetLessonsCompletudeUseCase.php
-
-		-
 			message: '#^Method App\\Membership\\UseCase\\GetLessonsCompletudeUseCase\:\:getSessions\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -6716,18 +6338,6 @@ parameters:
 
 		-
 			message: '#^Method App\\Membership\\UseCase\\ImportMembersUseCase\:\:createMember\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/ImportMembersUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\ImportMembersUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Membership/UseCase/ImportMembersUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\ImportMembersUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Membership/UseCase/ImportMembersUseCase.php
@@ -6782,18 +6392,6 @@ parameters:
 
 		-
 			message: '#^Method App\\Membership\\UseCase\\ImportSubscriptionsUseCase\:\:createMember\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/ImportSubscriptionsUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\ImportSubscriptionsUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Membership/UseCase/ImportSubscriptionsUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\ImportSubscriptionsUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Membership/UseCase/ImportSubscriptionsUseCase.php
@@ -6919,42 +6517,6 @@ parameters:
 			path: src/Membership/UseCase/ImportSubscriptionsUseCase.php
 
 		-
-			message: '#^Method App\\Membership\\UseCase\\Member\\ExistsMemberUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Membership/UseCase/Member/ExistsMemberUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Member\\ExistsMemberUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Member/ExistsMemberUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\NextWheelsUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/NextWheelsUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\NextWheelsUseCase\:\:execute\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/NextWheelsUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\PrintPeriodUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Membership/UseCase/PrintPeriodUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\PrintPeriodUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/PrintPeriodUseCase.php
-
-		-
 			message: '#^Method App\\Membership\\UseCase\\PrintPeriodUseCase\:\:generateFilename\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -6965,18 +6527,6 @@ parameters:
 			identifier: missingType.parameter
 			count: 1
 			path: src/Membership/UseCase/PrintPeriodUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\CalculateRegistrationTotalUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/CalculateRegistrationTotalUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\CalculateRegistrationTotalUseCase\:\:execute\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/CalculateRegistrationTotalUseCase.php
 
 		-
 			message: '#^Property App\\Membership\\UseCase\\Request\\CalculateRegistrationTotalUseCase\:\:\$campaignRepository has no type specified\.$#'
@@ -6999,18 +6549,6 @@ parameters:
 		-
 			message: '#^Method App\\Membership\\UseCase\\Request\\ConvertRequestToSubscriptionsUseCase\:\:createMember\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: src/Membership/UseCase/Request/ConvertRequestToSubscriptionsUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\ConvertRequestToSubscriptionsUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Membership/UseCase/Request/ConvertRequestToSubscriptionsUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\ConvertRequestToSubscriptionsUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
 			count: 1
 			path: src/Membership/UseCase/Request/ConvertRequestToSubscriptionsUseCase.php
 
@@ -7057,31 +6595,7 @@ parameters:
 			path: src/Membership/UseCase/Request/ConvertRequestToSubscriptionsUseCase.php
 
 		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\CountRequestStatusUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/CountRequestStatusUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\CountRequestStatusUseCase\:\:execute\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/CountRequestStatusUseCase.php
-
-		-
 			message: '#^Method App\\Membership\\UseCase\\Request\\DownloadInvoiceFromRequestUseCase\:\:addInvoiceLine\(\) has parameter \$items with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/DownloadInvoiceFromRequestUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\DownloadInvoiceFromRequestUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/DownloadInvoiceFromRequestUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\DownloadInvoiceFromRequestUseCase\:\:execute\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Membership/UseCase/Request/DownloadInvoiceFromRequestUseCase.php
@@ -7091,18 +6605,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Membership/UseCase/Request/DownloadInvoiceFromRequestUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\GetHistoryOfRequestUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/GetHistoryOfRequestUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\GetHistoryOfRequestUseCase\:\:execute\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/GetHistoryOfRequestUseCase.php
 
 		-
 			message: '#^Method App\\Membership\\UseCase\\Request\\GetHistoryOfRequestUseCase\:\:getUsers\(\) has no return type specified\.$#'
@@ -7123,24 +6625,6 @@ parameters:
 			path: src/Membership/UseCase/Request/GetRegistrationUseCase.php
 
 		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\GetRegistrationUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/GetRegistrationUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\GetRegistrationUseCase\:\:execute\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/GetRegistrationUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\GetUserRequestsUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Membership/UseCase/Request/GetUserRequestsUseCase.php
-
-		-
 			message: '#^Method App\\Membership\\UseCase\\Request\\MarkAsApprovedRequestUseCase\:\:buildPaymentUrl\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -7155,18 +6639,6 @@ parameters:
 		-
 			message: '#^Method App\\Membership\\UseCase\\Request\\MarkAsApprovedRequestUseCase\:\:buildPaymentUrl\(\) has parameter \$request with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsApprovedRequestUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\MarkAsApprovedRequestUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsApprovedRequestUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\MarkAsApprovedRequestUseCase\:\:execute\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
 			count: 1
 			path: src/Membership/UseCase/Request/MarkAsApprovedRequestUseCase.php
 
@@ -7201,18 +6673,6 @@ parameters:
 			path: src/Membership/UseCase/Request/MarkAsApprovedRequestUseCase.php
 
 		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\MarkAsCancelledRequestUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsCancelledRequestUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\MarkAsCancelledRequestUseCase\:\:execute\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsCancelledRequestUseCase.php
-
-		-
 			message: '#^Property App\\Membership\\UseCase\\Request\\MarkAsCancelledRequestUseCase\:\:\$eventDispatcher has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -7227,18 +6687,6 @@ parameters:
 		-
 			message: '#^Method App\\Membership\\UseCase\\Request\\MarkAsPaidRequestUseCase\:\:buildContactUrl\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsPaidRequestUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\MarkAsPaidRequestUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsPaidRequestUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\MarkAsPaidRequestUseCase\:\:execute\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
 			count: 1
 			path: src/Membership/UseCase/Request/MarkAsPaidRequestUseCase.php
 
@@ -7279,18 +6727,6 @@ parameters:
 			path: src/Membership/UseCase/Request/MarkAsRejectedRequestUseCase.php
 
 		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\MarkAsRejectedRequestUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsRejectedRequestUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\MarkAsRejectedRequestUseCase\:\:execute\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsRejectedRequestUseCase.php
-
-		-
 			message: '#^Property App\\Membership\\UseCase\\Request\\MarkAsRejectedRequestUseCase\:\:\$campaignRepository has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -7313,18 +6749,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: src/Membership/UseCase/Request/MarkAsRejectedRequestUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\PayUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Membership/UseCase/Request/PayUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\PayUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/PayUseCase.php
 
 		-
 			message: '#^Method App\\Membership\\UseCase\\Request\\PayUseCase\:\:processBankTransferPayment\(\) return type has no value type specified in iterable type array\.$#'
@@ -7357,18 +6781,6 @@ parameters:
 			path: src/Membership/UseCase/Request/PayUseCase.php
 
 		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\RegisterToCampaignUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/RegisterToCampaignUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\RegisterToCampaignUseCase\:\:execute\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/RegisterToCampaignUseCase.php
-
-		-
 			message: '#^Method App\\Membership\\UseCase\\Request\\RequestPaymentUseCase\:\:execute\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -7391,42 +6803,6 @@ parameters:
 			identifier: missingType.parameter
 			count: 1
 			path: src/Membership/UseCase/Request/ResendPaymentUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\ResendPaymentUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Membership/UseCase/Request/ResendPaymentUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\ResendPaymentUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/ResendPaymentUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\SendInvoiceEmailFromRequestUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/SendInvoiceEmailFromRequestUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\SendInvoiceEmailFromRequestUseCase\:\:execute\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/SendInvoiceEmailFromRequestUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\UpdateRequestUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/UpdateRequestUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\UpdateRequestUseCase\:\:execute\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/UpdateRequestUseCase.php
 
 		-
 			message: '#^Method App\\Membership\\UseCase\\Subscription\\Export\\CsvExport\:\:export\(\) has parameter \$data with no value type specified in iterable type array\.$#'
@@ -7465,40 +6841,16 @@ parameters:
 			path: src/Membership/UseCase/Subscription/Export/XlsxExport.php
 
 		-
-			message: '#^Method App\\Membership\\UseCase\\Subscription\\ExportSubscriptionsUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Subscription/ExportSubscriptionsUseCase.php
-
-		-
 			message: '#^Property App\\Membership\\UseCase\\Subscription\\ExportSubscriptionsUseCase\:\:\$dateHelper has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
 			path: src/Membership/UseCase/Subscription/ExportSubscriptionsUseCase.php
 
 		-
-			message: '#^Method App\\Membership\\UseCase\\Subscription\\HasSubscriptionUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Membership/UseCase/Subscription/HasSubscriptionUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Subscription\\HasSubscriptionUseCase\:\:execute\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Subscription/HasSubscriptionUseCase.php
-
-		-
 			message: '#^Property App\\Membership\\UseCase\\Subscription\\HasSubscriptionUseCase\:\:\$subscriptionRepository has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
 			path: src/Membership/UseCase/Subscription/HasSubscriptionUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Subscription\\TakeLicenseUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Subscription/TakeLicenseUseCase.php
 
 		-
 			message: '#^Method App\\Membership\\UseCase\\SyncSubscriptionsUseCase\:\:createMember\(\) has no return type specified\.$#'
@@ -7508,18 +6860,6 @@ parameters:
 
 		-
 			message: '#^Method App\\Membership\\UseCase\\SyncSubscriptionsUseCase\:\:createMember\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/SyncSubscriptionsUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\SyncSubscriptionsUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Membership/UseCase/SyncSubscriptionsUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\SyncSubscriptionsUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Membership/UseCase/SyncSubscriptionsUseCase.php
@@ -7619,18 +6959,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: src/Membership/UseCase/SyncSubscriptionsUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\UpdateCampaignSettingsUseCase\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Membership/UseCase/UpdateCampaignSettingsUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\UpdateCampaignSettingsUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/UpdateCampaignSettingsUseCase.php
 
 		-
 			message: '#^Method App\\System\\Command\\ClearCacheCommand\:\:getArguments\(\) return type has no value type specified in iterable type array\.$#'

@@ -5,6 +5,7 @@ namespace App\Test\Event\UseCase;
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\UseCase\UseCaseBus;
+use App\Event\UseCase\Registration\CheckoutPaymentInput;
 use App\Event\UseCase\Registration\CheckoutPaymentUseCase;
 use PHPUnit\Framework\TestCase;
 
@@ -47,8 +48,8 @@ class CheckoutPaymentUseCaseTest extends TestCase
         $this->assertSame(['redirect_url' => 'https://pay.test'], $res);
         [$name, $params] = $this->calls[0];
         $this->assertSame('wolf-events.start_checkout_payment', $name);
-        $this->assertSame('check', $params['method']['id']);
-        $this->assertSame(12, $params['checkout']->id);
+        $this->assertSame('check', $params->method['id']);
+        $this->assertSame(12, $params->checkout->id);
         $this->assertSame([12, ['meta' => [
             'other' => 'kept',
             'payment_method' => ['id' => 'check', 'type' => 'check', 'title' => 'Chèque'],
@@ -75,13 +76,24 @@ class CheckoutPaymentUseCaseTest extends TestCase
     {
         $this->useCase([], [])->execute($this->params(['payment_method' => null]));
 
-        $this->assertNull($this->calls[0][1]['method']);
+        $this->assertNull($this->calls[0][1]->method);
         $this->assertSame([], $this->updates);
     }
 
-    private function params(array $extra = []): array
+    /**
+     * @param array<string, mixed> $extra With "payment_method" (even null): starts the payment.
+     */
+    private function params(array $extra = []): CheckoutPaymentInput
     {
-        return $extra + ['event_id' => 5, 'checkout_id' => 12, 'token' => self::TOKEN];
+        $params = $extra + ['event_id' => 5, 'checkout_id' => 12, 'token' => self::TOKEN];
+
+        return new CheckoutPaymentInput(
+            eventId: $params['event_id'],
+            checkoutId: $params['checkout_id'],
+            token: $params['token'],
+            startPayment: array_key_exists('payment_method', $params),
+            paymentMethod: $params['payment_method'] ?? null,
+        );
     }
 
     private function useCase(array $checkout = [], ?array $methods = null): CheckoutPaymentUseCase
@@ -122,7 +134,7 @@ class CheckoutPaymentUseCaseTest extends TestCase
         ]);
 
         $bus = $this->createMock(UseCaseBus::class);
-        $bus->method('execute')->willReturnCallback(function (string $name, array $params) {
+        $bus->method('execute')->willReturnCallback(function (string $name, object $params) {
             $this->calls[] = [$name, $params];
             return ['redirect_url' => 'https://pay.test'];
         });

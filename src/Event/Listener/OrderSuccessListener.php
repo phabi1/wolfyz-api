@@ -5,6 +5,7 @@ namespace App\Event\Listener;
 use App\Core\Di\Locator;
 use App\Core\Helper\StringHelper;
 use App\Core\UseCase\UseCaseBus;
+use App\Event\UseCase\PaidCheckoutInput;
 use App\HelloAsso\Event\OrderSuccessEvent;
 
 class OrderSuccessListener
@@ -25,10 +26,10 @@ class OrderSuccessListener
         if ($this->stringHelper->startsWith($externalId, 'event:')) {
             $checkoutId = substr($externalId, strlen('event:'));
 
-            $this->useCaseBus->execute('wolf-events.paid_checkout', [
-                'id' => $checkoutId,
-                'payed_at' => $event->getPayedAt()
-            ]);
+            $this->useCaseBus->execute('wolf-events.paid_checkout', new PaidCheckoutInput(
+                checkoutId: (int) $checkoutId,
+                payedAt: $event->getPayedAt(),
+            ));
         }
     }
 }

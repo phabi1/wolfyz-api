@@ -10,6 +10,7 @@ use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Events\EventDispatcher;
 use App\Core\Mail\Mailer;
 use App\Membership\Event\RequestStatusChangedEvent;
+use App\Membership\UseCase\Request\MarkAsRejectedRequestInput;
 use App\Membership\UseCase\Request\MarkAsRejectedRequestUseCase;
 use PHPUnit\Framework\TestCase;
 
@@ -58,7 +59,7 @@ final class MarkAsRejectedRequestUseCaseTest extends TestCase
                 return $log['request_id'] === 8
                     && $log['status'] === 'rejected'
                     && $log['params']['reason'] === 'Missing document'
-                    && $log['changed_by'] === 4
+                    && $log['changed_by'] === '4'
                     && is_int($log['changed_at']);
             }))
             ->willReturn((object) []);
@@ -88,12 +89,12 @@ final class MarkAsRejectedRequestUseCaseTest extends TestCase
             );
 
         $useCase = new MarkAsRejectedRequestUseCase($entityManager, $mailer, $parameters, $dispatcher);
-        self::assertSame([], $useCase->execute([
-            'campaign_id' => 5,
-            'request_id' => 8,
-            'user_id' => 4,
-            'reason' => 'Missing document',
-        ]));
+        self::assertSame([], $useCase->execute(new MarkAsRejectedRequestInput(
+            campaignId: 5,
+            requestId: 8,
+            userId: '4',
+            reason: 'Missing document',
+        )));
     }
 
     public function testExecuteThrowsWhenRequestIsNotPending(): void
@@ -115,7 +116,10 @@ final class MarkAsRejectedRequestUseCaseTest extends TestCase
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('Only pending requests can be rejected.');
 
-        $useCase->execute(['campaign_id' => 1, 'request_id' => 2]);
+        $useCase->execute(new MarkAsRejectedRequestInput(
+            campaignId: 1,
+            requestId: 2,
+        ));
     }
 
     public function testExecuteContinuesWhenMailerThrows(): void
@@ -158,12 +162,12 @@ final class MarkAsRejectedRequestUseCaseTest extends TestCase
             );
 
         $useCase = new MarkAsRejectedRequestUseCase($entityManager, $mailer, $parameters, $dispatcher);
-        self::assertSame([], $useCase->execute([
-            'campaign_id' => 2,
-            'request_id' => 9,
-            'user_id' => 3,
-            'reason' => 'missing',
-        ]));
+        self::assertSame([], $useCase->execute(new MarkAsRejectedRequestInput(
+            campaignId: 2,
+            requestId: 9,
+            userId: '3',
+            reason: 'missing',
+        )));
     }
 
     private function createEntityManager(

@@ -11,6 +11,9 @@ use App\Core\Events\EventDispatcher;
 use App\Core\UseCase\UseCaseBus;
 use App\Membership\Event\RequestStatusChangedEvent;
 
+/**
+ * @implements UseCaseInterface<MarkAsApprovedRequestInput, array{}>
+ */
 class MarkAsApprovedRequestUseCase implements UseCaseInterface
 {
     private $campaignRepository;
@@ -35,14 +38,14 @@ class MarkAsApprovedRequestUseCase implements UseCaseInterface
         $this->useCaseBus = $useCaseBus;
     }
 
-    public function execute(array $params = []): array
+    public function execute(object $input): array
     {
-        $campaignId = $params['campaign_id'] ?? null;
+        $campaignId = $input->campaignId;
         if (!$campaignId) {
             throw new \InvalidArgumentException('Campaign ID is required.');
         }
 
-        $requestId = $params['request_id'] ?? null;
+        $requestId = $input->requestId;
         if (!$requestId) {
             throw new \InvalidArgumentException('Request ID is required.');
         }
@@ -57,11 +60,11 @@ class MarkAsApprovedRequestUseCase implements UseCaseInterface
             throw new \Exception('Only pending or rejected requests can be approved.');
         }
 
-        $pricing = $this->useCaseBus->execute('wolf-memberships.calculate_registration_total', [
-            'campaign_id' => (int) $campaignId,
-            'participants' => $request->data->participants ?? [],
-            'discount_amount' => (int) ($request->discount_amount ?? 0),
-        ]);
+        $pricing = $this->useCaseBus->execute('wolf-memberships.calculate_registration_total', new CalculateRegistrationTotalInput(
+            campaignId: $campaignId,
+            participants: $request->data->participants ?? [],
+            discountAmount: (int) ($request->discount_amount ?? 0),
+        ));
 
         $campaign = $this->campaignRepository->findById($campaignId);
 
@@ -75,7 +78,7 @@ class MarkAsApprovedRequestUseCase implements UseCaseInterface
             'request_id' => $requestId,
             'status' => 'approved',
             'changed_at' => time(),
-            'changed_by' => $params['user_id'] ?? null,
+            'changed_by' => $input->userId,
         ]);
 
         // Generate a payment URL (this is just a placeholder, implement your own logic)

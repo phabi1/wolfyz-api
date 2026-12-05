@@ -3,7 +3,12 @@
 namespace App\Event\Controller;
 
 use App\Core\Mvc\Controller\ApiController;
+use App\Event\UseCase\Registration\CheckSubscriptionInput;
+use App\Event\UseCase\Registration\CheckoutPaymentInput;
 use App\Event\UseCase\Registration\CheckoutPaymentUseCase;
+use App\Event\UseCase\Registration\GetEventInput;
+use App\Event\UseCase\Registration\GetUserRegistrationsInput;
+use App\Event\UseCase\Registration\RegisterToEventInput;
 use App\File\Presign\PresignedUrlService;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -14,7 +19,7 @@ class RegistrationController extends ApiController
     {
         $eventId = (int) $request->attributes->get('id');
 
-        $response = $this->useCaseBus('wolf-events.get_event', ['id' => $eventId]);
+        $response = $this->useCaseBus('wolf-events.get_event', new GetEventInput(id: $eventId));
         
         return $response;
     }
@@ -30,21 +35,20 @@ class RegistrationController extends ApiController
             return new JsonResponse(['message' => 'Forbidden'], 403);
         }
 
-        return $this->useCaseBus('wolf-events.get_user_registrations', [
-            'user_id' => (string) $identity->getId(),
-            'email' => $identity->getVerifiedEmail(),
-        ]);
+        return $this->useCaseBus('wolf-events.get_user_registrations', new GetUserRegistrationsInput(
+            userId: (string) $identity->getId(),
+            email: $identity->getVerifiedEmail(),
+        ));
     }
 
     public function checkSubscriptionAction(Request $request)
     {
         $data = $request->getPayload()->all();
-        $res = $this->useCaseBus('wolf-events.check_subscription', [
-            'event_id' => (int) $request->attributes->get('id'),
-            'firstname' => $data['firstname'] ?? null,
-            'lastname' => $data['lastname'] ?? null,
-            'birthdate' => $data['birthdate'] ?? null,
-        ]);
+        $res = $this->useCaseBus('wolf-events.check_subscription', new CheckSubscriptionInput(
+            firstname: isset($data['firstname']) ? (string) $data['firstname'] : null,
+            lastname: isset($data['lastname']) ? (string) $data['lastname'] : null,
+            birthdate: isset($data['birthdate']) ? (string) $data['birthdate'] : null,
+        ));
 
         return new JsonResponse($res);
     }
@@ -101,14 +105,13 @@ class RegistrationController extends ApiController
             $userId = $data['user_id'] ?? null;
             $userId = is_string($userId) && $userId !== '' && strlen($userId) <= 64 ? $userId : null;
 
-            $result = $this->useCaseBus('wolf-events.register_to_event', [
-                'event_id' => $eventId,
-                'contact' => $contact,
-                'participants' => $participants,
-                'user_id' => $userId,
-                'message' => $data['message'] ?? null,
-                'payment_method' => isset($data['payment_method']) ? (string) $data['payment_method'] : null,
-            ]);
+            $result = $this->useCaseBus('wolf-events.register_to_event', new RegisterToEventInput(
+                eventId: $eventId,
+                contact: $contact,
+                participants: array_values($participants),
+                userId: $userId,
+                paymentMethod: isset($data['payment_method']) ? (string) $data['payment_method'] : null,
+            ));
 
             return [
                 'success' => true,
@@ -128,19 +131,26 @@ class RegistrationController extends ApiController
      */
     public function paymentAction(Request $request)
     {
-        $params = [
-            'event_id' => (int) $request->attributes->get('id'),
-            'checkout_id' => (int) $request->attributes->get('checkout_id'),
-        ];
+        $eventId = (int) $request->attributes->get('id');
+        $checkoutId = (int) $request->attributes->get('checkout_id');
         if ($request->isMethod('POST')) {
             $data = $request->getPayload()->all();
-            $params['token'] = is_string($data['token'] ?? null) ? $data['token'] : '';
-            $params['payment_method'] = is_string($data['payment_method'] ?? null) ? $data['payment_method'] : null;
+            $input = new CheckoutPaymentInput(
+                eventId: $eventId,
+                checkoutId: $checkoutId,
+                token: is_string($data['token'] ?? null) ? $data['token'] : '',
+                startPayment: true,
+                paymentMethod: is_string($data['payment_method'] ?? null) ? $data['payment_method'] : null,
+            );
         } else {
-            $params['token'] = (string) $request->query->get('token', '');
+            $input = new CheckoutPaymentInput(
+                eventId: $eventId,
+                checkoutId: $checkoutId,
+                token: (string) $request->query->get('token', ''),
+            );
         }
 
-        $res = $this->useCaseBus('wolf-events.checkout_payment', $params);
+        $res = $this->useCaseBus('wolf-events.checkout_payment', $input);
 
         return match ($res['error'] ?? null) {
             CheckoutPaymentUseCase::ERROR_NOT_FOUND => new JsonResponse($res, 404),

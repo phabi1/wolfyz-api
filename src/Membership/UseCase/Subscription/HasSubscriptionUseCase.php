@@ -5,6 +5,9 @@ namespace App\Membership\UseCase\Subscription;
 use App\Core\Entity\EntityManager;
 use App\Core\UseCase\UseCaseInterface;
 
+/**
+ * @implements UseCaseInterface<HasSubscriptionInput, bool>
+ */
 class HasSubscriptionUseCase implements UseCaseInterface
 {
     private $subscriptionRepository;
@@ -14,10 +17,10 @@ class HasSubscriptionUseCase implements UseCaseInterface
         $this->subscriptionRepository = $entityManager->getRepository('wolf-memberships.subscription');
     }
 
-    public function execute(array $data = [])
+    public function execute(object $input)
     {
-        $memberId = $data['member_id'] ?? null;
-        $campaignId = $data['campaign_id'] ?? null;
+        $memberId = $input->memberId;
+        $campaignId = $input->campaignId;
 
         if (empty($memberId) || empty($campaignId)) {
             return false;

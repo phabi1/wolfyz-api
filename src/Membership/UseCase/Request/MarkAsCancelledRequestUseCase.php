@@ -9,6 +9,9 @@ use App\Core\Entity\EntityManager;
 use App\Membership\Event\RequestStatusChangedEvent;
 use App\Membership\Request\RequestMails;
 
+/**
+ * @implements UseCaseInterface<MarkAsCancelledRequestInput, array{}>
+ */
 class MarkAsCancelledRequestUseCase implements UseCaseInterface
 {
     private $requestRepository;
@@ -32,14 +35,14 @@ class MarkAsCancelledRequestUseCase implements UseCaseInterface
         $this->eventDispatcher = $eventDispatcher;
     }
 
-    public function execute(array $params = []): array
+    public function execute(object $input): array
     {
-        $campaignId = $params['campaign_id'] ?? null;
+        $campaignId = $input->campaignId;
         if (!$campaignId) {
             throw new \InvalidArgumentException('Campaign ID is required.');
         }
 
-        $requestId = $params['request_id'] ?? null;
+        $requestId = $input->requestId;
         if (!$requestId) {
             throw new \InvalidArgumentException('Request ID is required.');
         }
@@ -63,7 +66,7 @@ class MarkAsCancelledRequestUseCase implements UseCaseInterface
             'request_id' => $requestId,
             'status' => 'cancelled',
             'changed_at' => time(),
-            'changed_by' => $params['user_id'] ?? null,
+            'changed_by' => $input->userId,
         ]);
 
         // The cancellation is done even when the email cannot be sent

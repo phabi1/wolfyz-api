@@ -5,6 +5,9 @@ namespace App\Membership\UseCase;
 use App\Core\Db\Db;
 use App\Core\UseCase\UseCaseInterface;
 
+/**
+ * @implements UseCaseInterface<CurrentWheelsInput, array<array{wheel_id: int, wheel_title: string, count: int}>>
+ */
 class CurrentWheelsUseCase implements UseCaseInterface
 {
     private Db $db;
@@ -14,9 +17,9 @@ class CurrentWheelsUseCase implements UseCaseInterface
         $this->db = $db;
     }
 
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
-        $campaignId = $params['campaign_id'] ?? null;
+        $campaignId = $input->campaignId;
 
         $sql = "WITH
     members AS(

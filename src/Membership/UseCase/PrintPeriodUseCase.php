@@ -7,6 +7,9 @@ use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\UseCase\UseCaseInterface;
 use App\Membership\Print\PresenceList;
 
+/**
+ * @implements UseCaseInterface<PrintPeriodInput, array{pdf: string, filename: string}>
+ */
 class PrintPeriodUseCase implements UseCaseInterface
 {
     /**
@@ -42,9 +45,9 @@ class PrintPeriodUseCase implements UseCaseInterface
         $this->subscriptionRepository = $entityManager->getRepository('wolf-memberships.subscription');
     }
 
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
-        $periodId = $params['id'];
+        $periodId = $input->periodId;
         $period = $this->periodRepository->findById($periodId);
         $lessons = $this->lessonRepository->find([
             'campaign_id' => ['eq' => $period->campaign_id],

@@ -11,6 +11,8 @@ use App\Event\Entity\Repository\CheckoutRepositoryInterface;
  * website): those made while signed in, or with their verified email.
  * Only what the user needs to see: no payment or participant form data
  * (the token of a registration still to pay, for its payment page).
+ *
+ * @implements UseCaseInterface<GetUserRegistrationsInput, array{items: list<array<string, mixed>>}>
  */
 class GetUserRegistrationsUseCase implements UseCaseInterface
 {
@@ -25,12 +27,9 @@ class GetUserRegistrationsUseCase implements UseCaseInterface
         $this->checkoutRepository = $checkoutRepository;
     }
 
-    /**
-     * @param array{user_id?: string, email?: string|null} $params
-     */
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
-        $checkouts = $this->checkoutRepository->findForUser((string) $params['user_id'], $params['email'] ?? null);
+        $checkouts = $this->checkoutRepository->findForUser($input->userId, $input->email);
         if ($checkouts === []) {
             return ['items' => []];
         }

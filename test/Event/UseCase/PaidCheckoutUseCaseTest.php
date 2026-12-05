@@ -6,6 +6,7 @@ use App\Core\Entity\EntityManager;
 use App\Core\Entity\Exception\EntityNotFoundException;
 use App\Event\Entity\Repository\CheckoutRepository;
 use App\Event\Model\CheckoutStatus;
+use App\Event\UseCase\PaidCheckoutInput;
 use App\Event\UseCase\PaidCheckoutUseCase;
 use PHPUnit\Framework\TestCase;
 
@@ -15,7 +16,7 @@ class PaidCheckoutUseCaseTest extends TestCase
 
     public function testMarksTheCheckoutOfTheEventAsPaid(): void
     {
-        $this->useCase()->execute(['id' => 12, 'event_id' => 5]);
+        $this->useCase()->execute(new PaidCheckoutInput(checkoutId: 12, eventId: 5));
 
         $this->assertSame(12, $this->updates[0][0]);
         $this->assertSame(CheckoutStatus::PAID, $this->updates[0][1]['status']);
@@ -26,7 +27,7 @@ class PaidCheckoutUseCaseTest extends TestCase
         $this->expectException(EntityNotFoundException::class);
 
         try {
-            $this->useCase()->execute(['id' => 12, 'event_id' => 6]);
+            $this->useCase()->execute(new PaidCheckoutInput(checkoutId: 12, eventId: 6));
         } finally {
             $this->assertSame([], $this->updates);
         }
@@ -36,7 +37,7 @@ class PaidCheckoutUseCaseTest extends TestCase
     {
         $this->expectException(EntityNotFoundException::class);
 
-        $this->useCase()->execute(['id' => 99, 'event_id' => 5]);
+        $this->useCase()->execute(new PaidCheckoutInput(checkoutId: 99, eventId: 5));
     }
 
     private function useCase(): PaidCheckoutUseCase

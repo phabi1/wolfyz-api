@@ -9,6 +9,9 @@ use App\Event\Entity\Repository\EventRepositoryInterface;
 use App\Event\Entity\Repository\ParticipantRepositoryInterface;
 use App\Event\Entity\Repository\TicketRepositoryInterface;
 
+/**
+ * @implements UseCaseInterface<CreateParticipantInput, \stdClass>
+ */
 class CreateParticipantUseCase implements UseCaseInterface
 {
     private EventRepositoryInterface $eventRepository;
@@ -23,29 +26,30 @@ class CreateParticipantUseCase implements UseCaseInterface
         $this->participantRepository = Repositories::expect($entityManager->getRepository('wolf-events.participant'), ParticipantRepositoryInterface::class);
     }
 
-    public function execute(array $params = [])
-    {        $event = $this->eventRepository->find($params['event_id']);
+    public function execute(object $input)
+    {
+        $event = $this->eventRepository->findById($input->eventId);
         if (!$event) {
             throw new \Exception("Event not found");
         }
 
-        $ticket = $this->ticketRepository->find($params['ticket_id']);
+        $ticket = $this->ticketRepository->findById($input->ticketId);
         if (!$ticket) {
             throw new \Exception("Ticket not found");
         }
 
         $participantData = [
-            'event_id' => $params['event_id'],
-            'ticket_id' => $params['ticket_id'],
-            'checkout_id' => $params['checkout_id'],
-            'firstname' => $params['firstname'],
-            'lastname' => $params['lastname'],
-            'fields' => $params['fields'] ?? []
+            'event_id' => $input->eventId,
+            'ticket_id' => $input->ticketId,
+            'checkout_id' => $input->checkoutId,
+            'firstname' => $input->firstname,
+            'lastname' => $input->lastname,
+            'fields' => $input->fields
         ];
 
         $participant = $this->participantRepository->insert($participantData);
-        $this->eventRepository->updateParticipantCount($params['event_id']);
-        $this->ticketRepository->updateParticipantCount($params['ticket_id']);
+        $this->eventRepository->updateParticipantCount($input->eventId);
+        $this->ticketRepository->updateParticipantCount($input->ticketId);
 
         return $participant;
     }

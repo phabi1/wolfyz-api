@@ -14,6 +14,9 @@ use App\Core\Watchdog\WatchdogAwareInterface;
 use App\Core\Watchdog\WatchdogAwareTrait;
 use App\Membership\Helper\MemberHelper;
 
+/**
+ * @implements UseCaseInterface<SyncSubscriptionsInput, array{subscriptions: array<string, int>, contacts: array<string, int>}>
+ */
 class SyncSubscriptionsUseCase implements UseCaseInterface, WatchdogAwareInterface
 {
     use WatchdogAwareTrait;
@@ -47,13 +50,13 @@ class SyncSubscriptionsUseCase implements UseCaseInterface, WatchdogAwareInterfa
         $this->nameHelper = $helpers->get('name');
     }
 
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
-        $campaignId = $params['campaign_id'] ?? null;
+        $campaignId = $input->campaignId;
         if (!$campaignId) {
             throw new \InvalidArgumentException('Campaign ID parameter is required');
         }
-        $file = $params['file'] ?? null;
+        $file = $input->file;
         if (!$file) {
             throw new \InvalidArgumentException('File parameter is required');
         }
@@ -79,11 +82,11 @@ class SyncSubscriptionsUseCase implements UseCaseInterface, WatchdogAwareInterfa
             ],
         ];
 
-        $separator = isset($params['separator']) ? $params['separator'] : ',';
+        $separator = $input->separator;
 
         $orders = [];
 
-        $fields = isset($params['fields']) ? $params['fields'] : [
+        $fields = $input->fields ?? [
             'order_id' => 'Référence commande',
             'subscribed_at' => 'Date de la commande',
             'firstName' => 'Prénom adhérent',

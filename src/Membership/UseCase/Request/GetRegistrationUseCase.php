@@ -7,6 +7,9 @@ use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
 use App\Membership\Entity\Repository\SessionEntityRepositoryInterface;
 
+/**
+ * @implements UseCaseInterface<GetRegistrationInput, array{registration_start: mixed, registration_end: mixed, lessons: array<mixed>, request?: \stdClass|null, discount?: mixed}>
+ */
 class GetRegistrationUseCase implements UseCaseInterface
 {
     private EntityRepositoryInterface $campaignRepository;
@@ -29,9 +32,9 @@ class GetRegistrationUseCase implements UseCaseInterface
         $this->requestRepository = $entityManager->getRepository('wolf-memberships.request');
     }
 
-    public function execute(array $params = []): array
+    public function execute(object $input): array
     {
-        $campaignId = $params['campaign_id'] ?? null;
+        $campaignId = $input->campaignId;
         if (!$campaignId) {
             throw new \InvalidArgumentException('Campaign ID is required.');
         }
@@ -52,13 +55,13 @@ class GetRegistrationUseCase implements UseCaseInterface
             'lessons' => $lessons
         ];
 
-        if (!empty($params['request_id'])) {
-            $token = $params['token'] ?? null;
+        if (!empty($input->requestId)) {
+            $token = $input->token;
             if (!$token) {
                 throw new \InvalidArgumentException('Token is required for request retrieval.');
             }
 
-            $request = $this->requestRepository->findById($params['request_id']);
+            $request = $this->requestRepository->findById($input->requestId);
             if (!$request) {
                 throw new \Exception('Request not found.');
             }

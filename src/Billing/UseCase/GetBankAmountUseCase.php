@@ -6,6 +6,9 @@ use App\Billing\Entity\Repository\PaymentRepositoryInterface;
 use App\Core\Entity\EntityManager;
 use App\Core\UseCase\UseCaseInterface;
 
+/**
+ * @implements UseCaseInterface<GetBankAmountInput, int>
+ */
 class GetBankAmountUseCase implements UseCaseInterface
 {
     private PaymentRepositoryInterface $paymentRepository;
@@ -19,7 +22,7 @@ class GetBankAmountUseCase implements UseCaseInterface
         $this->paymentRepository = $paymentRepository;
     }
 
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
         return $this->paymentRepository->amount();
     }

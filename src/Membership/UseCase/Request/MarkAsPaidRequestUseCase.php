@@ -11,6 +11,9 @@ use App\Core\Events\EventDispatcher;
 use App\Membership\Event\RequestStatusChangedEvent;
 use App\Membership\Request\Invoice;
 
+/**
+ * @implements UseCaseInterface<MarkAsPaidRequestInput, array{}>
+ */
 class MarkAsPaidRequestUseCase implements UseCaseInterface
 {
     private $campaignRepository;
@@ -37,14 +40,14 @@ class MarkAsPaidRequestUseCase implements UseCaseInterface
         $this->invoice = $invoice;
     }
 
-    public function execute(array $params = []): array
+    public function execute(object $input): array
     {
-        $campaignId = $params['campaign_id'] ?? null;
+        $campaignId = $input->campaignId;
         if (!$campaignId) {
             throw new \InvalidArgumentException('Campaign ID is required.');
         }
 
-        $requestId = $params['request_id'] ?? null;
+        $requestId = $input->requestId;
         if (!$requestId) {
             throw new \InvalidArgumentException('Request ID is required.');
         }
@@ -70,7 +73,7 @@ class MarkAsPaidRequestUseCase implements UseCaseInterface
             'request_id' => $requestId,
             'status' => 'paid',
             'changed_at' => time(),
-            'changed_by' => $params['user_id'] ?? null,
+            'changed_by' => $input->userId,
         ]);
 
         // Generate a payment URL (this is just a placeholder, implement your own logic)

@@ -15,6 +15,8 @@ use App\Core\UseCase\UseCaseInterface;
  *   amount);
  * - with payment_method (and return_url): starts the payment, returns the
  *   URL to redirect the payer to.
+ *
+ * @implements UseCaseInterface<RequestPaymentInput, array<string, mixed>>
  */
 class RequestPaymentUseCase implements UseCaseInterface
 {
@@ -31,16 +33,15 @@ class RequestPaymentUseCase implements UseCaseInterface
     }
 
     /**
-     * @param array{campaign_id?: int|string, request_id?: int|string, token?: string, payment_method?: string, return_url?: string} $params
      * @return array{error?: string, status?: string, payment_methods?: array, total_amount?: int, currency?: string, items?: array, redirect_url?: string}
      */
-    public function execute(array $params = []): array
+    public function execute(object $input): array
     {
-        $request = $this->requestRepository->findById((int) ($params['request_id'] ?? 0));
-        $token = (string) ($params['token'] ?? '');
+        $request = $this->requestRepository->findById($input->requestId);
+        $token = $input->token;
         // Unknown request, other campaign or wrong token: same answer
         if (!$request
-            || (int) $request->campaign_id !== (int) ($params['campaign_id'] ?? 0)
+            || (int) $request->campaign_id !== $input->campaignId
             || $token === ''
             || !hash_equals((string) $request->token, $token)
         ) {
@@ -52,13 +53,13 @@ class RequestPaymentUseCase implements UseCaseInterface
             return ['error' => self::ERROR_NOT_FOUND];
         }
 
-        $total = $this->useCaseBus->execute('wolf-memberships.calculate_registration_total', [
-            'campaign_id' => $campaign->id,
-            'participants' => $request->data->participants ?? [],
-            'discount_amount' => $request->discount_amount ?? 0,
-        ]);
+        $total = $this->useCaseBus->execute('wolf-memberships.calculate_registration_total', new CalculateRegistrationTotalInput(
+            campaignId: (int) $campaign->id,
+            participants: $request->data->participants ?? [],
+            discountAmount: (int) ($request->discount_amount ?? 0),
+        ));
 
-        if (empty($params['payment_method'])) {
+        if (empty($input->paymentMethod)) {
             return [
                 'status' => $request->status,
                 'payment_methods' => array_values(array_map(
@@ -75,13 +76,13 @@ class RequestPaymentUseCase implements UseCaseInterface
             return ['error' => self::ERROR_NOT_APPROVED, 'status' => $request->status];
         }
 
-        $res = $this->useCaseBus->execute('wolf-memberships.pay', [
-            'campaign' => $campaign,
-            'request' => $request,
-            'payment_method' => (string) $params['payment_method'],
-            'pay' => $total,
-            'return_url' => $params['return_url'] ?? null,
-        ]);
+        $res = $this->useCaseBus->execute('wolf-memberships.pay', new PayInput(
+            campaign: $campaign,
+            request: $request,
+            paymentMethod: $input->paymentMethod,
+            pay: $total,
+            returnUrl: $input->returnUrl,
+        ));
 
         return ['redirect_url' => $res['redirect_url'] ?? null];
     }

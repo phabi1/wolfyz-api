@@ -7,6 +7,7 @@ namespace App\Test\Membership\Listener;
 use App\Core\UseCase\UseCaseBus;
 use App\Membership\Event\RequestStatusChangedEvent;
 use App\Membership\Listener\RequestStatusChangedListener;
+use App\Membership\UseCase\Request\ConvertRequestToSubscriptionsInput;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -17,10 +18,10 @@ final class RequestStatusChangedListenerTest extends TestCase
         $useCaseBus = $this->createMock(UseCaseBus::class);
         $useCaseBus->expects(self::once())
             ->method('execute')
-            ->with('wolf-memberships.convert_request_to_subscriptions', [
-                'campaign_id' => 5,
-                'request_id' => 1,
-            ]);
+            ->with('wolf-memberships.convert_request_to_subscriptions', new ConvertRequestToSubscriptionsInput(
+                campaignId: 5,
+                requestId: 1,
+            ));
 
         (new RequestStatusChangedListener($useCaseBus))->onStatusChanged(
             new RequestStatusChangedEvent((object) ['id' => 1, 'campaign_id' => 5], 'approved')

@@ -11,6 +11,8 @@ use App\Core\Events\EventDispatcher;
 use App\Core\Mail\Mailer;
 use App\Core\UseCase\UseCaseBus;
 use App\Membership\Event\RequestStatusChangedEvent;
+use App\Membership\UseCase\Request\CalculateRegistrationTotalInput;
+use App\Membership\UseCase\Request\MarkAsApprovedRequestInput;
 use App\Membership\UseCase\Request\MarkAsApprovedRequestUseCase;
 use PHPUnit\Framework\TestCase;
 
@@ -61,7 +63,7 @@ final class MarkAsApprovedRequestUseCaseTest extends TestCase
             ->with(self::callback(function (array $log): bool {
                 return $log['request_id'] === 42
                     && $log['status'] === 'approved'
-                    && $log['changed_by'] === 7
+                    && $log['changed_by'] === '7'
                     && is_int($log['changed_at']);
             }))
             ->willReturn((object) []);
@@ -93,19 +95,19 @@ final class MarkAsApprovedRequestUseCaseTest extends TestCase
         $useCaseBus = $this->createMock(UseCaseBus::class);
         $useCaseBus->expects(self::once())
             ->method('execute')
-            ->with('wolf-memberships.calculate_registration_total', [
-                'campaign_id' => 10,
-                'participants' => [],
-                'discount_amount' => 0,
-            ])
+            ->with('wolf-memberships.calculate_registration_total', new CalculateRegistrationTotalInput(
+                campaignId: 10,
+                participants: [],
+                discountAmount: 0,
+            ))
             ->willReturn(['items' => self::PRICING_ITEMS]);
 
         $useCase = new MarkAsApprovedRequestUseCase($entityManager, $mailer, $parameters, $dispatcher, $useCaseBus);
-        self::assertSame([], $useCase->execute([
-            'campaign_id' => 10,
-            'request_id' => 42,
-            'user_id' => 7,
-        ]));
+        self::assertSame([], $useCase->execute(new MarkAsApprovedRequestInput(
+            campaignId: 10,
+            requestId: 42,
+            userId: '7',
+        )));
     }
 
     public function testExecuteThrowsWhenCampaignIdIsMissing(): void
@@ -125,7 +127,10 @@ final class MarkAsApprovedRequestUseCaseTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Campaign ID is required.');
 
-        $useCase->execute(['request_id' => 1]);
+        $useCase->execute(new MarkAsApprovedRequestInput(
+            campaignId: 0,
+            requestId: 1,
+        ));
     }
 
     public function testExecuteContinuesWhenMailerThrows(): void
@@ -169,11 +174,11 @@ final class MarkAsApprovedRequestUseCaseTest extends TestCase
             );
 
         $useCase = new MarkAsApprovedRequestUseCase($entityManager, $mailer, $parameters, $dispatcher, $this->createMock(UseCaseBus::class));
-        self::assertSame([], $useCase->execute([
-            'campaign_id' => 3,
-            'request_id' => 11,
-            'user_id' => 1,
-        ]));
+        self::assertSame([], $useCase->execute(new MarkAsApprovedRequestInput(
+            campaignId: 3,
+            requestId: 11,
+            userId: '1',
+        )));
     }
 
     private function createEntityManager(

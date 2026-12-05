@@ -14,13 +14,13 @@ class UseCaseBus
         $this->useCaseBus = $useCaseBus;
     }
 
-    public function __invoke($useCase, array $data = [])
+    public function __invoke(string $useCase, object $input): mixed
     {
-        return $this->execute($useCase, $data);
+        return $this->execute($useCase, $input);
     }
 
-    public function execute($useCase, array $data = [])
+    public function execute(string $useCase, object $input): mixed
     {
-        return $this->useCaseBus->execute($useCase, $data);
+        return $this->useCaseBus->execute($useCase, $input);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Membership\Controller;
 
+use App\Membership\UseCase\PrintPeriodInput;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,9 +18,9 @@ class PeriodController extends AbstractCampaignController
             return new JsonResponse(['error' => 'period_id_required', 'message' => 'Period ID parameter is required'], 400);
         }
 
-        $log = $this->useCaseBus('wolf-memberships.print_period', [
-            'id' => $periodId
-        ]);
+        $log = $this->useCaseBus('wolf-memberships.print_period', new PrintPeriodInput(
+            periodId: (int) $periodId,
+        ));
 
         if (isset($log['error'])) {
             return new JsonResponse(['error' => 'print_failed', 'message' => $log['error']], 500);

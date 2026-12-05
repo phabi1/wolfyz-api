@@ -6,6 +6,9 @@ use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
 use App\Event\Entity\Repository\ParticipantRepositoryInterface;
 
+/**
+ * @implements UseCaseInterface<UpdateParticipantInput, \stdClass>
+ */
 class UpdateParticipantUseCase implements UseCaseInterface
 {
     private ParticipantRepositoryInterface $participantRepository;
@@ -20,26 +23,26 @@ class UpdateParticipantUseCase implements UseCaseInterface
         $this->participantRepository = $participantRepository;
     }
 
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
-        $participant = $this->participantRepository->findById($params['id']);
+        $participant = $this->participantRepository->findById($input->id);
         if (!$participant) {
             throw new \Exception('Participant not found');
         }
 
         $data = [];
 
-        if (isset($params['firstname'])) {
-            $data['firstname'] = $params['firstname'];
+        if ($input->firstname !== null) {
+            $data['firstname'] = $input->firstname;
         }
-        if (isset($params['lastname'])) {
-            $data['lastname'] = $params['lastname'];
+        if ($input->lastname !== null) {
+            $data['lastname'] = $input->lastname;
         }
-        if (isset($params['fields'])) {
-            $data['fields'] = $params['fields'];
+        if ($input->fields !== null) {
+            $data['fields'] = $input->fields;
         }
 
-        $participant = $this->participantRepository->update($params['id'], $data);
+        $participant = $this->participantRepository->update($input->id, $data);
 
         return $participant;
     }

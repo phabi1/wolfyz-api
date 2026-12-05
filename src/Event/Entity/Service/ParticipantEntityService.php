@@ -5,6 +5,7 @@ namespace App\Event\Entity\Service;
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\EntityService;
 use App\Core\UseCase\UseCaseBus;
+use App\Event\UseCase\CreateParticipantInput;
 
 class ParticipantEntityService extends EntityService
 {
@@ -20,15 +21,13 @@ class ParticipantEntityService extends EntityService
 
     public function create($data)
     {
-        $participantData = [
-            'event_id' => $data['event_id'],
-            'ticket_id' => $data['ticket_id'],
-            'firstname' => $data['firstname'],
-            'lastname' => $data['lastname'],
-            "fields" => $data['fields'] ?? []
-        ];
-
-        $participant = $this->useCaseBus->execute('wolf-events.create_participant', $participantData);
+        $participant = $this->useCaseBus->execute('wolf-events.create_participant', new CreateParticipantInput(
+            eventId: (int) $data['event_id'],
+            ticketId: (int) $data['ticket_id'],
+            firstname: (string) $data['firstname'],
+            lastname: (string) $data['lastname'],
+            fields: $data['fields'] ?? [],
+        ));
         return $this->loadById($participant->id);
 
     }

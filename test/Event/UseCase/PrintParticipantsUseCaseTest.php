@@ -8,6 +8,7 @@ use App\Core\Entity\EntityRepositoryInterface;
 use App\Event\Entity\Repository\ParticipantRepository;
 use App\Event\Entity\Repository\SessionRepository;
 use App\Event\Print\ParticipantList;
+use App\Event\UseCase\PrintParticipantsInput;
 use App\Event\UseCase\PrintParticipantsUseCase;
 use PHPUnit\Framework\TestCase;
 
@@ -15,7 +16,7 @@ class PrintParticipantsUseCaseTest extends TestCase
 {
     public function testRendersAPdf(): void
     {
-        $res = $this->useCase([(object) ['session_start' => 1798448400], (object) ['session_start' => 1798534800]])->execute(['eventId' => 5]);
+        $res = $this->useCase([(object) ['session_start' => 1798448400], (object) ['session_start' => 1798534800]])->execute(new PrintParticipantsInput(eventId: 5));
 
         $this->assertStringStartsWith('%PDF', base64_decode($res['pdf']));
         $this->assertSame('Stage_d_t_2026.pdf', $res['filename']);

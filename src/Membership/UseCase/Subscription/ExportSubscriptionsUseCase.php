@@ -9,6 +9,9 @@ use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Translation\Translator;
 use App\Core\UseCase\UseCaseInterface;
 
+/**
+ * @implements UseCaseInterface<ExportSubscriptionsInput, array{file_url: string, format: 'csv'|'xlsx'}>
+ */
 class ExportSubscriptionsUseCase implements UseCaseInterface
 {
     public const FORMAT_CSV = 'csv';
@@ -44,34 +47,24 @@ class ExportSubscriptionsUseCase implements UseCaseInterface
         $this->dateHelper = $helpers->get('date');
         $this->translator = $translator;
     }
-    public function execute(array $params = []): mixed
+    public function execute(object $input): mixed
     {
-        $params += [
-            'filters' => [],
-            'reverse' => false,
-            'ids' => [],
-            'format' => self::FORMAT_XLSX
-        ];
-
-        $campaignId = $params['campaign_id'] ?? null;
+        $campaignId = $input->campaignId;
 
         if (!$campaignId) {
             throw new \InvalidArgumentException('Campaign ID parameter is required');
         }
 
-        if (!\in_array($params['format'], [self::FORMAT_CSV, self::FORMAT_XLSX])) {
-            throw new \InvalidArgumentException('Unsupported export format: ' . $params['format']);
+        if (!\in_array($input->format, [self::FORMAT_CSV, self::FORMAT_XLSX])) {
+            throw new \InvalidArgumentException('Unsupported export format: ' . $input->format);
         }
 
-        $conditions = [];
-        if (isset($params['filters'])) {
-            $conditions += $params['filters'];
-        }
-        if (isset($params['ids']) && !empty($params['ids'])) {
-            if ($params['reverse']) {
-                $conditions['id'] = ['not_in' => $params['ids']];
+        $conditions = $input->filters;
+        if (!empty($input->ids)) {
+            if ($input->reverse) {
+                $conditions['id'] = ['not_in' => $input->ids];
             } else {
-                $conditions['id'] = ['in' => $params['ids']];
+                $conditions['id'] = ['in' => $input->ids];
             }
         }
         $conditions['campaign_id'] = ['eq' => $campaignId];
@@ -172,20 +165,15 @@ class ExportSubscriptionsUseCase implements UseCaseInterface
             $rows
         );
 
-        if ($params['format'] === self::FORMAT_CSV) {
-            $export = new Export\CsvExport();
-        } else if ($params['format'] === self::FORMAT_XLSX) {
-            $export = new Export\XlsxExport();
-        } else {
-            throw new \InvalidArgumentException('Unsupported export format: ' . $params['format']);
-        }
+        // The format was validated at the start of execute()
+        $export = $input->format === self::FORMAT_CSV ? new Export\CsvExport() : new Export\XlsxExport();
 
 
         $file = $export->export(array_column($headers, 'label'), $exportData);
 
         return [
             'file_url' => $file,
-            'format' => $params['format']
+            'format' => $input->format
         ];
     }
     private function formatValue(mixed $value): mixed

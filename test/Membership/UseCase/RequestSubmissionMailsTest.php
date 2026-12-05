@@ -7,7 +7,9 @@ namespace App\Test\Membership\UseCase;
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\EntityRepositoryInterface;
 use App\Membership\Request\RequestMails;
+use App\Membership\UseCase\Request\RegisterToCampaignInput;
 use App\Membership\UseCase\Request\RegisterToCampaignUseCase;
+use App\Membership\UseCase\Request\UpdateRequestInput;
 use App\Membership\UseCase\Request\UpdateRequestUseCase;
 use PHPUnit\Framework\TestCase;
 
@@ -47,7 +49,7 @@ final class RequestSubmissionMailsTest extends TestCase
         $this->requests->method('insert')->willReturn($this->request);
         $useCase = new RegisterToCampaignUseCase($this->entityManager, $this->expectMails());
 
-        self::assertSame(['request_id' => 8], $useCase->execute($this->params()));
+        self::assertSame(['request_id' => 8], $useCase->execute(new RegisterToCampaignInput(...$this->params())));
     }
 
     public function testUpdatingSendsTheConfirmationAndTheNotice(): void
@@ -56,7 +58,7 @@ final class RequestSubmissionMailsTest extends TestCase
         $this->requests->method('update')->willReturn($this->request);
         $useCase = new UpdateRequestUseCase($this->entityManager, $this->expectMails());
 
-        self::assertSame(['request_id' => 8], $useCase->execute(['request_id' => 8, 'token' => 'req-token'] + $this->params()));
+        self::assertSame(['request_id' => 8], $useCase->execute(new UpdateRequestInput(...['requestId' => 8, 'token' => 'req-token'] + $this->params())));
     }
 
     private function expectMails(): RequestMails
@@ -71,7 +73,7 @@ final class RequestSubmissionMailsTest extends TestCase
     private function params(): array
     {
         return [
-            'campaign_id' => 5,
+            'campaignId' => 5,
             'contact' => ['firstname' => 'Alice', 'lastname' => 'Martin', 'email' => 'alice@example.com', 'phone' => null],
             'data' => [],
         ];

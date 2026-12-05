@@ -8,6 +8,9 @@ use App\Event\Entity\Repository\EventRepository;
 use App\Event\Entity\Repository\ParticipantRepositoryInterface;
 use App\Event\Entity\Repository\TicketRepository;
 
+/**
+ * @implements UseCaseInterface<DeleteParticipantInput, true>
+ */
 class DeleteParticipantUseCase implements UseCaseInterface
 {
     private ParticipantRepositoryInterface $participantRepository;
@@ -37,9 +40,9 @@ class DeleteParticipantUseCase implements UseCaseInterface
         $this->ticketRepository = $ticketRepository;
     }
 
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
-        $participant = $this->participantRepository->findById($params['id']);
+        $participant = $this->participantRepository->findById($input->id);
         if (!$participant) {
             throw new \Exception('Participant not found');
         }

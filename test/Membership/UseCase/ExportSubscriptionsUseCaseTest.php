@@ -9,6 +9,7 @@ use App\Core\Entity\EntityManager;
 use App\Core\Entity\Exception\EntityNotFoundException;
 use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Translation\Translator;
+use App\Membership\UseCase\Subscription\ExportSubscriptionsInput;
 use App\Membership\UseCase\Subscription\ExportSubscriptionsUseCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -66,10 +67,10 @@ final class ExportSubscriptionsUseCaseTest extends TestCase
 
         $useCase = new ExportSubscriptionsUseCase($entityManager, $helpers, new Translator());
 
-        $result = $useCase->execute([
-            'campaign_id' => 5,
-            'format' => ExportSubscriptionsUseCase::FORMAT_CSV,
-        ]);
+        $result = $useCase->execute(new ExportSubscriptionsInput(
+            campaignId: 5,
+            format: ExportSubscriptionsUseCase::FORMAT_CSV,
+        ));
 
         $handle = fopen($result['file_url'], 'r');
         $headers = fgetcsv($handle);
@@ -147,12 +148,12 @@ final class ExportSubscriptionsUseCaseTest extends TestCase
             (object) ['id' => 8, 'firstname' => 'Ada', 'lastname' => 'Ray', 'birthdate' => null, 'email' => null, 'license_number' => null],
         ]);
 
-        $result = (new ExportSubscriptionsUseCase($entityManager, $helpers, new Translator()))->execute([
-            'campaign_id' => 5,
-            'format' => $format,
-            'ids' => [9],
-            'reverse' => true,
-        ]);
+        $result = (new ExportSubscriptionsUseCase($entityManager, $helpers, new Translator()))->execute(new ExportSubscriptionsInput(
+            campaignId: 5,
+            reverse: true,
+            ids: [9],
+            format: $format,
+        ));
 
         try {
             if ($format === 'csv') {
@@ -194,6 +195,6 @@ final class ExportSubscriptionsUseCaseTest extends TestCase
         $helpers->method('get')->willReturn(new \stdClass());
 
         $this->expectException(EntityNotFoundException::class);
-        (new ExportSubscriptionsUseCase($entityManager, $helpers, new Translator()))->execute(['campaign_id' => 5]);
+        (new ExportSubscriptionsUseCase($entityManager, $helpers, new Translator()))->execute(new ExportSubscriptionsInput(campaignId: 5));
     }
 }

@@ -3,6 +3,8 @@
 namespace App\Event\Controller;
 
 use App\Core\Mvc\Controller\EntityController;
+use App\Event\UseCase\ImportParticipantsInput;
+use App\Event\UseCase\PrintParticipantsInput;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -33,11 +35,16 @@ class ParticipantController extends EntityController
     {
         $payload = $request->getPayload()->all();
 
-        return $this->useCaseBus('wolf-events.import_participants', [
-            'event_id' => (int) $request->attributes->get('event_id'),
-            'rows' => $payload['rows'] ?? [],
-            'dry_run' => (bool) ($payload['dry_run'] ?? false),
-        ]);
+        $rows = $payload['rows'] ?? [];
+        if (!is_array($rows)) {
+            throw new \InvalidArgumentException("rows must be a list");
+        }
+
+        return $this->useCaseBus('wolf-events.import_participants', new ImportParticipantsInput(
+            eventId: (int) $request->attributes->get('event_id'),
+            rows: $rows,
+            dryRun: (bool) ($payload['dry_run'] ?? false),
+        ));
     }
 
     /**
@@ -47,7 +54,7 @@ class ParticipantController extends EntityController
     public function printAction(Request $request)
     {
         $eventId = (int) $request->attributes->get('event_id');
-        $res = $this->useCaseBus('wolf-events.print_participants', ['eventId' => $eventId]);
+        $res = $this->useCaseBus('wolf-events.print_participants', new PrintParticipantsInput(eventId: $eventId));
 
         $pdf = base64_decode($res['pdf']);
         $response = new Response($pdf);

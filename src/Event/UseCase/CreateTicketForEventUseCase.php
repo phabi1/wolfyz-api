@@ -5,6 +5,9 @@ namespace App\Event\UseCase;
 use App\Core\Entity\EntityManager;
 use App\Core\UseCase\UseCaseInterface;
 
+/**
+ * @implements UseCaseInterface<CreateTicketForEventInput, \stdClass>
+ */
 class CreateTicketForEventUseCase implements UseCaseInterface
 {
     private $ticketRepository;
@@ -15,13 +18,10 @@ class CreateTicketForEventUseCase implements UseCaseInterface
         $this->ticketRepository = $entityManager->getRepository('wolf-events.ticket');
     }
 
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
-        $event_id = $params['event_id'];
-        $data = $params['data'];
-
-        $ticketData = $data;
-        $ticketData['event_id'] = $event_id;
+        $ticketData = $input->data;
+        $ticketData['event_id'] = $input->eventId;
         return $this->ticketRepository->insert($ticketData);
     }
 }

@@ -7,6 +7,9 @@ use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
 use App\Membership\Request\RequestMails;
 
+/**
+ * @implements UseCaseInterface<UpdateRequestInput, array{request_id: int}>
+ */
 class UpdateRequestUseCase implements UseCaseInterface
 {
     private EntityRepositoryInterface $campaignRepository;
@@ -25,9 +28,9 @@ class UpdateRequestUseCase implements UseCaseInterface
         $this->mails = $mails;
     }
 
-    public function execute(array $params = []): array
+    public function execute(object $input): array
     {
-        $campaignId = $params['campaign_id'] ?? null;
+        $campaignId = $input->campaignId;
         if (!$campaignId) {
             throw new \InvalidArgumentException('Campaign ID is required.');
         }
@@ -47,16 +50,16 @@ class UpdateRequestUseCase implements UseCaseInterface
             }
         }
 
-        if (!isset($params['request_id'])) {
+        if (!$input->requestId) {
             throw new \InvalidArgumentException('Request ID is required for updating a request.');
         }
 
-        $request = $this->requestRepository->findById($params['request_id']);
+        $request = $this->requestRepository->findById($input->requestId);
         if (!$request) {
             throw new \Exception('Request not found.');
         }
 
-        if ($request->token !== $params['token']) {
+        if ($request->token !== $input->token) {
             throw new \Exception('Invalid token for the request.');
         }
 
@@ -64,14 +67,14 @@ class UpdateRequestUseCase implements UseCaseInterface
             throw new \Exception('Validated requests cannot be updated.');
         }
 
-        $request = $this->requestRepository->update($params['request_id'], [
+        $request = $this->requestRepository->update($input->requestId, [
             'status' => 'pending',
-            'firstname' => $params['contact']['firstname'] ?? null,
-            'lastname' => $params['contact']['lastname'] ?? null,
-            'email' => $params['contact']['email'] ?? null,
-            'phone' => $params['contact']['phone'] ?? null,
-            'data' => $params['data'] ?? [],
-            'discount_amount' => (int) ($params['discount_amount'] ?? ($request->discount_amount ?? 0)),
+            'firstname' => $input->contact['firstname'] ?? null,
+            'lastname' => $input->contact['lastname'] ?? null,
+            'email' => $input->contact['email'] ?? null,
+            'phone' => $input->contact['phone'] ?? null,
+            'data' => $input->data,
+            'discount_amount' => $input->discountAmount ?? (int) ($request->discount_amount ?? 0),
             'campaign_id' => $campaignId,
         ]);
 

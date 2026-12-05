@@ -5,6 +5,9 @@ namespace App\Event\UseCase;
 use App\Core\Entity\EntityManager;
 use App\Core\UseCase\UseCaseInterface;
 
+/**
+ * @implements UseCaseInterface<CopyEventInput, \stdClass|null>
+ */
 class CopyEventUseCase implements UseCaseInterface
 {
     private $eventRepository;
@@ -23,9 +26,9 @@ class CopyEventUseCase implements UseCaseInterface
         $this->participantFieldRepository = $entityManager->getRepository('wolf-events.participant-field');
     }
 
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
-        $eventId = (int) ($params['event_id'] ?? 0);
+        $eventId = $input->eventId;
         if ($eventId <= 0) {
             throw new \InvalidArgumentException('The "event_id" parameter is required.');
         }
@@ -35,7 +38,7 @@ class CopyEventUseCase implements UseCaseInterface
             throw new \RuntimeException(sprintf('Event with ID %d was not found.', $eventId));
         }
 
-        $title = trim((string) ($params['title'] ?? ''));
+        $title = trim($input->title);
         if ($title === '') {
             $title = sprintf('%s (copy)', $sourceEvent->title);
         }

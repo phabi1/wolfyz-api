@@ -6,6 +6,9 @@ use App\Core\Entity\EntityManager;
 use App\Core\UseCase\UseCaseInterface;
 use App\Membership\Entity\Repository\CampaignEntityRepositoryInterface;
 
+/**
+ * @implements UseCaseInterface<UpdateCampaignSettingsInput, void>
+ */
 class UpdateCampaignSettingsUseCase implements UseCaseInterface
 {
     protected CampaignEntityRepositoryInterface $campaignRepository;
@@ -19,14 +22,14 @@ class UpdateCampaignSettingsUseCase implements UseCaseInterface
         $this->campaignRepository = $campaignRepository;
     }
 
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
-        $campaignId = $params['campaign_id'] ?? null;
+        $campaignId = $input->campaignId;
         if (!$campaignId) {
             throw new \InvalidArgumentException('Campaign ID is required.');
         }
         
-        $settings = $params['settings'] ?? [];
+        $settings = $input->settings;
         if (empty($settings)) {
             throw new \InvalidArgumentException('Settings are required.');
         }

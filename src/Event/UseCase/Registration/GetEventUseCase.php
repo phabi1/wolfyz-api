@@ -6,6 +6,9 @@ use App\Core\Entity\EntityManager;
 use App\Core\UseCase\UseCaseInterface;
 use App\Event\Model\PaymentMethods;
 
+/**
+ * @implements UseCaseInterface<GetEventInput, array{event: array<string, mixed>, tickets: mixed, payment_methods: array<mixed>}>
+ */
 class GetEventUseCase implements UseCaseInterface
 {
     private $eventRepository;
@@ -23,9 +26,9 @@ class GetEventUseCase implements UseCaseInterface
         $this->participantFieldRepository = $entityManager->getRepository('wolf-events.participant-field');
     }
 
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
-        $id = $params['id'] ?? null;
+        $id = $input->id;
 
         if (!$id) {
             throw new \InvalidArgumentException('ID is required');

@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Controller helpers, resolved by __call() from the "controller.helpers" locator.
  *
- * @method mixed useCaseBus(string $useCase, array $data = [])
+ * @method mixed useCaseBus(string $useCase, object $input)
  */
 abstract class AbstractController implements ContainerAwareInterface
 {

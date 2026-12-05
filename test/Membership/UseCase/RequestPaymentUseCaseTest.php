@@ -5,6 +5,8 @@ namespace App\Test\Membership\UseCase;
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\UseCase\UseCaseBus;
+use App\Membership\UseCase\Request\PayInput;
+use App\Membership\UseCase\Request\RequestPaymentInput;
 use App\Membership\UseCase\Request\RequestPaymentUseCase;
 use PHPUnit\Framework\TestCase;
 
@@ -14,56 +16,57 @@ class RequestPaymentUseCaseTest extends TestCase
 
     public function testPaymentPage(): void
     {
-        $res = $this->useCase($this->request('approved'))->execute([
-            'campaign_id' => 3,
-            'request_id' => 7,
-            'token' => 'secret-token',
-        ]);
+        $res = $this->useCase($this->request('approved'))->execute(new RequestPaymentInput(
+            campaignId: 3,
+            requestId: 7,
+            token: 'secret-token',
+        ));
 
         $this->assertSame('approved', $res['status']);
         $this->assertSame([['id' => 'cb', 'title' => 'Carte bancaire', 'type' => 'credit_card']], $res['payment_methods']);
         $this->assertSame(15000, $res['total_amount']);
         $this->assertSame('wolf-memberships.calculate_registration_total', $this->calls[0][0]);
-        $this->assertSame(500, $this->calls[0][1]['discount_amount']);
+        $this->assertSame(500, $this->calls[0][1]->discountAmount);
     }
 
     public function testWrongTokenOrCampaignIsNotFound(): void
     {
         $useCase = $this->useCase($this->request('approved'));
 
-        $this->assertSame(['error' => RequestPaymentUseCase::ERROR_NOT_FOUND], $useCase->execute(['campaign_id' => 3, 'request_id' => 7, 'token' => 'other']));
-        $this->assertSame(['error' => RequestPaymentUseCase::ERROR_NOT_FOUND], $useCase->execute(['campaign_id' => 3, 'request_id' => 7, 'token' => '']));
-        $this->assertSame(['error' => RequestPaymentUseCase::ERROR_NOT_FOUND], $useCase->execute(['campaign_id' => 4, 'request_id' => 7, 'token' => 'secret-token']));
+        $this->assertSame(['error' => RequestPaymentUseCase::ERROR_NOT_FOUND], $useCase->execute(new RequestPaymentInput(campaignId: 3, requestId: 7, token: 'other')));
+        $this->assertSame(['error' => RequestPaymentUseCase::ERROR_NOT_FOUND], $useCase->execute(new RequestPaymentInput(campaignId: 3, requestId: 7, token: '')));
+        $this->assertSame(['error' => RequestPaymentUseCase::ERROR_NOT_FOUND], $useCase->execute(new RequestPaymentInput(campaignId: 4, requestId: 7, token: 'secret-token')));
         $this->assertSame([], $this->calls, 'Nothing computed for a refused request');
     }
 
     public function testPay(): void
     {
-        $res = $this->useCase($this->request('approved'))->execute([
-            'campaign_id' => 3,
-            'request_id' => 7,
-            'token' => 'secret-token',
-            'payment_method' => 'cb',
-            'return_url' => 'https://site.test/resultat',
-        ]);
+        $res = $this->useCase($this->request('approved'))->execute(new RequestPaymentInput(
+            campaignId: 3,
+            requestId: 7,
+            token: 'secret-token',
+            paymentMethod: 'cb',
+            returnUrl: 'https://site.test/resultat',
+        ));
 
         $this->assertSame(['redirect_url' => 'https://checkout.test/pay'], $res);
-        [$name, $params] = $this->calls[1];
+        [$name, $input] = $this->calls[1];
         $this->assertSame('wolf-memberships.pay', $name);
-        $this->assertSame('cb', $params['payment_method']);
-        $this->assertSame('https://site.test/resultat', $params['return_url']);
-        $this->assertSame(15000, $params['pay']['total_amount']);
+        $this->assertInstanceOf(PayInput::class, $input);
+        $this->assertSame('cb', $input->paymentMethod);
+        $this->assertSame('https://site.test/resultat', $input->returnUrl);
+        $this->assertSame(15000, $input->pay['total_amount']);
     }
 
     public function testPayNeedsAnApprovedRequest(): void
     {
-        $res = $this->useCase($this->request('pending'))->execute([
-            'campaign_id' => 3,
-            'request_id' => 7,
-            'token' => 'secret-token',
-            'payment_method' => 'cb',
-            'return_url' => 'https://site.test/resultat',
-        ]);
+        $res = $this->useCase($this->request('pending'))->execute(new RequestPaymentInput(
+            campaignId: 3,
+            requestId: 7,
+            token: 'secret-token',
+            paymentMethod: 'cb',
+            returnUrl: 'https://site.test/resultat',
+        ));
 
         $this->assertSame(['error' => RequestPaymentUseCase::ERROR_NOT_APPROVED, 'status' => 'pending'], $res);
         $this->assertCount(1, $this->calls, 'Total computed, payment not started');
@@ -101,8 +104,8 @@ class RequestPaymentUseCaseTest extends TestCase
         ]);
 
         $bus = $this->createMock(UseCaseBus::class);
-        $bus->method('execute')->willReturnCallback(function (string $name, array $params) {
-            $this->calls[] = [$name, $params];
+        $bus->method('execute')->willReturnCallback(function (string $name, object $input) {
+            $this->calls[] = [$name, $input];
 
             return $name === 'wolf-memberships.pay'
                 ? ['redirect_url' => 'https://checkout.test/pay']

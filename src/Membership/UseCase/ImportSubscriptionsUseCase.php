@@ -12,6 +12,9 @@ use App\Core\Watchdog\WatchdogAwareTrait;
 use App\Membership\Helper\MemberHelper;
 use App\Membership\Model\LicenseType;
 
+/**
+ * @implements UseCaseInterface<ImportSubscriptionsInput, array{created: int, updated: int, skipped: int}>
+ */
 class ImportSubscriptionsUseCase implements UseCaseInterface, WatchdogAwareInterface
 {
     use WatchdogAwareTrait;
@@ -50,13 +53,13 @@ class ImportSubscriptionsUseCase implements UseCaseInterface, WatchdogAwareInter
         $this->emailHelper = $helpers->get('email');
     }
 
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
-        $campaignId = $params['campaign_id'] ?? null;
+        $campaignId = $input->campaignId;
         if (!$campaignId) {
             throw new \InvalidArgumentException('Campaign ID parameter is required');
         }
-        $file = $params['file'] ?? null;
+        $file = $input->file;
         if (!$file) {
             throw new \InvalidArgumentException('File parameter is required');
         }
@@ -72,11 +75,11 @@ class ImportSubscriptionsUseCase implements UseCaseInterface, WatchdogAwareInter
             'skipped' => 0,
         ];
 
-        $separator = isset($params['separator']) ? $params['separator'] : ',';
+        $separator = $input->separator;
 
         $orders = [];
 
-        $fields = isset($params['fields']) ? $params['fields'] : [
+        $fields = $input->fields ?? [
             'order_id' => 'Référence commande',
             'subscribed_at' => 'Date de la commande',
             'firstName' => 'Prénom adhérent',
