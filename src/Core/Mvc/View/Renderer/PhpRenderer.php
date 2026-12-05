@@ -34,6 +34,11 @@ class PhpRenderer implements RendererInterface
         return $content;
     }
 
+    public function exists(string $template): bool
+    {
+        return is_file($this->getTemplatePath($template));
+    }
+
     private function getTemplatePath($template)
     {
         return APP_DIR . '/views/' . $template . '.php';
