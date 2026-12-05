@@ -7,6 +7,9 @@ use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\Repositories;
 
+/**
+ * @implements UseCaseInterface<CountRequestStatusInput, array<string, int>>
+ */
 class CountRequestStatusUseCase implements UseCaseInterface
 {
     private RequestEntityRepositoryInterface $requestRepository;
@@ -16,9 +19,9 @@ class CountRequestStatusUseCase implements UseCaseInterface
         $this->requestRepository = Repositories::expect($entityManager->getRepository('wolf-memberships.request'), RequestEntityRepositoryInterface::class);
     }
 
-    public function execute(array $params = []): array
+    public function execute(object $input): array
     {
-        $campaignId = $params['campaign_id'];
+        $campaignId = $input->campaignId;
         $status = ['pending', 'approved', 'rejected', 'cancelled', 'paid'];
         $countByStatus = $this->requestRepository->countByStatus($campaignId, $status);
 

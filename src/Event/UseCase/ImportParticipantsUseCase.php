@@ -14,10 +14,8 @@ use App\Event\Model\CheckoutStatus;
  * Imports participants of an event from rows already mapped by the club app
  * (e.g. a HelloAsso export).
  *
- * Params:
- * - event_id: int
- * - dry_run: bool, when true nothing is saved, the report says what would be done
- * - rows: list of [
+ * Input (ImportParticipantsInput): eventId, dryRun (when true nothing is
+ * saved, the report says what would be done) and rows, a list of [
  *     'reference' => ?string, rows with the same reference share one checkout,
  *     'firstname' => string,
  *     'lastname' => string,
@@ -30,6 +28,8 @@ use App\Event\Model\CheckoutStatus;
  *
  * A participant already registered to the event (same first and last name,
  * case and accents ignored) or present twice in the file is skipped.
+ *
+ * @implements UseCaseInterface<ImportParticipantsInput, array{dry_run: bool, created: int, duplicates: int, errors: int, rows: list<array{index: int, status: 'created'|'duplicate'|'error', message?: string}>}>
  */
 class ImportParticipantsUseCase implements UseCaseInterface
 {
@@ -65,19 +65,16 @@ class ImportParticipantsUseCase implements UseCaseInterface
         $this->checkoutRepository = $entityManager->getRepository('wolf-events.checkout');
     }
 
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
-        $eventId = (int) ($params['event_id'] ?? 0);
+        $eventId = $input->eventId;
         $event = $this->eventRepository->findById($eventId);
         if (!$event) {
             throw new \InvalidArgumentException("Event not found");
         }
 
-        $rows = $params['rows'] ?? [];
-        if (!is_array($rows)) {
-            throw new \InvalidArgumentException("rows must be a list");
-        }
-        $dryRun = (bool) ($params['dry_run'] ?? false);
+        $rows = $input->rows;
+        $dryRun = $input->dryRun;
 
         $tickets = [];
         foreach ($this->ticketRepository->findByEventId($eventId) as $ticket) {

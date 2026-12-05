@@ -10,6 +10,9 @@ use App\Core\Entity\EntityManager;
 use App\Core\Mail\Mailer;
 use App\Membership\Event\RequestStatusChangedEvent;
 
+/**
+ * @implements UseCaseInterface<MarkAsRejectedRequestInput, array{}>
+ */
 class MarkAsRejectedRequestUseCase implements UseCaseInterface
 {
     private $campaignRepository;
@@ -36,14 +39,14 @@ class MarkAsRejectedRequestUseCase implements UseCaseInterface
         $this->eventDispatcher = $eventDispatcher;
     }
 
-    public function execute(array $params = []): array
+    public function execute(object $input): array
     {
-        $campaignId = $params['campaign_id'] ?? null;
+        $campaignId = $input->campaignId;
         if (!$campaignId) {
             throw new \InvalidArgumentException('Campaign ID is required.');
         }
 
-        $requestId = $params['request_id'] ?? null;
+        $requestId = $input->requestId;
         if (!$requestId) {
             throw new \InvalidArgumentException('Request ID is required.');
         }
@@ -69,10 +72,10 @@ class MarkAsRejectedRequestUseCase implements UseCaseInterface
             'request_id' => $requestId,
             'status' => 'rejected',
             'params' => [
-                'reason' => $params['reason'] ?? '',
+                'reason' => $input->reason,
             ],
             'changed_at' => time(),
-            'changed_by' => $params['user_id'] ?? null,
+            'changed_by' => $input->userId,
         ]);
 
         $editUrl = $this->buildEditUrl($campaign, $request);
@@ -86,7 +89,7 @@ class MarkAsRejectedRequestUseCase implements UseCaseInterface
                     'firstname' => $updatedRequest->firstname,
                     'lastname' => $updatedRequest->lastname,
                     'campaignName' => $campaign->title,
-                    'reason' => $params['reason'] ?? '',
+                    'reason' => $input->reason,
                     'editUrl' => $editUrl,
                 ]
             );

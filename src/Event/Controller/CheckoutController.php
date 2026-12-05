@@ -4,6 +4,7 @@ namespace App\Event\Controller;
 
 use App\Core\Entity\Exception\EntityNotFoundException;
 use App\Core\Mvc\Controller\EntityController;
+use App\Event\UseCase\PaidCheckoutInput;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -18,10 +19,10 @@ class CheckoutController extends EntityController
     public function paidAction(Request $request)
     {
         try {
-            $this->useCaseBus('wolf-events.paid_checkout', [
-                'id' => (int) $request->attributes->get('checkout_id'),
-                'event_id' => (int) $request->attributes->get('id'),
-            ]);
+            $this->useCaseBus('wolf-events.paid_checkout', new PaidCheckoutInput(
+                checkoutId: (int) $request->attributes->get('checkout_id'),
+                eventId: (int) $request->attributes->get('id'),
+            ));
         } catch (EntityNotFoundException $e) {
             return new JsonResponse(['message' => 'Checkout not found'], 404);
         }

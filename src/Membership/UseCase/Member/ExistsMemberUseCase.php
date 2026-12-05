@@ -7,6 +7,9 @@ use App\Core\UseCase\UseCaseInterface;
 use App\Membership\Entity\Repository\MemberEntityRepository;
 use App\Membership\Helper\MemberHelper;
 
+/**
+ * @implements UseCaseInterface<ExistsMemberInput, array{exists: bool, id: int|null, member: \stdClass|null, suggestions: array<mixed>}>
+ */
 class ExistsMemberUseCase implements UseCaseInterface
 {
     private MemberEntityRepository $memberRepository;
@@ -23,11 +26,11 @@ class ExistsMemberUseCase implements UseCaseInterface
         $this->memberHelper = $memberHelper;
     }
 
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
-        $lastname = $params['lastname'] ?? null;
-        $firstname = $params['firstname'] ?? null;
-        $birthdate = $params['birthdate'] ?? null;
+        $lastname = $input->lastname;
+        $firstname = $input->firstname;
+        $birthdate = $input->birthdate;
 
         if (!$lastname || !$firstname || !$birthdate) {
             throw new \InvalidArgumentException('Lastname, firstname and birthdate are required');
@@ -41,7 +44,7 @@ class ExistsMemberUseCase implements UseCaseInterface
         $member = $exists ? $this->memberRepository->findById($id) : null;
 
         $suggestions = [];
-        if (!$exists && isset($params['suggestions']) && $params['suggestions'] === true) {
+        if (!$exists && $input->suggestions) {
             $suggestions = $this->memberRepository->findSuggestions($lastname, $firstname, $birthdate);
         }
 

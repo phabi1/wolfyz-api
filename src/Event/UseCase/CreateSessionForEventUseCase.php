@@ -5,6 +5,9 @@ namespace App\Event\UseCase;
 use App\Core\Entity\EntityManager;
 use App\Core\UseCase\UseCaseInterface;
 
+/**
+ * @implements UseCaseInterface<CreateSessionForEventInput, \stdClass>
+ */
 class CreateSessionForEventUseCase implements UseCaseInterface {
 
     private $sessionRepository;
@@ -15,12 +18,9 @@ class CreateSessionForEventUseCase implements UseCaseInterface {
         $this->sessionRepository = $entityManager->getRepository('wolf-events.session');
     }
 
-    public function execute(array $params = []) {
-        $event_id = $params['event_id'];
-        $data = $params['data'];
-
-        $sessionData = $data;
-        $sessionData['event_id'] = $event_id;
+    public function execute(object $input) {
+        $sessionData = $input->data;
+        $sessionData['event_id'] = $input->eventId;
         return $this->sessionRepository->insert($sessionData);
     }
 }

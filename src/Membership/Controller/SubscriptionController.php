@@ -3,6 +3,11 @@
 namespace App\Membership\Controller;
 
 use App\Core\UseCase\UseCaseBus;
+use App\Membership\UseCase\ImportSubscriptionsInput;
+use App\Membership\UseCase\Subscription\ExportSubscriptionsInput;
+use App\Membership\UseCase\Subscription\ExportSubscriptionsUseCase;
+use App\Membership\UseCase\Subscription\TakeLicenseInput;
+use App\Membership\UseCase\SyncSubscriptionsInput;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -38,10 +43,10 @@ class SubscriptionController extends AbstractCampaignController
             return new JsonResponse(['error' => 'file_upload_failed', 'message' => 'Failed to upload the file'], 500);
         }
 
-        $log = $this->useCaseBus('wolf-memberships.import_subscriptions', [
-            'campaign_id' => $campaignId,
-            'file' => $filepath
-        ]);
+        $log = $this->useCaseBus('wolf-memberships.import_subscriptions', new ImportSubscriptionsInput(
+            campaignId: (int) $campaignId,
+            file: $filepath,
+        ));
 
         return [
             'success' => true,
@@ -56,22 +61,15 @@ class SubscriptionController extends AbstractCampaignController
             return new JsonResponse(['error' => 'campaign_id_required', 'message' => 'Campaign ID parameter is required'], 400);
         }
 
-        $filters = $request->query->get('filters');
-        $reverse = $request->query->get('reverse');
-        $ids = $request->query->has('ids') ? explode(',', $request->query->get('ids')) : [];
+        $ids = $request->query->has('ids') ? explode(',', (string) $request->query->get('ids')) : [];
 
-        $params = [
-            'campaign_id' => $campaignId,
-            'filters' => $filters ?? [],
-            'reverse' => $reverse ?? false,
-            'ids' => $ids
-        ];
-
-        if ($request->query->has('format')) {
-            $params['format'] = $request->query->get('format');
-        }
-
-        $res = $this->useCaseBus('wolf-memberships.export_subscriptions', $params);
+        $res = $this->useCaseBus('wolf-memberships.export_subscriptions', new ExportSubscriptionsInput(
+            campaignId: (int) $campaignId,
+            filters: $request->query->all('filters'),
+            reverse: (bool) $request->query->get('reverse'),
+            ids: array_map('intval', $ids),
+            format: (string) $request->query->get('format', ExportSubscriptionsUseCase::FORMAT_XLSX),
+        ));
 
         if (isset($res['error'])) {
             return new JsonResponse(['error' => 'export_failed', 'message' => $res['error']], 500);
@@ -111,10 +109,10 @@ class SubscriptionController extends AbstractCampaignController
             return new JsonResponse(['error' => 'file_upload_failed', 'message' => 'Failed to upload the file'], 500);
         }
 
-        $log = $this->useCaseBus('wolf-memberships.sync_subscriptions', [
-            'campaign_id' => $campaignId,
-            'file' => $filepath
-        ]);
+        $log = $this->useCaseBus('wolf-memberships.sync_subscriptions', new SyncSubscriptionsInput(
+            campaignId: (int) $campaignId,
+            file: $filepath,
+        ));
 
         return [
             'success' => true,
@@ -136,12 +134,12 @@ class SubscriptionController extends AbstractCampaignController
             return new JsonResponse(['error' => 'invalid_taken_at', 'message' => 'taken_at must be a timestamp or null'], 400);
         }
 
-        return $this->useCaseBus('wolf-memberships.take_license', [
-            'campaign_id' => (int) $campaignId,
-            'ids' => $body['ids'] ?? [],
-            'reverse' => (bool) ($body['reverse'] ?? false),
-            'taken_at' => $takenAt,
-        ]);
+        return $this->useCaseBus('wolf-memberships.take_license', new TakeLicenseInput(
+            campaignId: (int) $campaignId,
+            ids: array_map('intval', array_values((array) ($body['ids'] ?? []))),
+            reverse: (bool) ($body['reverse'] ?? false),
+            takenAt: $takenAt,
+        ));
     }
 
     public function countByGenderAction(Request $request)

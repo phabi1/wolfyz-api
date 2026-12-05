@@ -12,6 +12,8 @@ use App\Core\UseCase\UseCaseInterface;
  * page of the website): those made with their verified email.
  * Only what the user needs to see: no form data, files or pricing details.
  * The payment / edit links are the ones the user already got by email.
+ *
+ * @implements UseCaseInterface<GetUserRequestsInput, array{items: list<array<string, mixed>>}>
  */
 class GetUserRequestsUseCase implements UseCaseInterface
 {
@@ -28,12 +30,9 @@ class GetUserRequestsUseCase implements UseCaseInterface
         $this->editPageUrl = $parameters->get('site_membership_request_edit_url') ?: null;
     }
 
-    /**
-     * @param array{email?: string|null} $params
-     */
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
-        $email = trim((string) ($params['email'] ?? ''));
+        $email = trim((string) $input->email);
         if ($email === '') {
             // Requests are only linked to an email: none without a verified one
             return ['items' => []];

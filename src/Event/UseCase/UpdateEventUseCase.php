@@ -9,6 +9,9 @@ use App\Event\Entity\Repository\TicketRepositoryInterface;
 use App\Event\Model\EventType;
 use App\Event\Model\PaymentMethods;
 
+/**
+ * @implements UseCaseInterface<UpdateEventInput, int>
+ */
 class UpdateEventUseCase implements UseCaseInterface
 {
     private $eventRepository;
@@ -24,16 +27,16 @@ class UpdateEventUseCase implements UseCaseInterface
         $this->sessionRepository = $entityManager->getRepository('wolf-events.session');
     }
 
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
-        $oldEvent = $this->eventRepository->findById($params['id']);
+        $oldEvent = $this->eventRepository->findById($input->id);
         if (!$oldEvent) {
             throw new \RuntimeException('Event not found');
         }
 
         $newEvent = [];
 
-        foreach ($params as $key => $value) {
+        foreach ($input->changes as $key => $value) {
             // participant_nb is maintained by the registrations.
             if (in_array($key, ['id', 'sessions', 'tickets', 'participant_fields', 'participant_nb'], true)) {
                 continue;
@@ -61,12 +64,12 @@ class UpdateEventUseCase implements UseCaseInterface
             $this->eventRepository->update($oldEvent->id, $newEvent);
         }
 
-        if (isset($params['sessions']) && !empty($params['sessions'])) {
-            $this->updateSessions($params['sessions'], $this->sessionRepository->find(['event_id' => ['eq' => $oldEvent->id]]), $oldEvent->id);
+        if ($input->sessions !== []) {
+            $this->updateSessions($input->sessions, $this->sessionRepository->find(['event_id' => ['eq' => $oldEvent->id]]), $oldEvent->id);
         }
 
-        if (isset($params['tickets']) && !empty($params['tickets'])) {
-            $this->updateTickets($params['tickets'], $this->ticketRepository->find(['event_id' => ['eq' => $oldEvent->id]]), $oldEvent->id);
+        if ($input->tickets !== []) {
+            $this->updateTickets($input->tickets, $this->ticketRepository->find(['event_id' => ['eq' => $oldEvent->id]]), $oldEvent->id);
         }
 
         return $oldEvent->id;

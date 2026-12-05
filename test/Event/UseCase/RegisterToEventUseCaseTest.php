@@ -8,6 +8,8 @@ use App\Core\Helper\PhoneHelper;
 use App\Core\UseCase\UseCaseBus;
 use App\Event\Entity\Repository\EventRepository;
 use App\Event\Entity\Repository\TicketRepository;
+use App\Event\UseCase\PaidCheckoutInput;
+use App\Event\UseCase\Registration\RegisterToEventInput;
 use App\Event\UseCase\Registration\RegisterToEventUseCase;
 use App\Event\UseCase\Registration\StartCheckoutPaymentUseCase;
 use PHPUnit\Framework\TestCase;
@@ -26,9 +28,9 @@ class RegisterToEventUseCaseTest extends TestCase
         $this->assertSame(['success' => true, 'payment_url' => 'https://pay.test', 'checkout_id' => 12, 'token' => $token], $res);
         [$name, $payment] = $this->calls[0];
         $this->assertSame('wolf-billing.create_payment', $name);
-        $this->assertSame('check', $payment['payment_method']);
-        $this->assertSame(3000, $payment['amount']);
-        $this->assertSame('EVT-12', $payment['reference']);
+        $this->assertSame('check', $payment->paymentMethod);
+        $this->assertSame(3000, $payment->amount);
+        $this->assertSame('EVT-12', $payment->reference);
         $this->assertSame(['id' => 'check', 'type' => 'check', 'title' => 'Chèque'], $this->checkouts[0]['meta']['payment_method']);
         $this->assertSame('+33612345678', $this->checkouts[0]['seller_phone']);
     }
@@ -38,9 +40,9 @@ class RegisterToEventUseCaseTest extends TestCase
         $this->useCase($this->methods())->execute($this->params(['payment_method' => 'cb3']));
 
         $payment = $this->calls[0][1];
-        $this->assertSame('multiplehelloasso', $payment['payment_method']);
-        $this->assertSame(3000, array_sum(array_column($payment['items'], 'amount')));
-        $this->assertCount(3, $payment['items']);
+        $this->assertSame('multiplehelloasso', $payment->paymentMethod);
+        $this->assertSame(3000, array_sum(array_column($payment->items, 'amount')));
+        $this->assertCount(3, $payment->items);
     }
 
     public function testUnknownMethodIsRefusedBeforeSaving(): void
@@ -60,7 +62,7 @@ class RegisterToEventUseCaseTest extends TestCase
         // Website plugin older than the payment methods: no payment_method.
         $this->useCase($this->methods())->execute($this->params());
 
-        $this->assertSame('multiplehelloasso', $this->calls[0][1]['payment_method']);
+        $this->assertSame('multiplehelloasso', $this->calls[0][1]->paymentMethod);
         $this->assertSame('cb3', $this->checkouts[0]['meta']['payment_method']['id']);
     }
 
@@ -68,7 +70,7 @@ class RegisterToEventUseCaseTest extends TestCase
     {
         $this->useCase([])->execute($this->params());
 
-        $this->assertSame('helloasso', $this->calls[0][1]['payment_method']);
+        $this->assertSame('helloasso', $this->calls[0][1]->paymentMethod);
     }
 
     public function testFreeRegistrationIsPaidWithoutPayment(): void
@@ -76,7 +78,7 @@ class RegisterToEventUseCaseTest extends TestCase
         $res = $this->useCase($this->methods(), 0)->execute($this->params());
 
         $this->assertSame(['success' => true, 'payment_url' => null], $res);
-        $this->assertSame([['wolf-events.paid_checkout', ['id' => 12]]], $this->calls);
+        $this->assertEquals([['wolf-events.paid_checkout', new PaidCheckoutInput(checkoutId: 12)]], $this->calls);
     }
 
     private function methods(): array
@@ -89,16 +91,20 @@ class RegisterToEventUseCaseTest extends TestCase
         ];
     }
 
-    private function params(array $extra = []): array
+    /**
+     * @param array{payment_method?: string} $extra
+     */
+    private function params(array $extra = []): RegisterToEventInput
     {
-        return $extra + [
-            'event_id' => 5,
-            'contact' => ['firstname' => 'Ada', 'lastname' => 'Lovelace', 'email' => 'ada@example.test', 'phone' => '06 12 34 56 78'],
-            'participants' => [
+        return new RegisterToEventInput(
+            eventId: 5,
+            contact: ['firstname' => 'Ada', 'lastname' => 'Lovelace', 'email' => 'ada@example.test', 'phone' => '06 12 34 56 78'],
+            participants: [
                 ['firstname' => 'Ada', 'lastname' => 'Lovelace', 'ticket_id' => 1],
                 ['firstname' => 'Bob', 'lastname' => 'Lovelace', 'ticket_id' => 1],
             ],
-        ];
+            paymentMethod: $extra['payment_method'] ?? null,
+        );
     }
 
     private function useCase(array $methods, int $ticketAmount = 1500): RegisterToEventUseCase
@@ -127,7 +133,7 @@ class RegisterToEventUseCaseTest extends TestCase
         ]);
 
         $bus = $this->createMock(UseCaseBus::class);
-        $bus->method('execute')->willReturnCallback(function (string $name, array $params) use (&$bus) {
+        $bus->method('execute')->willReturnCallback(function (string $name, array|object $params) use (&$bus) {
             // The real payment start: the calls recorded are the billing ones.
             if ($name === 'wolf-events.start_checkout_payment') {
                 return (new StartCheckoutPaymentUseCase($bus))->execute($params);

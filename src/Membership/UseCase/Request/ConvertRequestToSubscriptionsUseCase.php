@@ -9,6 +9,9 @@ use App\Core\UseCase\UseCaseInterface;
 use App\Membership\Helper\MemberHelper;
 use App\Membership\Model\LicenseType;
 
+/**
+ * @implements UseCaseInterface<ConvertRequestToSubscriptionsInput, array{created: int, skipped: int}>
+ */
 class ConvertRequestToSubscriptionsUseCase implements UseCaseInterface
 {
     private $subscriptionRepository;
@@ -37,14 +40,14 @@ class ConvertRequestToSubscriptionsUseCase implements UseCaseInterface
         $this->memberHelper = $memberHelper;
     }
 
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
-        $campaignId = $params['campaign_id'] ?? null;
+        $campaignId = $input->campaignId;
         if (!$campaignId) {
             throw new \InvalidArgumentException('Campaign ID parameter is required');
         }
 
-        $requestId = $params['request_id'] ?? null;
+        $requestId = $input->requestId;
         if (!$requestId) {
             throw new \InvalidArgumentException('Request ID parameter is required');
         }

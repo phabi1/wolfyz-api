@@ -7,6 +7,7 @@ use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Entity\Exception\EntityValidationException;
 use App\Event\Entity\Repository\EventRepository;
 use App\Event\Entity\Repository\TicketRepository;
+use App\Event\UseCase\UpdateEventInput;
 use App\Event\UseCase\UpdateEventUseCase;
 use PHPUnit\Framework\TestCase;
 
@@ -18,14 +19,13 @@ class UpdateEventUseCaseTest extends TestCase
     {
         $methods = [['id' => 'check_1', 'title' => 'Chèque', 'type' => 'check']];
 
-        $res = $this->useCase()->execute([
-            'id' => 5,
+        $res = $this->useCase()->execute(new UpdateEventInput(id: 5, changes: [
             'title' => 'Nouveau titre',
             'participant_max' => 20,
             'registration_start' => 1800000000,
             'payment_methods' => $methods,
             'unknown' => 'ignored',
-        ]);
+        ]));
 
         $this->assertSame(5, $res);
         $this->assertSame([[5, [
@@ -37,7 +37,7 @@ class UpdateEventUseCaseTest extends TestCase
 
     public function testNothingChanged(): void
     {
-        $this->useCase()->execute(['id' => 5, 'title' => 'Stage', 'participant_max' => 20, 'participant_nb' => 3]);
+        $this->useCase()->execute(new UpdateEventInput(id: 5, changes: ['title' => 'Stage', 'participant_max' => 20, 'participant_nb' => 3]));
 
         $this->assertSame([], $this->updates, 'participant_nb is never updated');
     }
@@ -48,20 +48,20 @@ class UpdateEventUseCaseTest extends TestCase
         // Stored JSON is decoded as objects.
         $stored = json_decode(json_encode($methods));
 
-        $this->useCase($stored)->execute(['id' => 5, 'payment_methods' => $methods]);
+        $this->useCase($stored)->execute(new UpdateEventInput(id: 5, changes: ['payment_methods' => $methods]));
 
         $this->assertSame([], $this->updates);
     }
 
     public function testEventType(): void
     {
-        $this->useCase()->execute(['id' => 5, 'event_type' => 'competition']);
+        $this->useCase()->execute(new UpdateEventInput(id: 5, changes: ['event_type' => 'competition']));
         $this->assertSame([[5, ['event_type' => 'competition']]], $this->updates);
     }
 
     public function testEmptyEventTypeIsOther(): void
     {
-        $this->useCase()->execute(['id' => 5, 'event_type' => '']);
+        $this->useCase()->execute(new UpdateEventInput(id: 5, changes: ['event_type' => '']));
         $this->assertSame([], $this->updates, 'already "other"');
     }
 
@@ -69,14 +69,14 @@ class UpdateEventUseCaseTest extends TestCase
     {
         $this->expectException(EntityValidationException::class);
 
-        $this->useCase()->execute(['id' => 5, 'event_type' => 'party']);
+        $this->useCase()->execute(new UpdateEventInput(id: 5, changes: ['event_type' => 'party']));
     }
 
     public function testInvalidPaymentMethodsAreRefused(): void
     {
         $this->expectException(EntityValidationException::class);
 
-        $this->useCase()->execute(['id' => 5, 'payment_methods' => [['id' => 'x', 'title' => 'X', 'type' => 'cash']]]);
+        $this->useCase()->execute(new UpdateEventInput(id: 5, changes: ['payment_methods' => [['id' => 'x', 'title' => 'X', 'type' => 'cash']]]));
     }
 
     private function useCase($paymentMethods = null): UpdateEventUseCase

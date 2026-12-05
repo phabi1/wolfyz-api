@@ -4,7 +4,13 @@
 namespace App\Membership\Controller;
 
 use App\Core\Mvc\Controller\ApiController;
+use App\Membership\UseCase\Request\CalculateRegistrationTotalInput;
+use App\Membership\UseCase\Request\GetRegistrationInput;
+use App\Membership\UseCase\Request\GetUserRequestsInput;
+use App\Membership\UseCase\Request\RegisterToCampaignInput;
+use App\Membership\UseCase\Request\RequestPaymentInput;
 use App\Membership\UseCase\Request\RequestPaymentUseCase;
+use App\Membership\UseCase\Request\UpdateRequestInput;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -14,11 +20,13 @@ class RegistrationController extends ApiController
     {
         $campaignId = $request->attributes->get('campaign_id');
 
-        $res = $this->useCaseBus('wolf-memberships.get_registration_for_campaign', [
-            'campaign_id' => $campaignId,
-            'request_id' => $request->query->get('request_id'),
-            'token' => $request->query->get('token')
-        ]);
+        $token = $request->query->get('token');
+
+        $res = $this->useCaseBus('wolf-memberships.get_registration_for_campaign', new GetRegistrationInput(
+            campaignId: (int) $campaignId,
+            requestId: (int) $request->query->get('request_id'),
+            token: $token !== null ? (string) $token : null,
+        ));
 
         return $res;
     }
@@ -33,9 +41,9 @@ class RegistrationController extends ApiController
             return new JsonResponse(['message' => 'Forbidden'], 403);
         }
 
-        return $this->useCaseBus('wolf-memberships.get_user_requests', [
-            'email' => $identity->getVerifiedEmail(),
-        ]);
+        return $this->useCaseBus('wolf-memberships.get_user_requests', new GetUserRequestsInput(
+            email: $identity->getVerifiedEmail(),
+        ));
     }
 
     public function calculateTotalAction(Request $request)
@@ -48,11 +56,11 @@ class RegistrationController extends ApiController
         $participants = $payload['participants'] ?? [];
         $discount = $payload['discount'] ?? 0;
 
-        $total = $this->useCaseBus('wolf-memberships.calculate_registration_total', [
-            'campaign_id' => $campaignId,
-            'participants' => $participants,
-            'discount_amount' => $discount,
-        ]);
+        $total = $this->useCaseBus('wolf-memberships.calculate_registration_total', new CalculateRegistrationTotalInput(
+            campaignId: (int) $campaignId,
+            participants: is_array($participants) ? $participants : [],
+            discountAmount: (int) $discount,
+        ));
 
         return [
             'success' => true,
@@ -70,33 +78,30 @@ class RegistrationController extends ApiController
         $requestId = $payload['request_id'] ?? null;
         $token = $payload['token'] ?? null;
         $discountAmount = (int) ($payload['discount'] ?? 0);
+        $data = is_array($payload['data'] ?? null) ? $payload['data'] : [];
+        $contact = [
+            'firstname' => $data['contact']['firstname'] ?? null,
+            'lastname' => $data['contact']['lastname'] ?? null,
+            'email' => $data['contact']['email'] ?? null,
+            'phone' => $data['contact']['phone'] ?? null,
+        ];
 
         if ($requestId) {
-            $this->useCaseBus('wolf-memberships.update_request', [
-                'campaign_id' => $campaignId,
-                'request_id' => $requestId,
-                'token' => $token,
-                'contact' => [
-                    'firstname' => $payload['data']['contact']['firstname'] ?? null,
-                    'lastname' => $payload['data']['contact']['lastname'] ?? null,
-                    'email' => $payload['data']['contact']['email'] ?? null,
-                    'phone' => $payload['data']['contact']['phone'] ?? null,
-                ],
-                'data' => $payload['data'] ?? [],
-                'discount_amount' => $discountAmount,
-            ]);
+            $this->useCaseBus('wolf-memberships.update_request', new UpdateRequestInput(
+                campaignId: (int) $campaignId,
+                requestId: (int) $requestId,
+                token: $token !== null ? (string) $token : null,
+                contact: $contact,
+                data: $data,
+                discountAmount: $discountAmount,
+            ));
         } else {
-            $this->useCaseBus('wolf-memberships.register_to_campaign', [
-                'campaign_id' => $campaignId,
-                'contact' => [
-                    'firstname' => $payload['data']['contact']['firstname'] ?? null,
-                    'lastname' => $payload['data']['contact']['lastname'] ?? null,
-                    'email' => $payload['data']['contact']['email'] ?? null,
-                    'phone' => $payload['data']['contact']['phone'] ?? null,
-                ],
-                'data' => $payload['data'] ?? [],
-                'discount_amount' => $discountAmount,
-            ]);
+            $this->useCaseBus('wolf-memberships.register_to_campaign', new RegisterToCampaignInput(
+                campaignId: (int) $campaignId,
+                contact: $contact,
+                data: $data,
+                discountAmount: $discountAmount,
+            ));
         }
 
         return [
@@ -109,11 +114,11 @@ class RegistrationController extends ApiController
      */
     public function paymentAction(Request $request)
     {
-        $res = $this->useCaseBus('wolf-memberships.request_payment', [
-            'campaign_id' => $request->attributes->get('campaign_id'),
-            'request_id' => $request->attributes->get('request_id'),
-            'token' => (string) $request->query->get('token', ''),
-        ]);
+        $res = $this->useCaseBus('wolf-memberships.request_payment', new RequestPaymentInput(
+            campaignId: (int) $request->attributes->get('campaign_id'),
+            requestId: (int) $request->attributes->get('request_id'),
+            token: (string) $request->query->get('token', ''),
+        ));
 
         return $this->paymentResponse($res);
     }
@@ -130,13 +135,13 @@ class RegistrationController extends ApiController
         }
 
         try {
-            $res = $this->useCaseBus('wolf-memberships.request_payment', [
-                'campaign_id' => $request->attributes->get('campaign_id'),
-                'request_id' => $request->attributes->get('request_id'),
-                'token' => (string) ($payload['token'] ?? ''),
-                'payment_method' => (string) $payload['payment_method'],
-                'return_url' => (string) $payload['return_url'],
-            ]);
+            $res = $this->useCaseBus('wolf-memberships.request_payment', new RequestPaymentInput(
+                campaignId: (int) $request->attributes->get('campaign_id'),
+                requestId: (int) $request->attributes->get('request_id'),
+                token: (string) ($payload['token'] ?? ''),
+                paymentMethod: (string) $payload['payment_method'],
+                returnUrl: (string) $payload['return_url'],
+            ));
         } catch (\InvalidArgumentException $e) {
             return new JsonResponse(['message' => $e->getMessage()], 400);
         }

@@ -7,6 +7,9 @@ use App\Core\Entity\Repositories;
 use App\Core\UseCase\UseCaseInterface;
 use App\Event\Entity\Repository\CheckoutRepositoryInterface;
 
+/**
+ * @implements UseCaseInterface<GetAmountForEventInput, float|int>
+ */
 class GetAmountForEventUseCase implements UseCaseInterface
 {
 
@@ -17,9 +20,8 @@ class GetAmountForEventUseCase implements UseCaseInterface
         $this->checkoutRepository = Repositories::expect($entityManager->getRepository('wolf-events.checkout'), CheckoutRepositoryInterface::class);
     }
 
-    function execute(array $data = [])
+    public function execute(object $input)
     {
-        $eventId = $data['event_id'];
-        return $this->checkoutRepository->getTotalAmountForEvent($eventId);
+        return $this->checkoutRepository->getTotalAmountForEvent($input->eventId);
     }
 }

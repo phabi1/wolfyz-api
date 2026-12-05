@@ -3,6 +3,15 @@
 namespace App\Membership\Controller;
 
 use App\Core\Security\Identity;
+use App\Membership\UseCase\Request\CountRequestStatusInput;
+use App\Membership\UseCase\Request\DownloadInvoiceFromRequestInput;
+use App\Membership\UseCase\Request\GetHistoryOfRequestInput;
+use App\Membership\UseCase\Request\MarkAsApprovedRequestInput;
+use App\Membership\UseCase\Request\MarkAsCancelledRequestInput;
+use App\Membership\UseCase\Request\MarkAsPaidRequestInput;
+use App\Membership\UseCase\Request\MarkAsRejectedRequestInput;
+use App\Membership\UseCase\Request\ResendPaymentInput;
+use App\Membership\UseCase\Request\SendInvoiceEmailFromRequestInput;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,11 +32,11 @@ class RequestController extends AbstractCampaignController
             ];
         }
 
-        $this->useCaseBus('wolf-memberships.approve_request', [
-            'campaign_id' => $campaignId,
-            'request_id' => $requestId,
-            'user_id' => $this->callerId($request)
-        ]);
+        $this->useCaseBus('wolf-memberships.approve_request', new MarkAsApprovedRequestInput(
+            campaignId: (int) $campaignId,
+            requestId: (int) $requestId,
+            userId: $this->callerId($request),
+        ));
 
         return [
             'success' => true,
@@ -48,12 +57,12 @@ class RequestController extends AbstractCampaignController
 
         $payload = $request->getPayload()->all();
 
-        $this->useCaseBus('wolf-memberships.reject_request', [
-            'campaign_id' => $campaignId,
-            'request_id' => $requestId,
-            'user_id' => $this->callerId($request),
-            'reason' => $payload['reason'] ?? ''
-        ]);
+        $this->useCaseBus('wolf-memberships.reject_request', new MarkAsRejectedRequestInput(
+            campaignId: (int) $campaignId,
+            requestId: (int) $requestId,
+            userId: $this->callerId($request),
+            reason: (string) ($payload['reason'] ?? ''),
+        ));
 
         return [
             'success' => true,
@@ -72,11 +81,11 @@ class RequestController extends AbstractCampaignController
             ];
         }
 
-        $this->useCaseBus('wolf-memberships.cancel_request', [
-            'campaign_id' => $campaignId,
-            'request_id' => $requestId,
-            'user_id' => $this->callerId($request)
-        ]);
+        $this->useCaseBus('wolf-memberships.cancel_request', new MarkAsCancelledRequestInput(
+            campaignId: (int) $campaignId,
+            requestId: (int) $requestId,
+            userId: $this->callerId($request),
+        ));
 
         return [
             'success' => true,
@@ -95,11 +104,11 @@ class RequestController extends AbstractCampaignController
             ];
         }
 
-        $this->useCaseBus('wolf-memberships.paid_request', [
-            'campaign_id' => $campaignId,
-            'request_id' => $requestId,
-            'user_id' => $this->callerId($request)
-        ]);
+        $this->useCaseBus('wolf-memberships.paid_request', new MarkAsPaidRequestInput(
+            campaignId: (int) $campaignId,
+            requestId: (int) $requestId,
+            userId: $this->callerId($request),
+        ));
 
         return [
             'success' => true,
@@ -117,9 +126,9 @@ class RequestController extends AbstractCampaignController
             ];
         }
 
-        $history = $this->useCaseBus('wolf-memberships.get_history_of_request', [
-            'request_id' => $requestId
-        ]);
+        $history = $this->useCaseBus('wolf-memberships.get_history_of_request', new GetHistoryOfRequestInput(
+            requestId: (int) $requestId,
+        ));
 
         return [
             'success' => true,
@@ -138,38 +147,14 @@ class RequestController extends AbstractCampaignController
             ];
         }
 
-        $this->useCaseBus('wolf-memberships.resend_payment', [
-            'campaign_id' => $campaignId,
-            'request_id' => $requestId,
-            'user_id' => $this->callerId($request),
-        ]);
+        $this->useCaseBus('wolf-memberships.resend_payment', new ResendPaymentInput(
+            requestId: (int) $requestId,
+            userId: $this->callerId($request),
+        ));
 
         return [
             'success' => true,
             'message' => 'Payment resent successfully.'
-        ];
-    }
-
-    public function invoiceAction(Request $request)
-    {
-        $campaignId = $request->attributes->get('campaign_id');
-        $requestId = $request->attributes->get('request_id');
-        if (!$campaignId || !$requestId) {
-            return [
-                'success' => false,
-                'message' => 'Missing campaign_id or request_id parameter.'
-            ];
-        }
-
-        $invoice = $this->useCaseBus('wolf-memberships.create_invoice_from_request', [
-            'campaign_id' => (int) $campaignId,
-            'request_id' => (int) $requestId,
-            'user_id' => $this->callerId($request),
-        ]);
-
-        return [
-            'success' => true,
-            'item' => $invoice,
         ];
     }
 
@@ -184,11 +169,10 @@ class RequestController extends AbstractCampaignController
             ];
         }
 
-        $this->useCaseBus('wolf-memberships.send_invoice_email_from_request', [
-            'campaign_id' => (int) $campaignId,
-            'request_id' => (int) $requestId,
-            'user_id' => $this->callerId($request),
-        ]);
+        $this->useCaseBus('wolf-memberships.send_invoice_email_from_request', new SendInvoiceEmailFromRequestInput(
+            campaignId: (int) $campaignId,
+            requestId: (int) $requestId,
+        ));
 
         return [
             'success' => true,
@@ -202,11 +186,11 @@ class RequestController extends AbstractCampaignController
         $requestId = (int) $request->attributes->get('request_id');
         $token = (string) $request->query->get('token', '');
 
-        $result = $this->useCaseBus('wolf-memberships.download_invoice_from_request', [
-            'campaign_id' => $campaignId,
-            'request_id' => $requestId,
-            'token' => $token,
-        ]);
+        $result = $this->useCaseBus('wolf-memberships.download_invoice_from_request', new DownloadInvoiceFromRequestInput(
+            campaignId: $campaignId,
+            requestId: $requestId,
+            token: $token,
+        ));
 
         return new Response(
             $result['content'],
@@ -223,12 +207,9 @@ class RequestController extends AbstractCampaignController
     public function countStatusAction(Request $request)
     {
         $campaignId = (int) $request->attributes->get('campaign_id');
-        $types = [];
-
-        $res = $this->useCaseBus('wolf-memberships.count-request-status', [
-            'campaign_id' => $campaignId,
-            'types' => $types
-        ]);
+        $res = $this->useCaseBus('wolf-memberships.count-request-status', new CountRequestStatusInput(
+            campaignId: $campaignId,
+        ));
 
         return $res;
     }

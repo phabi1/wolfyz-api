@@ -3,6 +3,8 @@
 namespace App\Membership\Controller;
 
 use App\Core\Mvc\Controller\EntityController;
+use App\Membership\UseCase\ImportMembersInput;
+use App\Membership\UseCase\Member\ExistsMemberInput;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -34,13 +36,12 @@ class MemberController extends EntityController
 
         $suggestions = !!$request->query->get('suggestions');
 
-        $result = $this->useCaseBus('wolf-memberships.exists_member', [
-            'lastname' => $lastname,
-            'firstname' => $firstname,
-            'birthdate' => $birthdate,
-            'suggestions' => $suggestions,
-            'minScore' => $request->query->get('score_min') ?? 0,
-        ]);
+        $result = $this->useCaseBus('wolf-memberships.exists_member', new ExistsMemberInput(
+            lastname: (string) $lastname,
+            firstname: (string) $firstname,
+            birthdate: (string) $birthdate,
+            suggestions: $suggestions,
+        ));
 
         return [
             'exists' => $result['exists'],
@@ -57,9 +58,9 @@ class MemberController extends EntityController
             return new JsonResponse(['error' => 'file_not_provided', 'message' => 'No file provided for import'], 400);
         }
 
-        $log = $this->useCaseBus('wolf-memberships.import_members', [
-            'file' => $files['file']['tmp_name']
-        ]);
+        $log = $this->useCaseBus('wolf-memberships.import_members', new ImportMembersInput(
+            file: $files['file']['tmp_name'],
+        ));
 
         return [
             'success' => true,

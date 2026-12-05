@@ -2,6 +2,7 @@
 
 namespace App\HelloAsso\Webhook\Handler;
 
+use App\Billing\UseCase\AddPaymentInput;
 use App\Core\UseCase\UseCaseBus;
 
 class ReceivePaymentHandler implements WebhookHandlerInterface
@@ -39,17 +40,21 @@ class ReceivePaymentHandler implements WebhookHandlerInterface
         ]);
     }
 
+    /**
+     * @param array{firstname: string, lastname: string, email: string} $payer
+     * @param array<string, mixed> $meta
+     */
     private function addPayment(int $amount, int $payedAt, array $payer, string $externalId, array $meta = []): void
     {
-        $this->useCaseBus->execute('wolf-billing.add_payment', [
-            'external_id' => $externalId,
-            'type' => 'credit',
-            'payment_method' => 'credit_card',
-            'payer' => $payer,
-            'amount' => $amount,
-            'currency' => 'EUR',
-            'payed_at' => $payedAt,
-            'meta' => $meta
-        ]);
+        $this->useCaseBus->execute('wolf-billing.add_payment', new AddPaymentInput(
+            amount: $amount,
+            currency: 'EUR',
+            paymentMethod: 'credit_card',
+            payedAt: $payedAt,
+            externalId: $externalId,
+            payer: $payer,
+            type: 'credit',
+            meta: $meta,
+        ));
     }
 }

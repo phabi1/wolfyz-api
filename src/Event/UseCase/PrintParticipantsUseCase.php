@@ -11,6 +11,9 @@ use App\Event\Entity\Repository\ParticipantRepositoryInterface;
 use App\Event\Print\ParticipantList;
 use App\Event\Entity\Repository\SessionRepository;
 
+/**
+ * @implements UseCaseInterface<PrintParticipantsInput, array{pdf: string, filename: string}>
+ */
 class PrintParticipantsUseCase implements UseCaseInterface
 {
     private EntityRepositoryInterface $eventRepository;
@@ -40,9 +43,9 @@ class PrintParticipantsUseCase implements UseCaseInterface
         $this->checkoutRepository = $entityManager->getRepository('wolf-events.checkout');
     }
 
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
-        $eventId = $params['eventId'];
+        $eventId = $input->eventId;
 
         $event = $this->eventRepository->findById($eventId);
         if (!$event) {

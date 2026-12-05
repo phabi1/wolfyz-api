@@ -5,6 +5,9 @@ namespace App\Membership\UseCase\Request;
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
 
+/**
+ * @implements UseCaseInterface<CalculateRegistrationTotalInput, array{items: list<array{type: 'discount'|'fee'|'participant', participant_index: int|null, name: string, amount: int, currency: string}>, total_amount: int, currency: string}>
+ */
 class CalculateRegistrationTotalUseCase implements UseCaseInterface
 {
     private $campaignRepository;
@@ -18,9 +21,9 @@ class CalculateRegistrationTotalUseCase implements UseCaseInterface
         $this->campaignRepository = $entityManager->getRepository('wolf-memberships.campaign');
     }
 
-    public function execute(array $params = []): array
+    public function execute(object $input): array
     {
-        $campaignId = $params['campaign_id'] ?? null;
+        $campaignId = $input->campaignId;
         if (!$campaignId) {
             throw new \InvalidArgumentException('Campaign ID is required.');
         }
@@ -34,7 +37,7 @@ class CalculateRegistrationTotalUseCase implements UseCaseInterface
         $this->licenses = $campaign->settings->licenses ?? [];
         $this->unitPrice = (int) ($campaign->settings->contribution_amount ?? 0);
         
-        $participants = $params['participants'] ?? [];
+        $participants = $input->participants;
         
         if (count($participants) > 2) {
             $this->unitPrice = $campaign->settings->contribution_family_amount ?? 0; // Apply the same unit price for more than 2 participants
@@ -70,8 +73,8 @@ class CalculateRegistrationTotalUseCase implements UseCaseInterface
             }
         }
 
-        if ($params['discount_amount'] > 0) {
-            $discountAmount = (int) $params['discount_amount'];
+        if ($input->discountAmount > 0) {
+            $discountAmount = $input->discountAmount;
             $items[] = [
                 'type' => 'discount',
                 'participant_index' => null,

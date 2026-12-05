@@ -81,16 +81,6 @@ return array_merge(
                 'request_id' => '\d+'
             ]
         ],
-        'membership-request-invoice' => [
-            'path' => '/membership/campaigns/{campaign_id}/requests/{request_id}/invoice',
-            'methods' => 'POST',
-            'controller' => [\App\Membership\Controller\RequestController::class, 'invoice'],
-            'permission' => [\App\Membership\Permissions::REQUEST_EDIT],
-            'requirements' => [
-                'campaign_id' => '\\d+',
-                'request_id' => '\\d+'
-            ]
-        ],
         'membership-request-send-invoice-email' => [
             'path' => '/membership/campaigns/{campaign_id}/requests/{request_id}/invoice/send-email',
             'methods' => 'POST',

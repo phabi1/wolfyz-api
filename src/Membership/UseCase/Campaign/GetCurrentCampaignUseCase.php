@@ -7,6 +7,9 @@ use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\UseCase\UseCaseBus;
 
+/**
+ * @implements UseCaseInterface<GetCurrentCampaignInput, \stdClass|null>
+ */
 class GetCurrentCampaignUseCase implements UseCaseInterface
 {
     private EntityRepositoryInterface $campaignRepository;
@@ -16,7 +19,7 @@ class GetCurrentCampaignUseCase implements UseCaseInterface
         $this->campaignRepository = $entityManager->getRepository('wolf-memberships.campaign');
     }
 
-    public function execute(array $data = [])
+    public function execute(object $input)
     {
         $now = time();
 

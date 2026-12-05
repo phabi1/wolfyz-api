@@ -6,6 +6,9 @@ use App\Core\Db\Db;
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\Helper\DateHelper;
 
+/**
+ * @implements UseCaseInterface<GetLessonsCompletudeInput, list<array{id: int, title: string, max_participants: int, total: int, completude: float|int}>>
+ */
 class GetLessonsCompletudeUseCase implements UseCaseInterface
 {
     /**
@@ -21,9 +24,9 @@ class GetLessonsCompletudeUseCase implements UseCaseInterface
         $this->dateHelper = $dateHelper;
     }
 
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
-        $campaignId = $params['campaign_id'] ?? null;
+        $campaignId = $input->campaignId;
         if (!$campaignId) {
             throw new \Exception("Campaign ID is required for GetLessonsCompletudeUseCase");
         }

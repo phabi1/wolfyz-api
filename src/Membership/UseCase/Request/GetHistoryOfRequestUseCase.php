@@ -6,6 +6,9 @@ use App\Core\Entity\EntityManager;
 use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\UseCase\UseCaseInterface;
 
+/**
+ * @implements UseCaseInterface<GetHistoryOfRequestInput, list<\stdClass>>
+ */
 class GetHistoryOfRequestUseCase implements UseCaseInterface
 {
     private EntityRepositoryInterface $requestLogRepository;
@@ -15,14 +18,10 @@ class GetHistoryOfRequestUseCase implements UseCaseInterface
         $this->requestLogRepository = $entityManager->getRepository('wolf-memberships.request_log');
     }
 
-    public function execute(array $params = []): array
+    public function execute(object $input): array
     {
-        if (!isset($params['request_id'])) {
-            return [];
-        }
-
         $results = $this->requestLogRepository->find([
-            'request_id' => ['eq' => $params['request_id']],
+            'request_id' => ['eq' => $input->requestId],
         ]);
 
         $userIds = array_unique(array_map(function ($item) {

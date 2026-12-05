@@ -5,7 +5,13 @@ namespace App\Event\UseCase\Registration;
 use App\Core\Entity\EntityManager;
 use App\Core\UseCase\UseCaseBus;
 use App\Core\UseCase\UseCaseInterface;
+use App\Membership\UseCase\Campaign\GetCurrentCampaignInput;
+use App\Membership\UseCase\Member\ExistsMemberInput;
+use App\Membership\UseCase\Subscription\HasSubscriptionInput;
 
+/**
+ * @implements UseCaseInterface<CheckSubscriptionInput, array{valid: bool, errors: list<string>}>
+ */
 class CheckSubscriptionUseCase implements UseCaseInterface
 {
     private $useCaseBus;
@@ -16,13 +22,13 @@ class CheckSubscriptionUseCase implements UseCaseInterface
         $this->useCaseBus = $useCaseBus;
     }
 
-    public function execute(array $data = [])
+    public function execute(object $input)
     {
-        $res = $this->useCaseBus->execute('wolf-memberships.exists_member', [
-            'firstname' => $data['firstname'] ?? null,
-            'lastname' => $data['lastname'] ?? null,
-            'birthdate' => $data['birthdate'] ?? null
-        ]);
+        $res = $this->useCaseBus->execute('wolf-memberships.exists_member', new ExistsMemberInput(
+            lastname: $input->lastname,
+            firstname: $input->firstname,
+            birthdate: $input->birthdate,
+        ));
 
         if ($res['exists'] === false) {
             return [
@@ -31,7 +37,7 @@ class CheckSubscriptionUseCase implements UseCaseInterface
             ];
         }
 
-        $currentCampaign = $this->useCaseBus->execute('wolf-memberships.get_current_campaign', []);
+        $currentCampaign = $this->useCaseBus->execute('wolf-memberships.get_current_campaign', new GetCurrentCampaignInput());
 
         if (empty($currentCampaign)) {
             return [
@@ -40,10 +46,10 @@ class CheckSubscriptionUseCase implements UseCaseInterface
             ];
         }
 
-        $hasSubscription = $this->useCaseBus->execute('wolf-memberships.has_subscription', [
-            'member_id' => $res['id'],
-            'campaign_id' => $currentCampaign->id
-        ]);
+        $hasSubscription = $this->useCaseBus->execute('wolf-memberships.has_subscription', new HasSubscriptionInput(
+            memberId: $res['id'],
+            campaignId: (int) $currentCampaign->id,
+        ));
 
         if (empty($hasSubscription)) {
             return [

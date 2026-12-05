@@ -5,6 +5,9 @@ namespace App\Billing\UseCase;
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
 
+/**
+ * @implements UseCaseInterface<AddPaymentInput, \stdClass>
+ */
 class AddPaymentUseCase implements UseCaseInterface
 {
     private $paymentRepository;
@@ -14,27 +17,21 @@ class AddPaymentUseCase implements UseCaseInterface
         $this->paymentRepository = $entityManager->getRepository('wolf-billing.payment');
     }
 
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
-        $payer = $params['payer'] ?? [
-            'firstname' => null,
-            'lastname' => null,
-            'email' => null,
-        ];
-
         $data = [
-            'amount' => $params['amount'],
-            'currency' => $params['currency'],
-            'type' => $params['type'] ?? 'credit',
-            'payment_method' => $params['payment_method'],
-            'payer_firstname' => $payer['firstname'],
-            'payer_lastname' => $payer['lastname'],
-            'payer_email' => $payer['email'],
-            'payed_at' => $params['payed_at'],
-            'external_id' => $params['external_id'],
+            'amount' => $input->amount,
+            'currency' => $input->currency,
+            'type' => $input->type,
+            'payment_method' => $input->paymentMethod,
+            'payer_firstname' => $input->payer['firstname'],
+            'payer_lastname' => $input->payer['lastname'],
+            'payer_email' => $input->payer['email'],
+            'payed_at' => $input->payedAt,
+            'external_id' => $input->externalId,
             'created_at' => time(),
             'updated_at' => time(),
-            'meta' => $params['meta'] ?? null,
+            'meta' => $input->meta,
         ];
 
         $item = $this->paymentRepository->insert($data);

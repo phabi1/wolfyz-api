@@ -5,6 +5,7 @@ namespace App\Membership\Listener;
 use App\Core\Events\Event;
 use App\Core\UseCase\UseCaseBus;
 use App\Membership\Event\RequestStatusChangedEvent;
+use App\Membership\UseCase\Request\ConvertRequestToSubscriptionsInput;
 
 class RequestStatusChangedListener
 {
@@ -44,10 +45,10 @@ class RequestStatusChangedListener
     private function onApproved(RequestStatusChangedEvent $event): void
     {
         $request = $event->getRequest();
-        $this->useCaseBus->execute('wolf-memberships.convert_request_to_subscriptions', [
-            'campaign_id' => $request->campaign_id,
-            'request_id' => $request->id,
-        ]);
+        $this->useCaseBus->execute('wolf-memberships.convert_request_to_subscriptions', new ConvertRequestToSubscriptionsInput(
+            campaignId: (int) $request->campaign_id,
+            requestId: (int) $request->id,
+        ));
     }
 
     private function onRejected(RequestStatusChangedEvent $event): void

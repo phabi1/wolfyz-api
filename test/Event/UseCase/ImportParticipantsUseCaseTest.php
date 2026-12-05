@@ -9,6 +9,7 @@ use App\Core\Helper\PhoneHelper;
 use App\Event\Entity\Repository\EventRepository;
 use App\Event\Entity\Repository\ParticipantRepository;
 use App\Event\Entity\Repository\TicketRepository;
+use App\Event\UseCase\ImportParticipantsInput;
 use App\Event\UseCase\ImportParticipantsUseCase;
 use PHPUnit\Framework\TestCase;
 
@@ -19,11 +20,11 @@ class ImportParticipantsUseCaseTest extends TestCase
 
     public function testRowsOfAnOrderShareOneCheckout(): void
     {
-        $res = $this->useCase()->execute(['event_id' => 5, 'rows' => [
+        $res = $this->useCase()->execute(new ImportParticipantsInput(eventId: 5, rows: [
             $this->row('LINA ', 'Martin', 1, ['reference' => '100000001', 'paid_at' => 1764707820]),
             $this->row('Emma', 'Martin', 2, ['reference' => '100000001']),
             $this->row(' jean  MARIE ', 'de Lucca', 2, ['reference' => '100000003', 'status' => 'pending']),
-        ]]);
+        ]));
 
         $this->assertSame(3, $res['created']);
         $this->assertCount(2, $this->checkouts);
@@ -44,13 +45,13 @@ class ImportParticipantsUseCaseTest extends TestCase
 
     public function testExistingAndRepeatedParticipantsAreSkipped(): void
     {
-        $res = $this->useCase()->execute(['event_id' => 5, 'rows' => [
+        $res = $this->useCase()->execute(new ImportParticipantsInput(eventId: 5, rows: [
             $this->row(' MAELLE ', 'petit', 1),
             $this->row('Louis', 'Durand', 1),
             $this->row('louis', 'DURAND ', 1),
             $this->row('', 'Durand', 1),
             $this->row('Hugo', 'Durand', 99),
-        ]]);
+        ]));
 
         $this->assertSame(['duplicate', 'created', 'duplicate', 'error', 'error'], array_column($res['rows'], 'status'));
         $this->assertSame([1, 2, 2], [$res['created'], $res['duplicates'], $res['errors']]);
@@ -59,9 +60,9 @@ class ImportParticipantsUseCaseTest extends TestCase
 
     public function testDryRunSavesNothing(): void
     {
-        $res = $this->useCase()->execute(['event_id' => 5, 'dry_run' => true, 'rows' => [
+        $res = $this->useCase()->execute(new ImportParticipantsInput(eventId: 5, dryRun: true, rows: [
             $this->row('Louis', 'Durand', 1),
-        ]]);
+        ]));
 
         $this->assertSame(1, $res['created']);
         $this->assertSame([], $this->checkouts);

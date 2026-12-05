@@ -8,6 +8,9 @@ use App\Core\UseCase\UseCaseInterface;
 use App\Event\Entity\Repository\CheckoutRepository;
 use App\Event\Model\CheckoutStatus;
 
+/**
+ * @implements UseCaseInterface<PaidCheckoutInput, void>
+ */
 class PaidCheckoutUseCase implements UseCaseInterface
 {
     private $checkoutRepository;
@@ -21,9 +24,9 @@ class PaidCheckoutUseCase implements UseCaseInterface
         $this->checkoutRepository = $checkoutRepository;
     }
 
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
-        $checkoutId = $params['id'] ?? null;
+        $checkoutId = $input->checkoutId;
         if (!$checkoutId) {
             throw new \Exception("Checkout ID is required");
         }
@@ -31,7 +34,7 @@ class PaidCheckoutUseCase implements UseCaseInterface
         $checkout = $this->checkoutRepository->findById($checkoutId);
         // event_id: called for a given event (club app), the checkout must
         // belong to it.
-        if (!$checkout || (isset($params['event_id']) && (int) $checkout->event_id !== (int) $params['event_id'])) {
+        if (!$checkout || ($input->eventId !== null && (int) $checkout->event_id !== $input->eventId)) {
             throw new EntityNotFoundException('wolf-events.checkout', "Checkout not found");
         }
 
@@ -41,12 +44,12 @@ class PaidCheckoutUseCase implements UseCaseInterface
 
         $data = [
             'status' => CheckoutStatus::PAID,
-            'payed_at' => $params['payed_at'] ?? time(),
+            'payed_at' => $input->payedAt ?? time(),
             'updated_at' => time(),
         ];
 
-        if (isset($params['payment_id'])) {
-            $data['billing_payment_id'] = $params['payment_id'];
+        if ($input->paymentId !== null) {
+            $data['billing_payment_id'] = $input->paymentId;
         }
 
         $this->checkoutRepository->update($checkoutId, $data);

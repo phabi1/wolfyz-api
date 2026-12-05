@@ -8,6 +8,9 @@ use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
 use App\Membership\Request\RequestMails;
 
+/**
+ * @implements UseCaseInterface<RegisterToCampaignInput, array{request_id: int}>
+ */
 class RegisterToCampaignUseCase implements UseCaseInterface
 {
     private EntityRepositoryInterface $campaignRepository;
@@ -26,9 +29,9 @@ class RegisterToCampaignUseCase implements UseCaseInterface
         $this->mails = $mails;
     }
 
-    public function execute(array $params = []): array
+    public function execute(object $input): array
     {
-        $campaignId = $params['campaign_id'] ?? null;
+        $campaignId = $input->campaignId;
         if (!$campaignId) {
             throw new \InvalidArgumentException('Campaign ID is required.');
         }
@@ -50,12 +53,12 @@ class RegisterToCampaignUseCase implements UseCaseInterface
 
         $request = $this->requestRepository->insert([
             'status' => 'pending',
-            'firstname' => $params['contact']['firstname'] ?? null,
-            'lastname' => $params['contact']['lastname'] ?? null,
-            'email' => $params['contact']['email'] ?? null,
-            'phone' => $params['contact']['phone'] ?? null,
-            'data' => $params['data'] ?? [],
-            'discount_amount' => (int) ($params['discount_amount'] ?? 0),
+            'firstname' => $input->contact['firstname'] ?? null,
+            'lastname' => $input->contact['lastname'] ?? null,
+            'email' => $input->contact['email'] ?? null,
+            'phone' => $input->contact['phone'] ?? null,
+            'data' => $input->data,
+            'discount_amount' => $input->discountAmount,
             'token' => bin2hex(random_bytes(16)), // Generate a random token
             'campaign_id' => $campaignId,
         ]);

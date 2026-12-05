@@ -9,6 +9,7 @@ use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Events\EventDispatcher;
 use App\Membership\Event\RequestStatusChangedEvent;
 use App\Membership\Request\RequestMails;
+use App\Membership\UseCase\Request\MarkAsCancelledRequestInput;
 use App\Membership\UseCase\Request\MarkAsCancelledRequestUseCase;
 use PHPUnit\Framework\TestCase;
 
@@ -52,7 +53,7 @@ final class MarkAsCancelledRequestUseCaseTest extends TestCase
             ->with(self::callback(function (array $log): bool {
                 return $log['request_id'] === 3
                     && $log['status'] === 'cancelled'
-                    && $log['changed_by'] === 12
+                    && $log['changed_by'] === '12'
                     && is_int($log['changed_at']);
             }))
             ->willReturn((object) []);
@@ -74,11 +75,11 @@ final class MarkAsCancelledRequestUseCaseTest extends TestCase
             );
 
         $useCase = new MarkAsCancelledRequestUseCase($entityManager, $mails, $dispatcher);
-        self::assertSame([], $useCase->execute([
-            'campaign_id' => 7,
-            'request_id' => 3,
-            'user_id' => 12,
-        ]));
+        self::assertSame([], $useCase->execute(new MarkAsCancelledRequestInput(
+            campaignId: 7,
+            requestId: 3,
+            userId: '12',
+        )));
     }
 
     public function testExecuteThrowsWhenRequestIsPaid(): void
@@ -98,10 +99,10 @@ final class MarkAsCancelledRequestUseCaseTest extends TestCase
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('Paid requests cannot be cancelled.');
 
-        $useCase->execute([
-            'campaign_id' => 1,
-            'request_id' => 2,
-        ]);
+        $useCase->execute(new MarkAsCancelledRequestInput(
+            campaignId: 1,
+            requestId: 2,
+        ));
     }
 
     public function testExecuteContinuesWhenMailerThrows(): void
@@ -137,11 +138,11 @@ final class MarkAsCancelledRequestUseCaseTest extends TestCase
             );
 
         $useCase = new MarkAsCancelledRequestUseCase($entityManager, $mails, $dispatcher);
-        self::assertSame([], $useCase->execute([
-            'campaign_id' => 10,
-            'request_id' => 4,
-            'user_id' => 3,
-        ]));
+        self::assertSame([], $useCase->execute(new MarkAsCancelledRequestInput(
+            campaignId: 10,
+            requestId: 4,
+            userId: '3',
+        )));
     }
 
     private function createEntityManager(

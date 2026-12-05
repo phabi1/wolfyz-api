@@ -5,6 +5,9 @@ namespace App\Membership\UseCase;
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\Db\Db;
 
+/**
+ * @implements UseCaseInterface<NextWheelsInput, array<array{member_id: int, firstname: string, lastname: string, wheel_id: int, wheel_title: string}>>
+ */
 class NextWheelsUseCase implements UseCaseInterface
 {
     private Db $db;
@@ -14,12 +17,9 @@ class NextWheelsUseCase implements UseCaseInterface
         $this->db = $db;
     }
 
-    public function execute(array $params = []): array
+    public function execute(object $input): array
     {
-        $campaignId = $params['campaign_id'] ?? null;
-        if ($campaignId === null) {
-            throw new \InvalidArgumentException('Campaign ID is required.');
-        }
+        $campaignId = $input->campaignId;
         $sql = "WITH
 members AS (
     	SELECT s.member_id AS id FROM wp_wolf_memberships_subscription AS s 

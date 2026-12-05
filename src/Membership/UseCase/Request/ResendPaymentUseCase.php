@@ -8,6 +8,9 @@ use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Mail\Mailer;
 use App\Core\UseCase\UseCaseInterface;
 
+/**
+ * @implements UseCaseInterface<ResendPaymentInput, void>
+ */
 class ResendPaymentUseCase implements UseCaseInterface
 {
     private EntityRepositoryInterface $campaignEntityRepository;
@@ -26,9 +29,9 @@ class ResendPaymentUseCase implements UseCaseInterface
         $this->paymentPageUrl = $parameters->get('site_membership_request_payment_url') ?: null;
     }
 
-    public function execute(array $params = [])
+    public function execute(object $input)
     {
-        $requestId = $params['request_id'] ?? null;
+        $requestId = $input->requestId;
         if (!$requestId) {
             throw new \InvalidArgumentException('Request ID is required.');
         }
@@ -70,7 +73,7 @@ class ResendPaymentUseCase implements UseCaseInterface
             'request_id' => $requestId,
             'status' => 'payment_resent',
             'changed_at' => time(),
-            'changed_by' => $params['user_id'] ?? null,
+            'changed_by' => $input->userId,
         ]);
     }
 

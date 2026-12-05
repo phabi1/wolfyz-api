@@ -5,6 +5,9 @@ namespace App\Membership\Controller;
 use Symfony\Component\HttpFoundation\Request;
 
 use App\Core\Mvc\Controller\EntityController;
+use App\Membership\UseCase\CurrentWheelsInput;
+use App\Membership\UseCase\NextWheelsInput;
+use App\Membership\UseCase\UpdateCampaignSettingsInput;
 
 class CampaignController extends EntityController
 {
@@ -15,10 +18,10 @@ class CampaignController extends EntityController
         $campaignId = $request->attributes->get('campaign_id');
         $settings = $request->getPayload()->all();
 
-        $this->useCaseBus('wolf-memberships.update_campaign_settings', [
-            'campaign_id' => $campaignId,
-            'settings' => $settings
-        ]);
+        $this->useCaseBus('wolf-memberships.update_campaign_settings', new UpdateCampaignSettingsInput(
+            campaignId: (int) $campaignId,
+            settings: $settings,
+        ));
 
         return ['success' => true];
     }
@@ -31,13 +34,9 @@ class CampaignController extends EntityController
             return ['items' => []];
         }
 
-        $wheelsStr = (string) $request->query->get('wheels', '');
-        $wheels = $wheelsStr ? explode(',', $wheelsStr) : [];
-
-        $items = $this->useCaseBus('wolf-memberships.current_wheels', [
-            'campaign_id' => $campaignId,
-            'wheels' => $wheels
-        ]);
+        $items = $this->useCaseBus('wolf-memberships.current_wheels', new CurrentWheelsInput(
+            campaignId: (int) $campaignId,
+        ));
 
         return ['items' => $items];
     }
@@ -50,13 +49,9 @@ class CampaignController extends EntityController
             return ['items' => []];
         }
 
-        $wheelsStr = $request->query->get('wheels', '');
-        $wheels = $wheelsStr ? explode(',', $wheelsStr) : [];
-
-        $items = $this->useCaseBus('wolf-memberships.next_wheels', [
-            'campaign_id' => $campaignId,
-            'wheels' => $wheels
-        ]);
+        $items = $this->useCaseBus('wolf-memberships.next_wheels', new NextWheelsInput(
+            campaignId: (int) $campaignId,
+        ));
 
         return ['items' => $items];
     }
