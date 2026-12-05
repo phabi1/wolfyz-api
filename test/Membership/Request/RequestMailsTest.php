@@ -164,6 +164,15 @@ final class RequestMailsTest extends TestCase
         self::assertStringContainsString('Votre demande d\'inscription a été annulée.', $html);
         self::assertStringNotContainsString('mailto', $html);
         self::assertSame('Inscription annulée', $view->render('mails/membership/request-cancelled.subject', []));
+        self::assertSame(
+            "Inscription annulée\n\nVotre demande d'inscription pour \"Saison <2026>\" a été annulée.\n\n"
+            . "Si vous pensez qu'il s'agit d'une erreur, contactez le club à contact@club.example.\n\nL'équipe Roller Les Loups",
+            $view->render('mails/membership/request-cancelled.text', $cancellation),
+        );
+        self::assertSame(
+            "Inscription annulée\n\nVotre demande d'inscription a été annulée.\n\nL'équipe Roller Les Loups",
+            $view->render('mails/membership/request-cancelled.text', ['campaignName' => null, 'contactEmail' => null]),
+        );
     }
 
     private function mails(array $parameters): RequestMails

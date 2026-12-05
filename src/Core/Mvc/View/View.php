@@ -26,6 +26,11 @@ class View
         $this->helpers = $helpers;
     }
 
+    public function exists(string $template): bool
+    {
+        return $this->renderer?->exists($template) ?? false;
+    }
+
     public function render($template, $data = [])
     {
         try {

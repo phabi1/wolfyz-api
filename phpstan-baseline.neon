@@ -2833,43 +2833,7 @@ parameters:
 			path: src/Core/Lib/Bag.php
 
 		-
-			message: '#^Method App\\Core\\Mail\\Mailer\:\:getMessageFromTemplate\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/Mail/Mailer.php
-
-		-
-			message: '#^Method App\\Core\\Mail\\Mailer\:\:getSubjectFromTemplate\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/Mail/Mailer.php
-
-		-
-			message: '#^Method App\\Core\\Mail\\Mailer\:\:getTextFromTemplate\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/Mail/Mailer.php
-
-		-
-			message: '#^Method App\\Core\\Mail\\Mailer\:\:renderTemplate\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/Mail/Mailer.php
-
-		-
 			message: '#^Method App\\Core\\Mail\\Mailer\:\:send\(\) has parameter \$options with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/Mail/Mailer.php
-
-		-
-			message: '#^Method App\\Core\\Mail\\Mailer\:\:sendMail\(\) has parameter \$options with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/Mail/Mailer.php
-
-		-
-			message: '#^Method App\\Core\\Mail\\Mailer\:\:sendMail\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Core/Mail/Mailer.php

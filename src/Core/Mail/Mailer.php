@@ -22,14 +22,32 @@ class Mailer
         $this->smtp = $parameters->get('mail.smtp');
     }
 
+    /**
+     * @param string $template e.g. "membership/request-paid": views/mails/<template>.subject.php,
+     *                         .html.php and .text.php
+     * @param array<string, mixed> $variables
+     * @param array<string, mixed> $options reply_to, cc, bcc, attachments
+     */
     public function sendMail(string $to, string $template, array $variables, array $options = []): bool
     {
-        // Implement the logic to send an email using WordPress's wp_mail function
-        $subject = $this->getSubjectFromTemplate($template, $variables);
-        $html = $this->getMessageFromTemplate($template, $variables);
-        $text = $this->getTextFromTemplate($template, $variables);
+        ['subject' => $subject, 'html' => $html, 'text' => $text] = $this->compose($template, $variables);
 
         return $this->send($to, $subject, $html, $text, $options);
+    }
+
+    /**
+     * Subject, HTML and plain-text parts of an email.
+     *
+     * @param array<string, mixed> $variables
+     * @return array{subject: string, html: string, text: string}
+     */
+    public function compose(string $template, array $variables): array
+    {
+        return [
+            'subject' => trim($this->render($template, 'subject', $variables)),
+            'html' => $this->render($template, 'html', $variables),
+            'text' => trim($this->render($template, 'text', $variables)),
+        ];
     }
 
     private function send(string $to, string $subject, string $html, string $text, array $options = []): bool
@@ -93,31 +111,23 @@ class Mailer
         return false;
     }
 
-    private function getSubjectFromTemplate(string $templateName, array &$variables): string
+    /**
+     * A missing template is an error: it would otherwise give an empty email.
+     *
+     * @param array<string, mixed> $variables
+     */
+    private function render(string $template, string $type, array $variables): string
     {
-        $path = $this->getTemplatePath($templateName, 'subject');
-        return $this->renderTemplate($path, $variables);
-    }
+        $path = $this->getTemplatePath($template, $type);
+        if (!$this->view->exists($path)) {
+            throw new \RuntimeException(sprintf('Mail template "%s" not found.', $path));
+        }
 
-    private function getMessageFromTemplate(string $templateName, array &$variables): string
-    {
-        $path = $this->getTemplatePath($templateName, 'html');
-        return $this->renderTemplate($path, $variables);
-    }
-
-    private function getTextFromTemplate(string $templateName, array &$variables): string
-    {
-        $path = $this->getTemplatePath($templateName, 'text');
-        return $this->renderTemplate($path, $variables);
+        return $this->view->render($path, $variables);
     }
 
     private function getTemplatePath(string $templateName, string $type): string
     {
         return 'mails/' . $templateName . '.' . $type;
-    }
-
-    private function renderTemplate(string $templatePath, array &$variables): string
-    {
-        return $this->view->render($templatePath, $variables);
     }
 }
