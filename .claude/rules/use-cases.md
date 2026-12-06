@@ -6,14 +6,36 @@ paths:
 # Convention des Use Cases PHP (`Input` / `Output` / `execute`)
 
 ## 1. Structure des dossiers et namespaces (PSR-4)
-Chaque use case possède son propre dossier isolé dans la couche applicative (adaptez `src/Application/UseCase` et `App\Application\UseCase` à votre projet) :
+Les use cases sont rangés par module, dans le dossier `UseCase/` du module (`src/<Module>/UseCase/`, namespace `App\<Module>\UseCase`), éventuellement dans un sous-dossier thématique (`Registration/`, `Request/`, `Subscription/`...). L'Input et l'Output sont dans le même dossier que leur use case, sans dossier par use case :
 
 ```text
-src/Application/UseCase/
-└── CreateOrder/
-    ├── CreateOrderUseCase.php
-    ├── CreateOrderInput.php
-    └── CreateOrderOutput.php
+src/Event/UseCase/
+├── CopyEventUseCase.php
+├── CopyEventInput.php
+└── Registration/
+    ├── CheckoutPaymentUseCase.php
+    ├── CheckoutPaymentInput.php
+    └── CheckoutPaymentOutput.php
+```
+
+- Nommage : `XxxUseCase`, `XxxInput`, `XxxOutput`, avec le même préfixe `Xxx`.
+- Chaque use case a un Input. Il n'a un Output que s'il renvoie des données structurées ; une entité (`\stdClass`), un scalaire ou `void` se renvoie tel quel.
+- Le use case implémente `App\Core\UseCase\UseCaseInterface` et déclare ses types : `@implements UseCaseInterface<XxxInput, XxxOutput>`, avec `execute(object $input)`.
+- Il est déclaré comme service dans `config/services/<module>.php`, avec le tag `use-case`, et on l'appelle par cet identifiant via le bus :
+
+```php
+// config/services/event.php
+'wolf-events.use-case.copy_event' => [
+    'class' => \App\Event\UseCase\CopyEventUseCase::class,
+    'arguments' => ['@entity.manager'],
+    'tags' => [
+        ['name' => 'use-case', 'value' => 'wolf-events.copy_event']
+    ],
+],
+
+// dans un contrôleur
+$event = $this->useCaseBus('wolf-events.copy_event', new CopyEventInput(eventId: $eventId));
+```
 
 ## 2. Classes `final` et propriétés `readonly`
 
