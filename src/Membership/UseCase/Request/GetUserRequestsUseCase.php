@@ -13,14 +13,14 @@ use App\Core\UseCase\UseCaseInterface;
  * Only what the user needs to see: no form data, files or pricing details.
  * The payment / edit links are the ones the user already got by email.
  *
- * @implements UseCaseInterface<GetUserRequestsInput, array{items: list<array<string, mixed>>}>
+ * @implements UseCaseInterface<GetUserRequestsInput, GetUserRequestsOutput>
  */
-class GetUserRequestsUseCase implements UseCaseInterface
+final class GetUserRequestsUseCase implements UseCaseInterface
 {
-    private EntityRepositoryInterface $requestRepository;
-    private EntityRepositoryInterface $campaignRepository;
-    private ?string $paymentPageUrl;
-    private ?string $editPageUrl;
+    private readonly EntityRepositoryInterface $requestRepository;
+    private readonly EntityRepositoryInterface $campaignRepository;
+    private readonly ?string $paymentPageUrl;
+    private readonly ?string $editPageUrl;
 
     public function __construct(EntityManager $entityManager, Parameters $parameters)
     {
@@ -30,12 +30,12 @@ class GetUserRequestsUseCase implements UseCaseInterface
         $this->editPageUrl = $parameters->get('site_membership_request_edit_url') ?: null;
     }
 
-    public function execute(object $input)
+    public function execute(object $input): GetUserRequestsOutput
     {
         $email = trim((string) $input->email);
         if ($email === '') {
             // Requests are only linked to an email: none without a verified one
-            return ['items' => []];
+            return new GetUserRequestsOutput();
         }
 
         $requests = $this->requestRepository->find(
@@ -43,7 +43,7 @@ class GetUserRequestsUseCase implements UseCaseInterface
             ['sort' => 'id', 'order' => 'desc']
         );
         if ($requests === []) {
-            return ['items' => []];
+            return new GetUserRequestsOutput();
         }
 
         $campaigns = [];
@@ -72,7 +72,7 @@ class GetUserRequestsUseCase implements UseCaseInterface
             ];
         }
 
-        return ['items' => $items];
+        return new GetUserRequestsOutput($items);
     }
 
     /** @return array<int, array{firstname: ?string, lastname: ?string}> */

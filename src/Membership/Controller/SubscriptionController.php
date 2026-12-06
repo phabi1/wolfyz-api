@@ -5,6 +5,7 @@ namespace App\Membership\Controller;
 use App\Core\UseCase\UseCaseBus;
 use App\Membership\UseCase\ImportSubscriptionsInput;
 use App\Membership\UseCase\Subscription\ExportSubscriptionsInput;
+use App\Membership\UseCase\Subscription\ExportSubscriptionsOutput;
 use App\Membership\UseCase\Subscription\ExportSubscriptionsUseCase;
 use App\Membership\UseCase\Subscription\TakeLicenseInput;
 use App\Membership\UseCase\SyncSubscriptionsInput;
@@ -50,7 +51,7 @@ class SubscriptionController extends AbstractCampaignController
 
         return [
             'success' => true,
-            'log' => $log
+            'log' => $this->serialize($log)
         ];
     }
 
@@ -63,6 +64,7 @@ class SubscriptionController extends AbstractCampaignController
 
         $ids = $request->query->has('ids') ? explode(',', (string) $request->query->get('ids')) : [];
 
+        /** @var ExportSubscriptionsOutput $res */
         $res = $this->useCaseBus('wolf-memberships.export_subscriptions', new ExportSubscriptionsInput(
             campaignId: (int) $campaignId,
             filters: $request->query->all('filters'),
@@ -71,18 +73,13 @@ class SubscriptionController extends AbstractCampaignController
             format: (string) $request->query->get('format', ExportSubscriptionsUseCase::FORMAT_XLSX),
         ));
 
-        if (isset($res['error'])) {
-            return new JsonResponse(['error' => 'export_failed', 'message' => $res['error']], 500);
-        }
-
-        $contentType = match ($res['format']) {
+        $contentType = match ($res->format) {
             'csv' => 'text/csv',
             'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            default => throw new \UnexpectedValueException('Unsupported export format: ' . $res['format']),
         };
 
-        $response = new BinaryFileResponse($res['file_url'], 200, ['Content-Type' => $contentType], false);
-        $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, 'subscriptions_export.' . $res['format']);
+        $response = new BinaryFileResponse($res->fileUrl, 200, ['Content-Type' => $contentType], false);
+        $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, 'subscriptions_export.' . $res->format);
         $response->deleteFileAfterSend();
 
         return $response;
@@ -116,7 +113,7 @@ class SubscriptionController extends AbstractCampaignController
 
         return [
             'success' => true,
-            'log' => $log
+            'log' => $this->serialize($log)
         ];
     }
 
@@ -134,12 +131,12 @@ class SubscriptionController extends AbstractCampaignController
             return new JsonResponse(['error' => 'invalid_taken_at', 'message' => 'taken_at must be a timestamp or null'], 400);
         }
 
-        return $this->useCaseBus('wolf-memberships.take_license', new TakeLicenseInput(
+        return $this->serialize($this->useCaseBus('wolf-memberships.take_license', new TakeLicenseInput(
             campaignId: (int) $campaignId,
             ids: array_map('intval', array_values((array) ($body['ids'] ?? []))),
             reverse: (bool) ($body['reverse'] ?? false),
             takenAt: $takenAt,
-        ));
+        )));
     }
 
     public function countByGenderAction(Request $request)

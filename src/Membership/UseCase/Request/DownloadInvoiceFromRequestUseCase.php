@@ -9,24 +9,21 @@ use App\Core\UseCase\UseCaseInterface;
 use Fpdf\Fpdf;
 
 /**
- * @implements UseCaseInterface<DownloadInvoiceFromRequestInput, array{content: string, filename: string, mime_type: string}>
+ * @implements UseCaseInterface<DownloadInvoiceFromRequestInput, DownloadInvoiceFromRequestOutput>
  */
-class DownloadInvoiceFromRequestUseCase implements UseCaseInterface
+final class DownloadInvoiceFromRequestUseCase implements UseCaseInterface
 {
-    private EntityRepositoryInterface $requestRepository;
+    private readonly EntityRepositoryInterface $requestRepository;
 
-    private EntityRepositoryInterface $campaignRepository;
+    private readonly EntityRepositoryInterface $campaignRepository;
 
-    private Parameters $parameters;
-
-    public function __construct(EntityManager $entityManager, Parameters $parameters)
+    public function __construct(EntityManager $entityManager, private readonly Parameters $parameters)
     {
         $this->requestRepository = $entityManager->getRepository('wolf-memberships.request');
         $this->campaignRepository = $entityManager->getRepository('wolf-memberships.campaign');
-        $this->parameters = $parameters;
     }
 
-    public function execute(object $input): array
+    public function execute(object $input): DownloadInvoiceFromRequestOutput
     {
         $campaignId = $input->campaignId;
         $requestId = $input->requestId;
@@ -61,11 +58,11 @@ class DownloadInvoiceFromRequestUseCase implements UseCaseInterface
         $content = $this->buildPdf($campaign, $request);
         $filename = sprintf('facture-%d-%d.pdf', $campaignId, $requestId);
 
-        return [
-            'content' => $content,
-            'filename' => $filename,
-            'mime_type' => 'application/pdf',
-        ];
+        return new DownloadInvoiceFromRequestOutput(
+            content: $content,
+            filename: $filename,
+            mimeType: 'application/pdf',
+        );
     }
 
     private function buildPdf(object $campaign, object $request): string

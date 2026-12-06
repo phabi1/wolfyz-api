@@ -49,7 +49,7 @@ final class RequestSubmissionMailsTest extends TestCase
         $this->requests->method('insert')->willReturn($this->request);
         $useCase = new RegisterToCampaignUseCase($this->entityManager, $this->expectMails());
 
-        self::assertSame(['request_id' => 8], $useCase->execute(new RegisterToCampaignInput(...$this->params())));
+        self::assertSame(8, $useCase->execute(new RegisterToCampaignInput(...$this->params()))->requestId);
     }
 
     public function testUpdatingSendsTheConfirmationAndTheNotice(): void
@@ -58,7 +58,7 @@ final class RequestSubmissionMailsTest extends TestCase
         $this->requests->method('update')->willReturn($this->request);
         $useCase = new UpdateRequestUseCase($this->entityManager, $this->expectMails());
 
-        self::assertSame(['request_id' => 8], $useCase->execute(new UpdateRequestInput(...['requestId' => 8, 'token' => 'req-token'] + $this->params())));
+        self::assertSame(8, $useCase->execute(new UpdateRequestInput(...['requestId' => 8, 'token' => 'req-token'] + $this->params()))->requestId);
     }
 
     private function expectMails(): RequestMails

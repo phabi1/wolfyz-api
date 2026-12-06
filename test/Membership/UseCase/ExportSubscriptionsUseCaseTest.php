@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Test\Membership\UseCase;
 
+use App\Core\Helper\DateHelper;
 use App\Core\Di\Locator;
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\Exception\EntityNotFoundException;
@@ -39,7 +40,7 @@ final class ExportSubscriptionsUseCaseTest extends TestCase
         ]);
 
         $helpers = $this->createMock(Locator::class);
-        $helpers->method('get')->with('date')->willReturn(new \stdClass());
+        $helpers->method('get')->with('date')->willReturn(new DateHelper());
 
         $subscription = (object) [
             'id' => 1,
@@ -72,11 +73,11 @@ final class ExportSubscriptionsUseCaseTest extends TestCase
             format: ExportSubscriptionsUseCase::FORMAT_CSV,
         ));
 
-        $handle = fopen($result['file_url'], 'r');
+        $handle = fopen($result->fileUrl, 'r');
         $headers = fgetcsv($handle);
         $row = fgetcsv($handle);
         fclose($handle);
-        unlink($result['file_url']);
+        unlink($result->fileUrl);
 
         self::assertSame([
             'Identifiant',
@@ -128,7 +129,7 @@ final class ExportSubscriptionsUseCaseTest extends TestCase
             ['wolf-memberships.subscription', $subscriptionRepository],
         ]);
         $helpers = $this->createMock(Locator::class);
-        $helpers->method('get')->with('date')->willReturn(new \stdClass());
+        $helpers->method('get')->with('date')->willReturn(new DateHelper());
 
         $subscriptionRepository->expects(self::once())->method('find')
             ->with(['id' => ['not_in' => [9]], 'campaign_id' => ['eq' => 5]])->willReturn([
@@ -157,13 +158,13 @@ final class ExportSubscriptionsUseCaseTest extends TestCase
 
         try {
             if ($format === 'csv') {
-                $handle = fopen($result['file_url'], 'r');
+                $handle = fopen($result->fileUrl, 'r');
                 $headers = fgetcsv($handle);
                 $first = fgetcsv($handle);
                 $second = fgetcsv($handle);
                 fclose($handle);
             } else {
-                $spreadsheet = IOFactory::load($result['file_url']);
+                $spreadsheet = IOFactory::load($result->fileUrl);
                 [$headers, $first, $second] = $spreadsheet->getActiveSheet()->toArray();
                 $spreadsheet->disconnectWorksheets();
             }
@@ -177,7 +178,7 @@ final class ExportSubscriptionsUseCaseTest extends TestCase
             self::assertEquals(1, $second[12]);
             self::assertTrue($second[13] === null || $second[13] === '');
         } finally {
-            unlink($result['file_url']);
+            unlink($result->fileUrl);
         }
     }
 
@@ -192,7 +193,7 @@ final class ExportSubscriptionsUseCaseTest extends TestCase
             ['wolf-memberships.subscription', $this->createMock(EntityRepositoryInterface::class)],
         ]);
         $helpers = $this->createMock(Locator::class);
-        $helpers->method('get')->willReturn(new \stdClass());
+        $helpers->method('get')->willReturn(new DateHelper());
 
         $this->expectException(EntityNotFoundException::class);
         (new ExportSubscriptionsUseCase($entityManager, $helpers, new Translator()))->execute(new ExportSubscriptionsInput(campaignId: 5));

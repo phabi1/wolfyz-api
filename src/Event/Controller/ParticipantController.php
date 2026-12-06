@@ -5,6 +5,7 @@ namespace App\Event\Controller;
 use App\Core\Mvc\Controller\EntityController;
 use App\Event\UseCase\ImportParticipantsInput;
 use App\Event\UseCase\PrintParticipantsInput;
+use App\Event\UseCase\PrintParticipantsOutput;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -40,11 +41,11 @@ class ParticipantController extends EntityController
             throw new \InvalidArgumentException("rows must be a list");
         }
 
-        return $this->useCaseBus('wolf-events.import_participants', new ImportParticipantsInput(
+        return $this->serialize($this->useCaseBus('wolf-events.import_participants', new ImportParticipantsInput(
             eventId: (int) $request->attributes->get('event_id'),
             rows: $rows,
             dryRun: (bool) ($payload['dry_run'] ?? false),
-        ));
+        )));
     }
 
     /**
@@ -54,12 +55,13 @@ class ParticipantController extends EntityController
     public function printAction(Request $request)
     {
         $eventId = (int) $request->attributes->get('event_id');
+        /** @var PrintParticipantsOutput $res */
         $res = $this->useCaseBus('wolf-events.print_participants', new PrintParticipantsInput(eventId: $eventId));
 
-        $pdf = base64_decode($res['pdf']);
+        $pdf = base64_decode($res->pdf);
         $response = new Response($pdf);
         $response->headers->set('Content-Type', 'application/pdf');
-        $response->headers->set('Content-Disposition', 'attachment; filename="' . $res['filename'] . '"');
+        $response->headers->set('Content-Disposition', 'attachment; filename="' . $res->filename . '"');
         $response->headers->set('Content-Length', (string) strlen($pdf));
         $response->headers->set('Cache-Control', 'no-cache, no-store, must-revalidate');
         $response->headers->set('Access-Control-Expose-Headers', 'Content-Disposition');

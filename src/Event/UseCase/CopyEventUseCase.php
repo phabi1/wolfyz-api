@@ -2,21 +2,22 @@
 
 namespace App\Event\UseCase;
 
+use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Entity\EntityManager;
 use App\Core\UseCase\UseCaseInterface;
 
 /**
  * @implements UseCaseInterface<CopyEventInput, \stdClass|null>
  */
-class CopyEventUseCase implements UseCaseInterface
+final class CopyEventUseCase implements UseCaseInterface
 {
-    private $eventRepository;
+    private readonly EntityRepositoryInterface $eventRepository;
 
-    private $sessionRepository;
+    private readonly EntityRepositoryInterface $sessionRepository;
 
-    private $ticketRepository;
+    private readonly EntityRepositoryInterface $ticketRepository;
 
-    private $participantFieldRepository;
+    private readonly EntityRepositoryInterface $participantFieldRepository;
 
     public function __construct(EntityManager $entityManager)
     {

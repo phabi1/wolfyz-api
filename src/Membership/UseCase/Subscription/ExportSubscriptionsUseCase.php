@@ -2,6 +2,7 @@
 
 namespace App\Membership\UseCase\Subscription;
 
+use App\Core\Helper\DateHelper;
 use App\Core\Di\Locator;
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\Exception\EntityNotFoundException;
@@ -10,9 +11,9 @@ use App\Core\Translation\Translator;
 use App\Core\UseCase\UseCaseInterface;
 
 /**
- * @implements UseCaseInterface<ExportSubscriptionsInput, array{file_url: string, format: 'csv'|'xlsx'}>
+ * @implements UseCaseInterface<ExportSubscriptionsInput, ExportSubscriptionsOutput>
  */
-class ExportSubscriptionsUseCase implements UseCaseInterface
+final class ExportSubscriptionsUseCase implements UseCaseInterface
 {
     public const FORMAT_CSV = 'csv';
     public const FORMAT_XLSX = 'xlsx';
@@ -20,24 +21,24 @@ class ExportSubscriptionsUseCase implements UseCaseInterface
     /**
      * @var EntityRepositoryInterface
      */
-    private $campaignRepository;
+    private readonly EntityRepositoryInterface $campaignRepository;
 
     /**
      * @var EntityRepositoryInterface
      */
-    private $memberRepository;
+    private readonly EntityRepositoryInterface $memberRepository;
     /**
      * Summary of subscriptionRepository
      * @var EntityRepositoryInterface
      */
-    private $subscriptionRepository;
+    private readonly EntityRepositoryInterface $subscriptionRepository;
 
-    private $dateHelper;
+    private readonly DateHelper $dateHelper;
 
     /**
      * @var Translator
      */
-    private $translator;
+    private readonly Translator $translator;
 
     public function __construct(EntityManager $entityManager, Locator $helpers, Translator $translator)
     {
@@ -47,7 +48,7 @@ class ExportSubscriptionsUseCase implements UseCaseInterface
         $this->dateHelper = $helpers->get('date');
         $this->translator = $translator;
     }
-    public function execute(object $input): mixed
+    public function execute(object $input): ExportSubscriptionsOutput
     {
         $campaignId = $input->campaignId;
 
@@ -82,7 +83,6 @@ class ExportSubscriptionsUseCase implements UseCaseInterface
             $carry[$member->id] = $member;
             return $carry;
         }, []);
-
 
         $baseHeaders = [
             ['name' => 'id', 'label' => $this->translator->translate('membership.subscriptions.export.id')],
@@ -168,13 +168,9 @@ class ExportSubscriptionsUseCase implements UseCaseInterface
         // The format was validated at the start of execute()
         $export = $input->format === self::FORMAT_CSV ? new Export\CsvExport() : new Export\XlsxExport();
 
-
         $file = $export->export(array_column($headers, 'label'), $exportData);
 
-        return [
-            'file_url' => $file,
-            'format' => $input->format
-        ];
+        return new ExportSubscriptionsOutput($file, $input->format);
     }
     private function formatValue(mixed $value): mixed
     {

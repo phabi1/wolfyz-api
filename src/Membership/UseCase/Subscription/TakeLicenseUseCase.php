@@ -12,18 +12,18 @@ use App\Core\UseCase\UseCaseInterface;
  * Selection follows the datagrid semantics: `ids` are the selected rows, or
  * the excluded rows when `reverse` is true.
  *
- * @implements UseCaseInterface<TakeLicenseInput, array{updated: int}>
+ * @implements UseCaseInterface<TakeLicenseInput, TakeLicenseOutput>
  */
-class TakeLicenseUseCase implements UseCaseInterface
+final class TakeLicenseUseCase implements UseCaseInterface
 {
-    private EntityRepositoryInterface $subscriptionRepository;
+    private readonly EntityRepositoryInterface $subscriptionRepository;
 
     public function __construct(EntityManager $entityManager)
     {
         $this->subscriptionRepository = $entityManager->getRepository('wolf-memberships.subscription');
     }
 
-    public function execute(object $input): mixed
+    public function execute(object $input): TakeLicenseOutput
     {
         $campaignId = $input->campaignId;
         if (!$campaignId) {
@@ -34,7 +34,7 @@ class TakeLicenseUseCase implements UseCaseInterface
         $reverse = $input->reverse;
 
         if (!$reverse && empty($ids)) {
-            return ['updated' => 0];
+            return new TakeLicenseOutput(0);
         }
 
         $conditions = ['campaign_id' => ['eq' => $campaignId]];
@@ -54,6 +54,6 @@ class TakeLicenseUseCase implements UseCaseInterface
             $updated++;
         }
 
-        return ['updated' => $updated];
+        return new TakeLicenseOutput($updated);
     }
 }

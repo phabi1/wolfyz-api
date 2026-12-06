@@ -2,20 +2,21 @@
 
 namespace App\Event\UseCase\Registration;
 
+use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Entity\EntityManager;
 use App\Core\UseCase\UseCaseInterface;
 use App\Event\Model\PaymentMethods;
 
 /**
- * @implements UseCaseInterface<GetEventInput, array{event: array<string, mixed>, tickets: mixed, payment_methods: array<mixed>}>
+ * @implements UseCaseInterface<GetEventInput, GetEventOutput>
  */
-class GetEventUseCase implements UseCaseInterface
+final class GetEventUseCase implements UseCaseInterface
 {
-    private $eventRepository;
+    private readonly EntityRepositoryInterface $eventRepository;
 
-    private $participantFieldRepository;
+    private readonly EntityRepositoryInterface $participantFieldRepository;
 
-    private $ticketRepository;
+    private readonly EntityRepositoryInterface $ticketRepository;
 
     public function __construct(EntityManager $entityManager)
     {
@@ -53,8 +54,8 @@ class GetEventUseCase implements UseCaseInterface
             }
         }
 
-        return [
-            'event' => [
+        return new GetEventOutput(
+            event: [
                 'id' => $event->id,
                 'title' => $event->title,
                 'event_start' => $event->event_start,
@@ -64,8 +65,8 @@ class GetEventUseCase implements UseCaseInterface
                 'participant_nb' => $event->participant_nb,
                 'participant_max' => $event->participant_max
             ],
-            'tickets' => $tickets,
-            'payment_methods' => PaymentMethods::forRegistration($event, time()),
-        ];
+            tickets: $tickets,
+            paymentMethods: PaymentMethods::forRegistration($event, time()),
+        );
     }
 }

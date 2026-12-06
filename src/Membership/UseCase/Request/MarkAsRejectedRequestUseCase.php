@@ -11,35 +11,30 @@ use App\Core\Mail\Mailer;
 use App\Membership\Event\RequestStatusChangedEvent;
 
 /**
- * @implements UseCaseInterface<MarkAsRejectedRequestInput, array{}>
+ * @implements UseCaseInterface<MarkAsRejectedRequestInput, void>
  */
-class MarkAsRejectedRequestUseCase implements UseCaseInterface
+final class MarkAsRejectedRequestUseCase implements UseCaseInterface
 {
-    private $campaignRepository;
-    private $requestRepository;
-    private EventDispatcher $eventDispatcher;
+    private readonly EntityRepositoryInterface $campaignRepository;
+    private readonly EntityRepositoryInterface $requestRepository;
 
-    private EntityRepositoryInterface $requestLogRepository;
+    private readonly EntityRepositoryInterface $requestLogRepository;
 
-    private $mailService;
-
-    private $editUrl;
+    private readonly ?string $editUrl;
 
     public function __construct(
         EntityManager $entityManager,
-        Mailer $mailService,
+        private readonly Mailer $mailService,
         Parameters $parameters,
-        EventDispatcher $eventDispatcher
+        private readonly EventDispatcher $eventDispatcher
     ) {
         $this->campaignRepository = $entityManager->getRepository('wolf-memberships.campaign');
         $this->requestRepository = $entityManager->getRepository('wolf-memberships.request');
         $this->requestLogRepository = $entityManager->getRepository('wolf-memberships.request_log');
-        $this->mailService = $mailService;
         $this->editUrl = $parameters->get('site_membership_request_edit_url');
-        $this->eventDispatcher = $eventDispatcher;
     }
 
-    public function execute(object $input): array
+    public function execute(object $input): void
     {
         $campaignId = $input->campaignId;
         if (!$campaignId) {
@@ -102,8 +97,6 @@ class MarkAsRejectedRequestUseCase implements UseCaseInterface
             RequestStatusChangedEvent::EVENT,
             new RequestStatusChangedEvent($updatedRequest, 'rejected')
         );
-
-        return [];
     }
 
     private function buildEditUrl($campaign, $request): string

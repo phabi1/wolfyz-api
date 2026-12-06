@@ -89,12 +89,12 @@ final class MarkAsRejectedRequestUseCaseTest extends TestCase
             );
 
         $useCase = new MarkAsRejectedRequestUseCase($entityManager, $mailer, $parameters, $dispatcher);
-        self::assertSame([], $useCase->execute(new MarkAsRejectedRequestInput(
+        $useCase->execute(new MarkAsRejectedRequestInput(
             campaignId: 5,
             requestId: 8,
             userId: '4',
             reason: 'Missing document',
-        )));
+        ));
     }
 
     public function testExecuteThrowsWhenRequestIsNotPending(): void
@@ -162,12 +162,12 @@ final class MarkAsRejectedRequestUseCaseTest extends TestCase
             );
 
         $useCase = new MarkAsRejectedRequestUseCase($entityManager, $mailer, $parameters, $dispatcher);
-        self::assertSame([], $useCase->execute(new MarkAsRejectedRequestInput(
+        $useCase->execute(new MarkAsRejectedRequestInput(
             campaignId: 2,
             requestId: 9,
             userId: '3',
             reason: 'missing',
-        )));
+        ));
     }
 
     private function createEntityManager(

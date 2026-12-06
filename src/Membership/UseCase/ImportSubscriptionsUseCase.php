@@ -2,6 +2,10 @@
 
 namespace App\Membership\UseCase;
 
+use App\Core\Helper\EmailHelper;
+use App\Core\Helper\PhoneHelper;
+use App\Core\Helper\NameHelper;
+use App\Core\Entity\EntityRepositoryInterface;
 use App\Membership\Entity\Service\SubscriptionEntityService;
 use App\Core\Di\Locator;
 use App\Core\Entity\EntityManager;
@@ -13,32 +17,30 @@ use App\Membership\Helper\MemberHelper;
 use App\Membership\Model\LicenseType;
 
 /**
- * @implements UseCaseInterface<ImportSubscriptionsInput, array{created: int, updated: int, skipped: int}>
+ * @implements UseCaseInterface<ImportSubscriptionsInput, ImportSubscriptionsOutput>
  */
-class ImportSubscriptionsUseCase implements UseCaseInterface, WatchdogAwareInterface
+final class ImportSubscriptionsUseCase implements UseCaseInterface, WatchdogAwareInterface
 {
     use WatchdogAwareTrait;
 
-    private $subscriptionRepository;
+    private readonly EntityRepositoryInterface $subscriptionRepository;
 
-    private $contactRepository;
+    private readonly EntityRepositoryInterface $contactRepository;
 
-    private $memberRepository;
+    private readonly EntityRepositoryInterface $memberRepository;
 
-    private $sessionRepository;
+    private readonly EntityRepositoryInterface $sessionRepository;
 
-    private $memberHelper;
+    private readonly DateHelper $dateHelper;
 
-    private $dateHelper;
+    private readonly NameHelper $nameHelper;
 
-    private $nameHelper;
+    private readonly PhoneHelper $phoneHelper;
+    private readonly EmailHelper $emailHelper;
 
-    private $phoneHelper;
-    private $emailHelper;
+    private readonly SubscriptionEntityService $subscriptionService;
 
-    private SubscriptionEntityService $subscriptionService;
-
-    public function __construct(EntityManager $entityManager, MemberHelper $memberHelper, Locator $helpers)
+    public function __construct(EntityManager $entityManager, private readonly MemberHelper $memberHelper, Locator $helpers)
     {
         $this->memberRepository = $entityManager->getRepository('wolf-memberships.member');
         $this->subscriptionRepository = $entityManager->getRepository('wolf-memberships.subscription');
@@ -46,7 +48,6 @@ class ImportSubscriptionsUseCase implements UseCaseInterface, WatchdogAwareInter
         $this->subscriptionService = new SubscriptionEntityService($entityManager);
         $this->contactRepository = $entityManager->getRepository('wolf-memberships.contact');
         $this->sessionRepository = $entityManager->getRepository('wolf-memberships.session');
-        $this->memberHelper = $memberHelper;
         $this->dateHelper = $helpers->get('date');
         $this->nameHelper = $helpers->get('name');
         $this->phoneHelper = $helpers->get('phone');
@@ -180,7 +181,6 @@ class ImportSubscriptionsUseCase implements UseCaseInterface, WatchdogAwareInter
                 }
             }
 
-
             if (!empty($data['lesson'])) {
                 try {
                     $this->sessionRepository->insert([
@@ -199,7 +199,7 @@ class ImportSubscriptionsUseCase implements UseCaseInterface, WatchdogAwareInter
             $log['created']++;
         }
         fclose($handle);
-        return $log;
+        return new ImportSubscriptionsOutput($log['created'], $log['updated'], $log['skipped']);
     }
 
     private function extractAddress(array &$data): array

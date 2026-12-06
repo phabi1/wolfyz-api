@@ -15,36 +15,33 @@ use App\Core\Watchdog\WatchdogAwareTrait;
 use App\Membership\Helper\MemberHelper;
 
 /**
- * @implements UseCaseInterface<SyncSubscriptionsInput, array{subscriptions: array<string, int>, contacts: array<string, int>}>
+ * @implements UseCaseInterface<SyncSubscriptionsInput, SyncSubscriptionsOutput>
  */
-class SyncSubscriptionsUseCase implements UseCaseInterface, WatchdogAwareInterface
+final class SyncSubscriptionsUseCase implements UseCaseInterface, WatchdogAwareInterface
 {
     use WatchdogAwareTrait;
 
-    private EntityRepositoryInterface $memberRepository;
+    private readonly EntityRepositoryInterface $memberRepository;
 
-    private EntityRepositoryInterface $subscriptionRepository;
+    private readonly EntityRepositoryInterface $subscriptionRepository;
 
-    private EntityRepositoryInterface $contactRepository;
+    private readonly EntityRepositoryInterface $contactRepository;
 
-    private $memberHelper;
+    private readonly PhoneHelper $phoneHelper;
 
-    private PhoneHelper $phoneHelper;
+    private readonly EmailHelper $emailHelper;
 
-    private EmailHelper $emailHelper;
+    private readonly NameHelper $nameHelper;
 
-    private NameHelper $nameHelper;
+    private readonly SubscriptionEntityService $subscriptionService;
 
-    private SubscriptionEntityService $subscriptionService;
-
-    public function __construct(EntityManager $entityManager, MemberHelper $memberHelper, Locator $helpers)
+    public function __construct(EntityManager $entityManager, private readonly MemberHelper $memberHelper, Locator $helpers)
     {
         $this->memberRepository = $entityManager->getRepository('wolf-memberships.member');
         $this->subscriptionRepository = $entityManager->getRepository('wolf-memberships.subscription');
         // Writes go through the entity service so business rules apply
         $this->subscriptionService = new SubscriptionEntityService($entityManager);
         $this->contactRepository = $entityManager->getRepository('wolf-memberships.contact');
-        $this->memberHelper = $memberHelper;
         $this->phoneHelper = $helpers->get('phone');
         $this->emailHelper = $helpers->get('email');
         $this->nameHelper = $helpers->get('name');
@@ -190,7 +187,7 @@ class SyncSubscriptionsUseCase implements UseCaseInterface, WatchdogAwareInterfa
             $log['subscriptions']['updated']++;
         }
         fclose($handle);
-        return $log;
+        return new SyncSubscriptionsOutput($log['subscriptions'], $log['contacts']);
     }
 
     private function extractLicensePaid(array $data): bool

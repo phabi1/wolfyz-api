@@ -12,33 +12,26 @@ use App\Core\UseCase\UseCaseBus;
 use App\Membership\Event\RequestStatusChangedEvent;
 
 /**
- * @implements UseCaseInterface<MarkAsApprovedRequestInput, array{}>
+ * @implements UseCaseInterface<MarkAsApprovedRequestInput, void>
  */
-class MarkAsApprovedRequestUseCase implements UseCaseInterface
+final class MarkAsApprovedRequestUseCase implements UseCaseInterface
 {
-    private $campaignRepository;
+    private readonly EntityRepositoryInterface $campaignRepository;
 
-    private $requestRepository;
+    private readonly EntityRepositoryInterface $requestRepository;
 
-    private EntityRepositoryInterface $requestLogRepository;
+    private readonly EntityRepositoryInterface $requestLogRepository;
+    private readonly ?string $paymentPageUrl;
 
-    private $mailService;
-    private $paymentPageUrl;
-    private $eventDispatcher;
-    private UseCaseBus $useCaseBus;
-
-    public function __construct(EntityManager $entityManager, Mailer $mailService, Parameters $parameters, EventDispatcher $eventDispatcher, UseCaseBus $useCaseBus)
+    public function __construct(EntityManager $entityManager, private readonly Mailer $mailService, Parameters $parameters, private readonly EventDispatcher $eventDispatcher, private readonly UseCaseBus $useCaseBus)
     {
         $this->campaignRepository = $entityManager->getRepository('wolf-memberships.campaign');
         $this->requestRepository = $entityManager->getRepository('wolf-memberships.request');
         $this->requestLogRepository = $entityManager->getRepository('wolf-memberships.request_log');
-        $this->mailService = $mailService;
         $this->paymentPageUrl = $parameters->get('site_membership_request_payment_url');
-        $this->eventDispatcher = $eventDispatcher;
-        $this->useCaseBus = $useCaseBus;
     }
 
-    public function execute(object $input): array
+    public function execute(object $input): void
     {
         $campaignId = $input->campaignId;
         if (!$campaignId) {
@@ -60,6 +53,7 @@ class MarkAsApprovedRequestUseCase implements UseCaseInterface
             throw new \Exception('Only pending or rejected requests can be approved.');
         }
 
+        /** @var CalculateRegistrationTotalOutput $pricing */
         $pricing = $this->useCaseBus->execute('wolf-memberships.calculate_registration_total', new CalculateRegistrationTotalInput(
             campaignId: $campaignId,
             participants: $request->data->participants ?? [],
@@ -71,7 +65,7 @@ class MarkAsApprovedRequestUseCase implements UseCaseInterface
         // Update the request status to 'approved'
         $updatedRequest = $this->requestRepository->update($requestId, [
             'status' => 'approved',
-            'pricing_breakdown' => $pricing['items'] ?? [],
+            'pricing_breakdown' => $pricing->items,
         ]);
 
         $this->requestLogRepository->insert([
@@ -106,8 +100,6 @@ class MarkAsApprovedRequestUseCase implements UseCaseInterface
             RequestStatusChangedEvent::EVENT,
             new RequestStatusChangedEvent($updatedRequest, 'approved')
         );
-
-        return [];
     }
 
     private function buildPaymentUrl($campaignId, $request)

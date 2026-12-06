@@ -2,15 +2,16 @@
 
 namespace App\Membership\UseCase\Subscription;
 
+use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Entity\EntityManager;
 use App\Core\UseCase\UseCaseInterface;
 
 /**
  * @implements UseCaseInterface<HasSubscriptionInput, bool>
  */
-class HasSubscriptionUseCase implements UseCaseInterface
+final class HasSubscriptionUseCase implements UseCaseInterface
 {
-    private $subscriptionRepository;
+    private readonly EntityRepositoryInterface $subscriptionRepository;
 
     public function __construct(EntityManager $entityManager)
     {

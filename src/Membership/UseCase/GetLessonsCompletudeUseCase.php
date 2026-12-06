@@ -7,21 +7,18 @@ use App\Core\UseCase\UseCaseInterface;
 use App\Core\Helper\DateHelper;
 
 /**
- * @implements UseCaseInterface<GetLessonsCompletudeInput, list<array{id: int, title: string, max_participants: int, total: int, completude: float|int}>>
+ * @implements UseCaseInterface<GetLessonsCompletudeInput, GetLessonsCompletudeOutput>
  */
-class GetLessonsCompletudeUseCase implements UseCaseInterface
+final class GetLessonsCompletudeUseCase implements UseCaseInterface
 {
     /**
      * @var Db
      */
-    private $db;
+    private readonly Db $db;
 
-    private $dateHelper;
-
-    public function __construct(Db $db, DateHelper $dateHelper)
+    public function __construct(Db $db, private readonly DateHelper $dateHelper)
     {
         $this->db = $db;
-        $this->dateHelper = $dateHelper;
     }
 
     public function execute(object $input)
@@ -40,7 +37,7 @@ class GetLessonsCompletudeUseCase implements UseCaseInterface
             return $a->day <=> $b->day;
         });
 
-        return array_map(function ($lesson) {
+        return new GetLessonsCompletudeOutput(array_map(function ($lesson) {
             return [
                 'id' => $lesson->id,
                 'title' => $this->buildTitle($lesson),
@@ -48,7 +45,7 @@ class GetLessonsCompletudeUseCase implements UseCaseInterface
                 'total' => (int) $lesson->total,
                 'completude' => $this->calculateCompletude((int) $lesson->total, (int) $lesson->max_participants),
             ];
-        }, $sessions);
+        }, $sessions));
     }
 
     private function getSessions($campaignId)

@@ -11,12 +11,12 @@ use App\Event\Entity\Repository\TicketRepository;
 /**
  * @implements UseCaseInterface<DeleteParticipantInput, true>
  */
-class DeleteParticipantUseCase implements UseCaseInterface
+final class DeleteParticipantUseCase implements UseCaseInterface
 {
-    private ParticipantRepositoryInterface $participantRepository;
-    private EventRepository $eventRepository;
+    private readonly ParticipantRepositoryInterface $participantRepository;
+    private readonly EventRepository $eventRepository;
 
-    private TicketRepository $ticketRepository;
+    private readonly TicketRepository $ticketRepository;
 
     public function __construct(
         EntityManager $entityManager,

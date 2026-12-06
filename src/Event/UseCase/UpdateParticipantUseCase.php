@@ -9,9 +9,9 @@ use App\Event\Entity\Repository\ParticipantRepositoryInterface;
 /**
  * @implements UseCaseInterface<UpdateParticipantInput, \stdClass>
  */
-class UpdateParticipantUseCase implements UseCaseInterface
+final class UpdateParticipantUseCase implements UseCaseInterface
 {
-    private ParticipantRepositoryInterface $participantRepository;
+    private readonly ParticipantRepositoryInterface $participantRepository;
 
     public function __construct(
         EntityManager $entityManager,

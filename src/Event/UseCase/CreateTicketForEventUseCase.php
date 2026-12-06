@@ -2,15 +2,16 @@
 
 namespace App\Event\UseCase;
 
+use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Entity\EntityManager;
 use App\Core\UseCase\UseCaseInterface;
 
 /**
  * @implements UseCaseInterface<CreateTicketForEventInput, \stdClass>
  */
-class CreateTicketForEventUseCase implements UseCaseInterface
+final class CreateTicketForEventUseCase implements UseCaseInterface
 {
-    private $ticketRepository;
+    private readonly EntityRepositoryInterface $ticketRepository;
 
     public function __construct(
         EntityManager $entityManager

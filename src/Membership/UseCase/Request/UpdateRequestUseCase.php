@@ -8,27 +8,24 @@ use App\Core\Entity\EntityManager;
 use App\Membership\Request\RequestMails;
 
 /**
- * @implements UseCaseInterface<UpdateRequestInput, array{request_id: int}>
+ * @implements UseCaseInterface<UpdateRequestInput, UpdateRequestOutput>
  */
-class UpdateRequestUseCase implements UseCaseInterface
+final class UpdateRequestUseCase implements UseCaseInterface
 {
-    private EntityRepositoryInterface $campaignRepository;
+    private readonly EntityRepositoryInterface $campaignRepository;
 
-    private EntityRepositoryInterface $requestRepository;
+    private readonly EntityRepositoryInterface $requestRepository;
 
-    private EntityRepositoryInterface $requestLogRepository;
+    private readonly EntityRepositoryInterface $requestLogRepository;
 
-    private RequestMails $mails;
-
-    public function __construct(EntityManager $entityManager, RequestMails $mails)
+    public function __construct(EntityManager $entityManager, private readonly RequestMails $mails)
     {
         $this->campaignRepository = $entityManager->getRepository('wolf-memberships.campaign');
         $this->requestRepository = $entityManager->getRepository('wolf-memberships.request');
         $this->requestLogRepository = $entityManager->getRepository('wolf-memberships.request_log');
-        $this->mails = $mails;
     }
 
-    public function execute(object $input): array
+    public function execute(object $input): UpdateRequestOutput
     {
         $campaignId = $input->campaignId;
         if (!$campaignId) {
@@ -93,8 +90,6 @@ class UpdateRequestUseCase implements UseCaseInterface
             throw new \Exception('Failed to send new request email.');
         }
 
-        return [
-            'request_id' => $request->id,
-        ];
+        return new UpdateRequestOutput(requestId: (int) $request->id);
     }
 }

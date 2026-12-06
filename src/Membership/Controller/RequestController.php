@@ -5,7 +5,9 @@ namespace App\Membership\Controller;
 use App\Core\Security\Identity;
 use App\Membership\UseCase\Request\CountRequestStatusInput;
 use App\Membership\UseCase\Request\DownloadInvoiceFromRequestInput;
+use App\Membership\UseCase\Request\DownloadInvoiceFromRequestOutput;
 use App\Membership\UseCase\Request\GetHistoryOfRequestInput;
+use App\Membership\UseCase\Request\GetHistoryOfRequestOutput;
 use App\Membership\UseCase\Request\MarkAsApprovedRequestInput;
 use App\Membership\UseCase\Request\MarkAsCancelledRequestInput;
 use App\Membership\UseCase\Request\MarkAsPaidRequestInput;
@@ -126,13 +128,14 @@ class RequestController extends AbstractCampaignController
             ];
         }
 
+        /** @var GetHistoryOfRequestOutput $history */
         $history = $this->useCaseBus('wolf-memberships.get_history_of_request', new GetHistoryOfRequestInput(
             requestId: (int) $requestId,
         ));
 
         return [
             'success' => true,
-            'items' => $history
+            'items' => $history->items
         ];
     }
 
@@ -186,6 +189,7 @@ class RequestController extends AbstractCampaignController
         $requestId = (int) $request->attributes->get('request_id');
         $token = (string) $request->query->get('token', '');
 
+        /** @var DownloadInvoiceFromRequestOutput $result */
         $result = $this->useCaseBus('wolf-memberships.download_invoice_from_request', new DownloadInvoiceFromRequestInput(
             campaignId: $campaignId,
             requestId: $requestId,
@@ -193,11 +197,11 @@ class RequestController extends AbstractCampaignController
         ));
 
         return new Response(
-            $result['content'],
+            $result->content,
             200,
             [
-                'Content-Type' => $result['mime_type'] ?? 'application/pdf',
-                'Content-Disposition' => 'inline; filename="' . ($result['filename'] ?? 'facture.pdf') . '"',
+                'Content-Type' => $result->mimeType,
+                'Content-Disposition' => 'inline; filename="' . $result->filename . '"',
                 'Cache-Control' => 'private, no-store, no-cache, must-revalidate',
                 'Pragma' => 'no-cache',
             ]
@@ -211,7 +215,7 @@ class RequestController extends AbstractCampaignController
             campaignId: $campaignId,
         ));
 
-        return $res;
+        return $this->serialize($res);
     }
 
     /** Id of the authenticated caller (a user, or an OAuth client acting on its own behalf). */

@@ -2,22 +2,21 @@
 
 namespace App\Membership\UseCase;
 
+use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Entity\EntityManager;
 use App\Core\UseCase\UseCaseInterface;
 use App\Membership\Helper\MemberHelper;
 
 /**
- * @implements UseCaseInterface<ImportMembersInput, array{created: int, updated: int, skipped: int}>
+ * @implements UseCaseInterface<ImportMembersInput, ImportMembersOutput>
  */
-class ImportMembersUseCase implements UseCaseInterface
+final class ImportMembersUseCase implements UseCaseInterface
 {
-    private $memberRepository;
-    private $memberHelper;
+    private readonly EntityRepositoryInterface $memberRepository;
 
-    public function __construct(EntityManager $entityManager, MemberHelper $memberHelper)
+    public function __construct(EntityManager $entityManager, private readonly MemberHelper $memberHelper)
     {
         $this->memberRepository = $entityManager->getRepository('wolf-memberships.member');
-        $this->memberHelper = $memberHelper;
     }
 
     public function execute(object $input)
@@ -61,7 +60,7 @@ class ImportMembersUseCase implements UseCaseInterface
             }
         }
         fclose($handle);
-        return $log;
+        return new ImportMembersOutput($log['created'], $log['updated'], $log['skipped']);
     }
 
     /**

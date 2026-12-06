@@ -8,17 +8,17 @@ use App\Core\Entity\EntityManager;
 use App\Membership\Entity\Repository\SessionEntityRepositoryInterface;
 
 /**
- * @implements UseCaseInterface<GetRegistrationInput, array{registration_start: mixed, registration_end: mixed, lessons: array<mixed>, request?: \stdClass|null, discount?: mixed}>
+ * @implements UseCaseInterface<GetRegistrationInput, GetRegistrationOutput>
  */
-class GetRegistrationUseCase implements UseCaseInterface
+final class GetRegistrationUseCase implements UseCaseInterface
 {
-    private EntityRepositoryInterface $campaignRepository;
+    private readonly EntityRepositoryInterface $campaignRepository;
 
-    private EntityRepositoryInterface $lessonRepository;
+    private readonly EntityRepositoryInterface $lessonRepository;
 
-    private SessionEntityRepositoryInterface $sessionRepository;
+    private readonly SessionEntityRepositoryInterface $sessionRepository;
 
-    private EntityRepositoryInterface $requestRepository;
+    private readonly EntityRepositoryInterface $requestRepository;
 
     public function __construct(EntityManager $entityManager)
     {
@@ -32,7 +32,7 @@ class GetRegistrationUseCase implements UseCaseInterface
         $this->requestRepository = $entityManager->getRepository('wolf-memberships.request');
     }
 
-    public function execute(object $input): array
+    public function execute(object $input): GetRegistrationOutput
     {
         $campaignId = $input->campaignId;
         if (!$campaignId) {
@@ -49,12 +49,6 @@ class GetRegistrationUseCase implements UseCaseInterface
 
         $this->calculateCompletude($lessons);
 
-        $response = [
-            'registration_start' => $campaign->registration_start,
-            'registration_end' => $campaign->registration_end,
-            'lessons' => $lessons
-        ];
-
         if (!empty($input->requestId)) {
             $token = $input->token;
             if (!$token) {
@@ -70,11 +64,21 @@ class GetRegistrationUseCase implements UseCaseInterface
                 throw new \Exception('Invalid token for the request.');
             }
 
-            $response['request'] = $request->data;
-            $response['discount'] = $request->discount_amount ?? 0;
+            return new GetRegistrationOutput(
+                registrationStart: $campaign->registration_start,
+                registrationEnd: $campaign->registration_end,
+                lessons: $lessons,
+                hasRequest: true,
+                request: $request->data,
+                discount: $request->discount_amount ?? 0,
+            );
         }
 
-        return $response;
+        return new GetRegistrationOutput(
+            registrationStart: $campaign->registration_start,
+            registrationEnd: $campaign->registration_end,
+            lessons: $lessons,
+        );
 
     }
 

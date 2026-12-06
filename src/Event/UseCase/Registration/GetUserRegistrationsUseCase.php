@@ -12,11 +12,11 @@ use App\Event\Entity\Repository\CheckoutRepositoryInterface;
  * Only what the user needs to see: no payment or participant form data
  * (the token of a registration still to pay, for its payment page).
  *
- * @implements UseCaseInterface<GetUserRegistrationsInput, array{items: list<array<string, mixed>>}>
+ * @implements UseCaseInterface<GetUserRegistrationsInput, GetUserRegistrationsOutput>
  */
-class GetUserRegistrationsUseCase implements UseCaseInterface
+final class GetUserRegistrationsUseCase implements UseCaseInterface
 {
-    private CheckoutRepositoryInterface $checkoutRepository;
+    private readonly CheckoutRepositoryInterface $checkoutRepository;
 
     public function __construct(private readonly EntityManager $entityManager)
     {
@@ -31,7 +31,7 @@ class GetUserRegistrationsUseCase implements UseCaseInterface
     {
         $checkouts = $this->checkoutRepository->findForUser($input->userId, $input->email);
         if ($checkouts === []) {
-            return ['items' => []];
+            return new GetUserRegistrationsOutput();
         }
 
         $events = $this->byId($this->entityManager->getRepository('wolf-events.event')
@@ -71,7 +71,7 @@ class GetUserRegistrationsUseCase implements UseCaseInterface
             ];
         }
 
-        return ['items' => $items];
+        return new GetUserRegistrationsOutput($items);
     }
 
     /** @return array<int, \stdClass> */

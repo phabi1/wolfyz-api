@@ -2,6 +2,8 @@
 
 namespace App\Event\UseCase\Registration;
 
+use App\Core\Entity\EntityRepositoryInterface;
+use App\Billing\UseCase\CreatePaymentOutput;
 use App\Core\UseCase\UseCaseBus;
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
@@ -12,27 +14,22 @@ use App\Event\Model\PaymentMethods;
 use App\Event\UseCase\PaidCheckoutInput;
 
 /**
- * @implements UseCaseInterface<RegisterToEventInput, array{success: true, payment_url: string|null, checkout_id?: int, token?: string}>
+ * @implements UseCaseInterface<RegisterToEventInput, RegisterToEventOutput>
  */
-class RegisterToEventUseCase implements UseCaseInterface
+final class RegisterToEventUseCase implements UseCaseInterface
 {
     public const ERROR_PAYMENT_METHOD = 'Invalid payment method';
 
-    private $participantRepository;
+    private readonly EntityRepositoryInterface $participantRepository;
 
-    private $checkoutRepository;
+    private readonly EntityRepositoryInterface $checkoutRepository;
 
-    private UseCaseBus $useCaseBus;
+    private readonly EventRepository $eventRepository;
 
-    private EventRepository $eventRepository;
+    private readonly TicketRepository $ticketRepository;
 
-    private TicketRepository $ticketRepository;
-
-    private PhoneHelper $phoneHelper;
-
-    public function __construct(EntityManager $entityManager, UseCaseBus $useCaseBus, PhoneHelper $phoneHelper)
+    public function __construct(EntityManager $entityManager, private readonly UseCaseBus $useCaseBus, private readonly PhoneHelper $phoneHelper)
     {
-        $this->phoneHelper = $phoneHelper;
 
         $this->participantRepository = $entityManager->getRepository('wolf-events.participant');
         $this->checkoutRepository = $entityManager->getRepository('wolf-events.checkout');
@@ -47,7 +44,6 @@ class RegisterToEventUseCase implements UseCaseInterface
         }
         $this->ticketRepository = $ticketRepository;
 
-        $this->useCaseBus = $useCaseBus;
     }
 
     public function execute(object $input)
@@ -123,9 +119,10 @@ class RegisterToEventUseCase implements UseCaseInterface
             // Nothing to pay: the registration is complete.
             if ($amount === 0) {
                 $this->useCaseBus->execute('wolf-events.paid_checkout', new PaidCheckoutInput(checkoutId: (int) $checkout->id));
-                return ['success' => true, 'payment_url' => null];
+                return RegisterToEventOutput::completed();
             }
 
+            /** @var CreatePaymentOutput $response */
             $response = $this->useCaseBus->execute('wolf-events.start_checkout_payment', new StartCheckoutPaymentInput(
                 checkout: $checkout,
                 event: $event,
@@ -133,14 +130,9 @@ class RegisterToEventUseCase implements UseCaseInterface
                 paymentType: $input->paymentType,
             ));
 
-            return [
-                'success' => true,
-                'payment_url' => $response['redirect_url'] ?? null,
-                // To pay later from the payment page of the website (e.g.
-                // payment page left before paying).
-                'checkout_id' => (int) $checkout->id,
-                'token' => $token,
-            ];
+            // The checkout and its token: to pay later from the payment page
+            // of the website (e.g. payment page left before paying).
+            return RegisterToEventOutput::toPay($response->redirectUrl, (int) $checkout->id, $token);
        } catch (\Exception $e) {
             throw new \Exception("Error during registration: " . $e->getMessage());
         }

@@ -36,7 +36,7 @@ final class GetUserRequestsUseCaseTest extends TestCase
         $requests = $this->createMock(EntityRepositoryInterface::class);
         $requests->expects($this->never())->method('find');
 
-        $this->assertSame(['items' => []], $this->useCase($requests)->execute(new GetUserRequestsInput(email: null)));
+        $this->assertSame([], $this->useCase($requests)->execute(new GetUserRequestsInput(email: null))->items);
     }
 
     public function testListsRequestsOfTheEmailWithLinksByStatus(): void
@@ -65,7 +65,7 @@ final class GetUserRequestsUseCaseTest extends TestCase
             (object) ['id' => 5, 'title' => 'Saison 2026', 'start_date' => 1, 'end_date' => 2],
         ]);
 
-        $items = $this->useCase($requests, $campaigns)->execute(new GetUserRequestsInput(email: 'jo@example.com'))['items'];
+        $items = $this->useCase($requests, $campaigns)->execute(new GetUserRequestsInput(email: 'jo@example.com'))->items;
 
         $this->assertCount(3, $items);
         $this->assertSame('https://site/pay?campaign_id=5&request_id=3&token=tok3', $items[0]['payment_url']);

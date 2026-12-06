@@ -11,21 +11,19 @@ use App\Core\UseCase\UseCaseInterface;
 /**
  * @implements UseCaseInterface<ResendPaymentInput, void>
  */
-class ResendPaymentUseCase implements UseCaseInterface
+final class ResendPaymentUseCase implements UseCaseInterface
 {
-    private EntityRepositoryInterface $campaignEntityRepository;
+    private readonly EntityRepositoryInterface $campaignEntityRepository;
 
-    private EntityRepositoryInterface $requestEntityRepository;
-    private EntityRepositoryInterface $requestLogEntityRepository;
-    private Mailer $mailService;
-    private ?string $paymentPageUrl;
+    private readonly EntityRepositoryInterface $requestEntityRepository;
+    private readonly EntityRepositoryInterface $requestLogEntityRepository;
+    private readonly ?string $paymentPageUrl;
 
-    public function __construct(EntityManager $entityManager, Mailer $mailService, Parameters $parameters)
+    public function __construct(EntityManager $entityManager, private readonly Mailer $mailService, Parameters $parameters)
     {
         $this->campaignEntityRepository = $entityManager->getRepository('wolf-memberships.campaign');
         $this->requestEntityRepository = $entityManager->getRepository('wolf-memberships.request');
         $this->requestLogEntityRepository = $entityManager->getRepository('wolf-memberships.request_log');
-        $this->mailService = $mailService;
         $this->paymentPageUrl = $parameters->get('site_membership_request_payment_url') ?: null;
     }
 

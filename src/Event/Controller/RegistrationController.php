@@ -5,10 +5,12 @@ namespace App\Event\Controller;
 use App\Core\Mvc\Controller\ApiController;
 use App\Event\UseCase\Registration\CheckSubscriptionInput;
 use App\Event\UseCase\Registration\CheckoutPaymentInput;
+use App\Event\UseCase\Registration\CheckoutPaymentOutput;
 use App\Event\UseCase\Registration\CheckoutPaymentUseCase;
 use App\Event\UseCase\Registration\GetEventInput;
 use App\Event\UseCase\Registration\GetUserRegistrationsInput;
 use App\Event\UseCase\Registration\RegisterToEventInput;
+use App\Event\UseCase\Registration\RegisterToEventOutput;
 use App\File\Presign\PresignedUrlService;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -19,7 +21,7 @@ class RegistrationController extends ApiController
     {
         $eventId = (int) $request->attributes->get('id');
 
-        $response = $this->useCaseBus('wolf-events.get_event', new GetEventInput(id: $eventId));
+        $response = $this->serialize($this->useCaseBus('wolf-events.get_event', new GetEventInput(id: $eventId)));
         
         return $response;
     }
@@ -35,10 +37,10 @@ class RegistrationController extends ApiController
             return new JsonResponse(['message' => 'Forbidden'], 403);
         }
 
-        return $this->useCaseBus('wolf-events.get_user_registrations', new GetUserRegistrationsInput(
+        return $this->serialize($this->useCaseBus('wolf-events.get_user_registrations', new GetUserRegistrationsInput(
             userId: (string) $identity->getId(),
             email: $identity->getVerifiedEmail(),
-        ));
+        )));
     }
 
     public function checkSubscriptionAction(Request $request)
@@ -50,7 +52,7 @@ class RegistrationController extends ApiController
             birthdate: isset($data['birthdate']) ? (string) $data['birthdate'] : null,
         ));
 
-        return new JsonResponse($res);
+        return new JsonResponse($this->serialize($res));
     }
 
     public function registerAction(Request $request)
@@ -105,6 +107,7 @@ class RegistrationController extends ApiController
             $userId = $data['user_id'] ?? null;
             $userId = is_string($userId) && $userId !== '' && strlen($userId) <= 64 ? $userId : null;
 
+            /** @var RegisterToEventOutput $result */
             $result = $this->useCaseBus('wolf-events.register_to_event', new RegisterToEventInput(
                 eventId: $eventId,
                 contact: $contact,
@@ -116,7 +119,7 @@ class RegistrationController extends ApiController
             return [
                 'success' => true,
                 'message' => 'Inscription réussie',
-                'payment_url' => $result['payment_url'] ?? null
+                'payment_url' => $result->paymentUrl,
             ];
         } catch (\Exception $e) {
             return new JsonResponse(['error' => 'registration_error', 'message' => $e->getMessage()], 400);
@@ -150,13 +153,17 @@ class RegistrationController extends ApiController
             );
         }
 
+        /** @var CheckoutPaymentOutput $res */
         $res = $this->useCaseBus('wolf-events.checkout_payment', $input);
 
-        return match ($res['error'] ?? null) {
-            CheckoutPaymentUseCase::ERROR_NOT_FOUND => new JsonResponse($res, 404),
-            CheckoutPaymentUseCase::ERROR_NOT_PENDING => new JsonResponse($res, 409),
-            CheckoutPaymentUseCase::ERROR_PAYMENT_METHOD => new JsonResponse($res, 400),
-            default => $res,
+        // One shape per case (error, redirection, page): the null properties are left out.
+        $data = $this->serialize($res, skipNull: true);
+
+        return match ($res->error) {
+            CheckoutPaymentUseCase::ERROR_NOT_FOUND => new JsonResponse($data, 404),
+            CheckoutPaymentUseCase::ERROR_NOT_PENDING => new JsonResponse($data, 409),
+            CheckoutPaymentUseCase::ERROR_PAYMENT_METHOD => new JsonResponse($data, 400),
+            default => $data,
         };
     }
 

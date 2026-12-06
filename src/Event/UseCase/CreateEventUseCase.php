@@ -2,6 +2,7 @@
 
 namespace App\Event\UseCase;
 
+use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\Repositories;
@@ -12,13 +13,13 @@ use App\Event\Model\PaymentMethods;
 /**
  * @implements UseCaseInterface<CreateEventInput, \stdClass>
  */
-class CreateEventUseCase implements UseCaseInterface
+final class CreateEventUseCase implements UseCaseInterface
 {
-    private $eventRepository;
+    private readonly EntityRepositoryInterface $eventRepository;
 
-    private TicketRepositoryInterface $ticketRepository;
+    private readonly TicketRepositoryInterface $ticketRepository;
 
-    private $sessionRepository;
+    private readonly EntityRepositoryInterface $sessionRepository;
 
     public function __construct(EntityManager $entityManager)
     {

@@ -11,9 +11,9 @@ use App\Event\Model\CheckoutStatus;
 /**
  * @implements UseCaseInterface<PaidCheckoutInput, void>
  */
-class PaidCheckoutUseCase implements UseCaseInterface
+final class PaidCheckoutUseCase implements UseCaseInterface
 {
-    private $checkoutRepository;
+    private readonly CheckoutRepository $checkoutRepository;
 
     public function __construct(EntityManager $entityManager)
     {

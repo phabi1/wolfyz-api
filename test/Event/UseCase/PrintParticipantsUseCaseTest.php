@@ -18,8 +18,8 @@ class PrintParticipantsUseCaseTest extends TestCase
     {
         $res = $this->useCase([(object) ['session_start' => 1798448400], (object) ['session_start' => 1798534800]])->execute(new PrintParticipantsInput(eventId: 5));
 
-        $this->assertStringStartsWith('%PDF', base64_decode($res['pdf']));
-        $this->assertSame('Stage_d_t_2026.pdf', $res['filename']);
+        $this->assertStringStartsWith('%PDF', base64_decode($res->pdf));
+        $this->assertSame('Stage_d_t_2026.pdf', $res->filename);
     }
 
     public function testSessionHeadersAreTheDaysInParisTime(): void

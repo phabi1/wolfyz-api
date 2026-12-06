@@ -75,11 +75,11 @@ final class MarkAsCancelledRequestUseCaseTest extends TestCase
             );
 
         $useCase = new MarkAsCancelledRequestUseCase($entityManager, $mails, $dispatcher);
-        self::assertSame([], $useCase->execute(new MarkAsCancelledRequestInput(
+        $useCase->execute(new MarkAsCancelledRequestInput(
             campaignId: 7,
             requestId: 3,
             userId: '12',
-        )));
+        ));
     }
 
     public function testExecuteThrowsWhenRequestIsPaid(): void
@@ -138,11 +138,11 @@ final class MarkAsCancelledRequestUseCaseTest extends TestCase
             );
 
         $useCase = new MarkAsCancelledRequestUseCase($entityManager, $mails, $dispatcher);
-        self::assertSame([], $useCase->execute(new MarkAsCancelledRequestInput(
+        $useCase->execute(new MarkAsCancelledRequestInput(
             campaignId: 10,
             requestId: 4,
             userId: '3',
-        )));
+        ));
     }
 
     private function createEntityManager(

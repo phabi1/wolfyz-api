@@ -5,6 +5,7 @@ namespace App\Membership\Dashboard\Source;
 use App\Core\UseCase\UseCaseBus;
 use App\Membership\Dashboard\SourceBusInterface;
 use App\Membership\UseCase\GetLessonsCompletudeInput;
+use App\Membership\UseCase\GetLessonsCompletudeOutput;
 
 class LessonsCompletude implements SourceBusInterface
 {
@@ -22,12 +23,13 @@ class LessonsCompletude implements SourceBusInterface
             throw new \Exception("Campaign ID is required for lesson completude source");
         }
 
+        /** @var GetLessonsCompletudeOutput $result */
         $result = $this->useCaseBus->execute('wolf-memberships.get_lessons_completude', new GetLessonsCompletudeInput(
             campaignId: (int) $campaignId,
         ));
 
         return [
-            'sessions' => $result
+            'sessions' => $result->lessons
         ];
     }
 }

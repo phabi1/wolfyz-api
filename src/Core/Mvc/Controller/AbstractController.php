@@ -11,6 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
  * Controller helpers, resolved by __call() from the "controller.helpers" locator.
  *
  * @method mixed useCaseBus(string $useCase, object $input)
+ * @method mixed serialize(mixed $value, bool $skipNull = false)
  */
 abstract class AbstractController implements ContainerAwareInterface
 {

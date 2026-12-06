@@ -4,30 +4,26 @@ namespace App\Membership\UseCase\Request;
 
 use App\Core\UseCase\UseCaseInterface;
 use App\Billing\UseCase\CreatePaymentInput;
+use App\Billing\UseCase\CreatePaymentOutput;
 use App\Core\UseCase\UseCaseBus;
 
 /**
- * @implements UseCaseInterface<PayInput, array{redirect_url: string}>
+ * @implements UseCaseInterface<PayInput, CreatePaymentOutput>
  */
-class PayUseCase implements UseCaseInterface
+final class PayUseCase implements UseCaseInterface
 {
-    private UseCaseBus $useCaseBus;
 
-    private string $returnUrl = '';
-
-    public function __construct(UseCaseBus $useCaseBus)
+    public function __construct(private readonly UseCaseBus $useCaseBus)
     {
-        $this->useCaseBus = $useCaseBus;
     }
 
-    public function execute(object $input)
+    public function execute(object $input): CreatePaymentOutput
     {
         $paymentMethodId = $input->paymentMethod;
         $returnUrl = $input->returnUrl;
         if (!is_string($returnUrl) || !preg_match('#^https?://#', $returnUrl)) {
             throw new \InvalidArgumentException('A return URL (result page) is required.');
         }
-        $this->returnUrl = $returnUrl;
 
         $campaign = $input->campaign;
         $request = $input->request;
@@ -50,13 +46,13 @@ class PayUseCase implements UseCaseInterface
 
         switch ($paymentMethod->type) {
             case 'credit_card':
-                return $this->processCreditCardPayment($input->pay['total_amount'], $campaign, $request, $externalId);
+                return $this->processCreditCardPayment($input->pay->totalAmount, $campaign, $request, $externalId, $returnUrl);
             case 'credit_card_x':
-                return $this->processCreditCardXPayment($input->pay, $paymentMethod->options, $campaign, $request, $externalId);
+                return $this->processCreditCardXPayment($input->pay, $paymentMethod->options, $campaign, $request, $externalId, $returnUrl);
             case 'bank_transfer':
-                return $this->processBankTransferPayment($input->pay['total_amount'], $campaign, $request, $externalId);
+                return $this->processBankTransferPayment($input->pay->totalAmount, $campaign, $request, $externalId, $returnUrl);
             case 'check':
-                return $this->processCheckPayment($input->pay['total_amount'], $campaign, $request, $externalId);
+                return $this->processCheckPayment($input->pay->totalAmount, $campaign, $request, $externalId, $returnUrl);
             default:
                 throw new \InvalidArgumentException('Invalid type of payment method.');
         }
@@ -69,9 +65,10 @@ class PayUseCase implements UseCaseInterface
      * @param \stdClass $campaign
      * @param \stdClass $request
      * @param string $externalId
-     * @return array
+     * @param string $returnUrl Result page of the website
+     * @return CreatePaymentOutput
      */
-    private function processCreditCardPayment(int $amount, \stdClass $campaign, \stdClass $request, string $externalId)
+    private function processCreditCardPayment(int $amount, \stdClass $campaign, \stdClass $request, string $externalId, string $returnUrl)
     {
         return $this->useCaseBus->execute('wolf-billing.create_payment', new CreatePaymentInput(
             amount: $amount,
@@ -80,28 +77,29 @@ class PayUseCase implements UseCaseInterface
             name: $this->buildTitle($campaign),
             payer: $this->buildPayer($request),
             metadata: ['external_id' => $externalId],
-            returnUrl: $this->buildResultUrl(),
+            returnUrl: $returnUrl,
         ));
     }
 
     /**
      * Process credit card x payment
      *
-     * @param array $pay
+     * @param CalculateRegistrationTotalOutput $pay
      * @param \stdClass $campaign
      * @param \stdClass $request
      * @param string $externalId
-     * @return array
+     * @param string $returnUrl Result page of the website
+     * @return CreatePaymentOutput
      */
-    private function processCreditCardXPayment(array $pay, \stdClass $options, \stdClass $campaign, \stdClass $request, string $externalId)
+    private function processCreditCardXPayment(CalculateRegistrationTotalOutput $pay, \stdClass $options, \stdClass $campaign, \stdClass $request, string $externalId, string $returnUrl)
     {
-        $amount = (int) $pay['total_amount'];
+        $amount = $pay->totalAmount;
         $periods = $options->periods ?? [];
         $nbPeriods = count($periods);
 
         $fees = 0;
         $amount = 0;
-        foreach ($pay['items'] as $item) {
+        foreach ($pay->items as $item) {
             if ($item['type'] === 'fee') {
                 $fees += (int) $item['amount'];
             } else {
@@ -135,14 +133,14 @@ class PayUseCase implements UseCaseInterface
         }
 
         return $this->useCaseBus->execute('wolf-billing.create_payment', new CreatePaymentInput(
-            amount: (int) $pay['total_amount'],
+            amount: $pay->totalAmount,
             currency: 'EUR',
             paymentMethod: 'multiplehelloasso',
             name: $this->buildTitle($campaign),
             payer: $this->buildPayer($request),
             items: $terms,
             metadata: ['external_id' => $externalId],
-            returnUrl: $this->buildResultUrl(),
+            returnUrl: $returnUrl,
         ));
     }
 
@@ -153,9 +151,10 @@ class PayUseCase implements UseCaseInterface
      * @param \stdClass $campaign
      * @param \stdClass $request
      * @param string $externalId
-     * @return array
+     * @param string $returnUrl Result page of the website
+     * @return CreatePaymentOutput
      */
-    private function processBankTransferPayment(int $amount, \stdClass $campaign, \stdClass $request, string $externalId)
+    private function processBankTransferPayment(int $amount, \stdClass $campaign, \stdClass $request, string $externalId, string $returnUrl)
     {
         return $this->useCaseBus->execute('wolf-billing.create_payment', new CreatePaymentInput(
             amount: $amount,
@@ -164,7 +163,7 @@ class PayUseCase implements UseCaseInterface
             name: $this->buildTitle($campaign),
             payer: $this->buildPayer($request),
             metadata: ['external_id' => $externalId],
-            returnUrl: $this->buildResultUrl(),
+            returnUrl: $returnUrl,
         ));
     }
 
@@ -175,9 +174,10 @@ class PayUseCase implements UseCaseInterface
      * @param \stdClass $campaign
      * @param \stdClass $request
      * @param string $externalId
-     * @return array
+     * @param string $returnUrl Result page of the website
+     * @return CreatePaymentOutput
      */
-    private function processCheckPayment(int $amount, \stdClass $campaign, \stdClass $request, string $externalId)
+    private function processCheckPayment(int $amount, \stdClass $campaign, \stdClass $request, string $externalId, string $returnUrl)
     {
         return $this->useCaseBus->execute('wolf-billing.create_payment', new CreatePaymentInput(
             amount: $amount,
@@ -186,7 +186,7 @@ class PayUseCase implements UseCaseInterface
             name: $this->buildTitle($campaign),
             payer: $this->buildPayer($request),
             metadata: ['external_id' => $externalId],
-            returnUrl: $this->buildResultUrl(),
+            returnUrl: $returnUrl,
         ));
     }
 
@@ -214,13 +214,4 @@ class PayUseCase implements UseCaseInterface
         return 'Inscription à la campagne "' . $campaign->title . '"';
     }
 
-    /**
-     * Result page of the website, given by the caller (copied from the
-     * WordPress plugin, which read it from its options)
-     * @return string Return URL for the payment result
-     */
-    private function buildResultUrl(): string
-    {
-        return $this->returnUrl;
-    }
 }

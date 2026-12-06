@@ -6,15 +6,13 @@ use App\Billing\Payment\PaymentManager;
 use App\Core\UseCase\UseCaseInterface;
 
 /**
- * @implements UseCaseInterface<CreatePaymentInput, array{redirect_url: string}>
+ * @implements UseCaseInterface<CreatePaymentInput, CreatePaymentOutput>
  */
-class CreatePaymentUseCase implements UseCaseInterface
+final class CreatePaymentUseCase implements UseCaseInterface
 {
-    private PaymentManager $paymentManager;
 
-    public function __construct(PaymentManager $paymentManager)
+    public function __construct(private readonly PaymentManager $paymentManager)
     {
-        $this->paymentManager = $paymentManager;
     }
 
     public function execute(object $input)
@@ -22,7 +20,7 @@ class CreatePaymentUseCase implements UseCaseInterface
         $payment = $this->paymentManager->resolve($input->paymentMethod);
 
         // The strategies still take the payment as an array.
-        return $payment->payment([
+        $response = $payment->payment([
             'payment_method' => $input->paymentMethod,
             'amount' => $input->amount,
             'currency' => $input->currency,
@@ -35,5 +33,7 @@ class CreatePaymentUseCase implements UseCaseInterface
             'back_url' => $input->backUrl,
             'error_url' => $input->errorUrl,
         ]);
+
+        return new CreatePaymentOutput((string) $response['redirect_url']);
     }
 }

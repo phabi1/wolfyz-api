@@ -3,6 +3,7 @@
 namespace App\Test\Membership\Controller;
 
 use App\Membership\Controller\SubscriptionController;
+use App\Membership\UseCase\Subscription\ExportSubscriptionsOutput;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -27,8 +28,8 @@ final class SubscriptionControllerTest extends TestCase
         file_put_contents($file, 'export content');
 
         try {
-            $controller = new class(['file_url' => $file, 'format' => $format]) extends SubscriptionController {
-                public function __construct(private array $result) {}
+            $controller = new class(new ExportSubscriptionsOutput($file, $format)) extends SubscriptionController {
+                public function __construct(private ExportSubscriptionsOutput $result) {}
 
                 public function __call($method, $args)
                 {

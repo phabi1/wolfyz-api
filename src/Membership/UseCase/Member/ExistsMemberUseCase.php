@@ -8,22 +8,19 @@ use App\Membership\Entity\Repository\MemberEntityRepository;
 use App\Membership\Helper\MemberHelper;
 
 /**
- * @implements UseCaseInterface<ExistsMemberInput, array{exists: bool, id: int|null, member: \stdClass|null, suggestions: array<mixed>}>
+ * @implements UseCaseInterface<ExistsMemberInput, ExistsMemberOutput>
  */
-class ExistsMemberUseCase implements UseCaseInterface
+final class ExistsMemberUseCase implements UseCaseInterface
 {
-    private MemberEntityRepository $memberRepository;
+    private readonly MemberEntityRepository $memberRepository;
 
-    private MemberHelper $memberHelper;
-
-    public function __construct(EntityManager $entityManager, MemberHelper $memberHelper)
+    public function __construct(EntityManager $entityManager, private readonly MemberHelper $memberHelper)
     {
         $memberRepository = $entityManager->getRepository('wolf-memberships.member');
         if (!$memberRepository instanceof MemberEntityRepository) {
             throw new \RuntimeException('Expected repository of type MemberEntityRepository');
         }
         $this->memberRepository = $memberRepository;
-        $this->memberHelper = $memberHelper;
     }
 
     public function execute(object $input)
@@ -48,6 +45,6 @@ class ExistsMemberUseCase implements UseCaseInterface
             $suggestions = $this->memberRepository->findSuggestions($lastname, $firstname, $birthdate);
         }
 
-        return ['exists' => $exists, 'id' => $id, 'member' => $member, 'suggestions' => $suggestions];
+        return new ExistsMemberOutput($exists, $id, $member, $suggestions);
     }
 }

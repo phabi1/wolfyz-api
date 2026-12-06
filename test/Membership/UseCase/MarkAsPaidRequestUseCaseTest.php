@@ -90,11 +90,11 @@ final class MarkAsPaidRequestUseCaseTest extends TestCase
             );
 
         $useCase = new MarkAsPaidRequestUseCase($entityManager, $mailer, $parameters, $dispatcher, $this->createInvoice());
-        self::assertSame([], $useCase->execute(new MarkAsPaidRequestInput(
+        $useCase->execute(new MarkAsPaidRequestInput(
             campaignId: 2,
             requestId: 12,
             userId: '99',
-        )));
+        ));
     }
 
     public function testExecuteThrowsWhenRequestStatusIsInvalid(): void
@@ -163,11 +163,11 @@ final class MarkAsPaidRequestUseCaseTest extends TestCase
             );
 
         $useCase = new MarkAsPaidRequestUseCase($entityManager, $mailer, $parameters, $dispatcher, $this->createInvoice());
-        self::assertSame([], $useCase->execute(new MarkAsPaidRequestInput(
+        $useCase->execute(new MarkAsPaidRequestInput(
             campaignId: 6,
             requestId: 15,
             userId: '1',
-        )));
+        ));
     }
 
     private function createInvoice(): Invoice

@@ -2,6 +2,7 @@
 
 namespace App\Test\Event\UseCase;
 
+use App\Billing\UseCase\CreatePaymentOutput;
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Helper\PhoneHelper;
@@ -25,7 +26,7 @@ class RegisterToEventUseCaseTest extends TestCase
 
         $token = $this->checkouts[0]['token'];
         $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $token);
-        $this->assertSame(['success' => true, 'payment_url' => 'https://pay.test', 'checkout_id' => 12, 'token' => $token], $res);
+        $this->assertSame(['https://pay.test', 12, $token], [$res->paymentUrl, $res->checkoutId, $res->token]);
         [$name, $payment] = $this->calls[0];
         $this->assertSame('wolf-billing.create_payment', $name);
         $this->assertSame('check', $payment->paymentMethod);
@@ -77,7 +78,8 @@ class RegisterToEventUseCaseTest extends TestCase
     {
         $res = $this->useCase($this->methods(), 0)->execute($this->params());
 
-        $this->assertSame(['success' => true, 'payment_url' => null], $res);
+        $this->assertSame([null, null, null], [$res->paymentUrl, $res->checkoutId, $res->token]);
+        $this->assertNull($res->paymentUrl);
         $this->assertEquals([['wolf-events.paid_checkout', new PaidCheckoutInput(checkoutId: 12)]], $this->calls);
     }
 
@@ -139,7 +141,7 @@ class RegisterToEventUseCaseTest extends TestCase
                 return (new StartCheckoutPaymentUseCase($bus))->execute($params);
             }
             $this->calls[] = [$name, $params];
-            return ['redirect_url' => 'https://pay.test'];
+            return new CreatePaymentOutput('https://pay.test');
         });
 
         return new RegisterToEventUseCase($entityManager, $bus, new PhoneHelper());

@@ -2,6 +2,9 @@
 
 namespace App\Event\UseCase;
 
+use App\Event\Entity\Repository\ParticipantRepositoryInterface;
+use App\Core\Entity\Repositories;
+use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Entity\EntityManager;
 use App\Core\Helper\NameHelper;
 use App\Core\Helper\PhoneHelper;
@@ -29,25 +32,21 @@ use App\Event\Model\CheckoutStatus;
  * A participant already registered to the event (same first and last name,
  * case and accents ignored) or present twice in the file is skipped.
  *
- * @implements UseCaseInterface<ImportParticipantsInput, array{dry_run: bool, created: int, duplicates: int, errors: int, rows: list<array{index: int, status: 'created'|'duplicate'|'error', message?: string}>}>
+ * @implements UseCaseInterface<ImportParticipantsInput, ImportParticipantsOutput>
  */
-class ImportParticipantsUseCase implements UseCaseInterface
+final class ImportParticipantsUseCase implements UseCaseInterface
 {
     public const STATUS_CREATED = 'created';
     public const STATUS_DUPLICATE = 'duplicate';
     public const STATUS_ERROR = 'error';
 
-    private EventRepository $eventRepository;
-    private TicketRepository $ticketRepository;
-    private $participantRepository;
-    private $checkoutRepository;
-    private NameHelper $nameHelper;
-    private PhoneHelper $phoneHelper;
+    private readonly EventRepository $eventRepository;
+    private readonly TicketRepository $ticketRepository;
+    private readonly ParticipantRepositoryInterface $participantRepository;
+    private readonly EntityRepositoryInterface $checkoutRepository;
 
-    public function __construct(EntityManager $entityManager, NameHelper $nameHelper, PhoneHelper $phoneHelper)
+    public function __construct(EntityManager $entityManager, private readonly NameHelper $nameHelper, private readonly PhoneHelper $phoneHelper)
     {
-        $this->nameHelper = $nameHelper;
-        $this->phoneHelper = $phoneHelper;
 
         $eventRepository = $entityManager->getRepository('wolf-events.event');
         if (!($eventRepository instanceof EventRepository)) {
@@ -61,7 +60,7 @@ class ImportParticipantsUseCase implements UseCaseInterface
         }
         $this->ticketRepository = $ticketRepository;
 
-        $this->participantRepository = $entityManager->getRepository('wolf-events.participant');
+        $this->participantRepository = Repositories::expect($entityManager->getRepository('wolf-events.participant'), ParticipantRepositoryInterface::class);
         $this->checkoutRepository = $entityManager->getRepository('wolf-events.checkout');
     }
 
@@ -149,13 +148,13 @@ class ImportParticipantsUseCase implements UseCaseInterface
 
         $counts = array_count_values(array_column($report, 'status'));
 
-        return [
-            'dry_run' => $dryRun,
-            'created' => $counts[self::STATUS_CREATED] ?? 0,
-            'duplicates' => $counts[self::STATUS_DUPLICATE] ?? 0,
-            'errors' => $counts[self::STATUS_ERROR] ?? 0,
-            'rows' => $report,
-        ];
+        return new ImportParticipantsOutput(
+            dryRun: $dryRun,
+            created: $counts[self::STATUS_CREATED] ?? 0,
+            duplicates: $counts[self::STATUS_DUPLICATE] ?? 0,
+            errors: $counts[self::STATUS_ERROR] ?? 0,
+            rows: $report,
+        );
     }
 
     private function createCheckout(int $eventId, array $participants, array $tickets): void

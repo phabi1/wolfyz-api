@@ -9,9 +9,9 @@ use App\Membership\Entity\Repository\CampaignEntityRepositoryInterface;
 /**
  * @implements UseCaseInterface<UpdateCampaignSettingsInput, void>
  */
-class UpdateCampaignSettingsUseCase implements UseCaseInterface
+final class UpdateCampaignSettingsUseCase implements UseCaseInterface
 {
-    protected CampaignEntityRepositoryInterface $campaignRepository;
+    private readonly CampaignEntityRepositoryInterface $campaignRepository;
 
     public function __construct(EntityManager $entityManager)
     {
