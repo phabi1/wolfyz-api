@@ -10,25 +10,23 @@ use App\Membership\Helper\MemberHelper;
 use App\Membership\Model\LicenseType;
 
 /**
- * @implements UseCaseInterface<ConvertRequestToSubscriptionsInput, array{created: int, skipped: int}>
+ * @implements UseCaseInterface<ConvertRequestToSubscriptionsInput, ConvertRequestToSubscriptionsOutput>
  */
-class ConvertRequestToSubscriptionsUseCase implements UseCaseInterface
+final class ConvertRequestToSubscriptionsUseCase implements UseCaseInterface
 {
-    private $subscriptionRepository;
+    private readonly EntityRepositoryInterface $subscriptionRepository;
 
-    private EntityRepositoryInterface $requestRepository;
+    private readonly EntityRepositoryInterface $requestRepository;
 
-    private $contactRepository;
+    private readonly EntityRepositoryInterface $contactRepository;
 
-    private $memberRepository;
+    private readonly EntityRepositoryInterface $memberRepository;
 
-    private $sessionRepository;
+    private readonly EntityRepositoryInterface $sessionRepository;
 
-    private $memberHelper;
+    private readonly SubscriptionEntityService $subscriptionService;
 
-    private SubscriptionEntityService $subscriptionService;
-
-    public function __construct(EntityManager $entityManager, MemberHelper $memberHelper)
+    public function __construct(EntityManager $entityManager, private readonly MemberHelper $memberHelper)
     {
         $this->memberRepository = $entityManager->getRepository('wolf-memberships.member');
         $this->requestRepository = $entityManager->getRepository('wolf-memberships.request');
@@ -37,7 +35,6 @@ class ConvertRequestToSubscriptionsUseCase implements UseCaseInterface
         $this->subscriptionService = new SubscriptionEntityService($entityManager);
         $this->contactRepository = $entityManager->getRepository('wolf-memberships.contact');
         $this->sessionRepository = $entityManager->getRepository('wolf-memberships.session');
-        $this->memberHelper = $memberHelper;
     }
 
     public function execute(object $input)
@@ -68,7 +65,6 @@ class ConvertRequestToSubscriptionsUseCase implements UseCaseInterface
             $existsingMember = $this->memberRepository->findOne([
                 'hash' => ['eq' => $hash],
             ]);
-
 
             if ($existsingMember) {
                 $member = $this->updateMember($existsingMember, $data);
@@ -131,7 +127,8 @@ class ConvertRequestToSubscriptionsUseCase implements UseCaseInterface
 
             $log['created']++;
         }
-        return $log;
+
+        return new ConvertRequestToSubscriptionsOutput(created: $log['created'], skipped: $log['skipped']);
     }
 
     /**

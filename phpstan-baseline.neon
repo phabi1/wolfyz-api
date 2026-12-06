@@ -115,12 +115,6 @@ parameters:
 			path: src/Billing/Payment/Strategy/StrategyInterface.php
 
 		-
-			message: '#^Property App\\Billing\\UseCase\\AddPaymentUseCase\:\:\$paymentRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Billing/UseCase/AddPaymentUseCase.php
-
-		-
 			message: '#^Method App\\Billing\\UseCase\\GetPaymentsByMetaUseCase\:\:__construct\(\) has parameter \$paymentRepository with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -4339,54 +4333,6 @@ parameters:
 			path: src/Event/Print/ParticipantList.php
 
 		-
-			message: '#^Property App\\Event\\UseCase\\CopyEventUseCase\:\:\$eventRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Event/UseCase/CopyEventUseCase.php
-
-		-
-			message: '#^Property App\\Event\\UseCase\\CopyEventUseCase\:\:\$participantFieldRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Event/UseCase/CopyEventUseCase.php
-
-		-
-			message: '#^Property App\\Event\\UseCase\\CopyEventUseCase\:\:\$sessionRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Event/UseCase/CopyEventUseCase.php
-
-		-
-			message: '#^Property App\\Event\\UseCase\\CopyEventUseCase\:\:\$ticketRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Event/UseCase/CopyEventUseCase.php
-
-		-
-			message: '#^Property App\\Event\\UseCase\\CreateEventUseCase\:\:\$eventRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Event/UseCase/CreateEventUseCase.php
-
-		-
-			message: '#^Property App\\Event\\UseCase\\CreateEventUseCase\:\:\$sessionRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Event/UseCase/CreateEventUseCase.php
-
-		-
-			message: '#^Property App\\Event\\UseCase\\CreateSessionForEventUseCase\:\:\$sessionRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Event/UseCase/CreateSessionForEventUseCase.php
-
-		-
-			message: '#^Property App\\Event\\UseCase\\CreateTicketForEventUseCase\:\:\$ticketRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Event/UseCase/CreateTicketForEventUseCase.php
-
-		-
 			message: '#^Method App\\Event\\UseCase\\ImportParticipantsUseCase\:\:createCheckout\(\) has parameter \$participants with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -4411,24 +4357,6 @@ parameters:
 			path: src/Event/UseCase/ImportParticipantsUseCase.php
 
 		-
-			message: '#^Property App\\Event\\UseCase\\ImportParticipantsUseCase\:\:\$checkoutRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Event/UseCase/ImportParticipantsUseCase.php
-
-		-
-			message: '#^Property App\\Event\\UseCase\\ImportParticipantsUseCase\:\:\$participantRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Event/UseCase/ImportParticipantsUseCase.php
-
-		-
-			message: '#^Property App\\Event\\UseCase\\PaidCheckoutUseCase\:\:\$checkoutRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Event/UseCase/PaidCheckoutUseCase.php
-
-		-
 			message: '#^Method App\\Event\\UseCase\\PrintParticipantsUseCase\:\:generateFilename\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -4447,48 +4375,6 @@ parameters:
 			path: src/Event/UseCase/PrintParticipantsUseCase.php
 
 		-
-			message: '#^Property App\\Event\\UseCase\\PrintParticipantsUseCase\:\:\$checkoutRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Event/UseCase/PrintParticipantsUseCase.php
-
-		-
-			message: '#^Property App\\Event\\UseCase\\PrintParticipantsUseCase\:\:\$participantFieldRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Event/UseCase/PrintParticipantsUseCase.php
-
-		-
-			message: '#^Property App\\Event\\UseCase\\Registration\\CheckSubscriptionUseCase\:\:\$useCaseBus has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Event/UseCase/Registration/CheckSubscriptionUseCase.php
-
-		-
-			message: '#^Method App\\Event\\UseCase\\Registration\\CheckoutPaymentUseCase\:\:page\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Event/UseCase/Registration/CheckoutPaymentUseCase.php
-
-		-
-			message: '#^Property App\\Event\\UseCase\\Registration\\GetEventUseCase\:\:\$eventRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Event/UseCase/Registration/GetEventUseCase.php
-
-		-
-			message: '#^Property App\\Event\\UseCase\\Registration\\GetEventUseCase\:\:\$participantFieldRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Event/UseCase/Registration/GetEventUseCase.php
-
-		-
-			message: '#^Property App\\Event\\UseCase\\Registration\\GetEventUseCase\:\:\$ticketRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Event/UseCase/Registration/GetEventUseCase.php
-
-		-
 			message: '#^Method App\\Event\\UseCase\\Registration\\GetUserRegistrationsUseCase\:\:byId\(\) has parameter \$rows with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -4503,18 +4389,6 @@ parameters:
 		-
 			message: '#^Method App\\Event\\UseCase\\Registration\\RegisterToEventUseCase\:\:calculateAmount\(\) has parameter \$tickets with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: src/Event/UseCase/Registration/RegisterToEventUseCase.php
-
-		-
-			message: '#^Property App\\Event\\UseCase\\Registration\\RegisterToEventUseCase\:\:\$checkoutRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Event/UseCase/Registration/RegisterToEventUseCase.php
-
-		-
-			message: '#^Property App\\Event\\UseCase\\Registration\\RegisterToEventUseCase\:\:\$participantRepository has no type specified\.$#'
-			identifier: missingType.property
 			count: 1
 			path: src/Event/UseCase/Registration/RegisterToEventUseCase.php
 
@@ -4563,18 +4437,6 @@ parameters:
 		-
 			message: '#^Method App\\Event\\UseCase\\UpdateEventUseCase\:\:updateTickets\(\) has parameter \$oldTickets with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: src/Event/UseCase/UpdateEventUseCase.php
-
-		-
-			message: '#^Property App\\Event\\UseCase\\UpdateEventUseCase\:\:\$eventRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Event/UseCase/UpdateEventUseCase.php
-
-		-
-			message: '#^Property App\\Event\\UseCase\\UpdateEventUseCase\:\:\$sessionRepository has no type specified\.$#'
-			identifier: missingType.property
 			count: 1
 			path: src/Event/UseCase/UpdateEventUseCase.php
 
@@ -5355,18 +5217,6 @@ parameters:
 		-
 			message: '#^Method App\\Membership\\Controller\\RegistrationController\:\:paymentAction\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: src/Membership/Controller/RegistrationController.php
-
-		-
-			message: '#^Method App\\Membership\\Controller\\RegistrationController\:\:paymentResponse\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Membership/Controller/RegistrationController.php
-
-		-
-			message: '#^Method App\\Membership\\Controller\\RegistrationController\:\:paymentResponse\(\) has parameter \$res with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
 			count: 1
 			path: src/Membership/Controller/RegistrationController.php
 
@@ -6289,12 +6139,6 @@ parameters:
 			path: src/Membership/UseCase/GetLessonsCompletudeUseCase.php
 
 		-
-			message: '#^Property App\\Membership\\UseCase\\GetLessonsCompletudeUseCase\:\:\$dateHelper has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/GetLessonsCompletudeUseCase.php
-
-		-
 			message: '#^Method App\\Membership\\UseCase\\ImportMembersUseCase\:\:createMember\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -6333,18 +6177,6 @@ parameters:
 		-
 			message: '#^Method App\\Membership\\UseCase\\ImportMembersUseCase\:\:updateMember\(\) has parameter \$data with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/ImportMembersUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\ImportMembersUseCase\:\:\$memberHelper has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/ImportMembersUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\ImportMembersUseCase\:\:\$memberRepository has no type specified\.$#'
-			identifier: missingType.property
 			count: 1
 			path: src/Membership/UseCase/ImportMembersUseCase.php
 
@@ -6427,60 +6259,6 @@ parameters:
 			path: src/Membership/UseCase/ImportSubscriptionsUseCase.php
 
 		-
-			message: '#^Property App\\Membership\\UseCase\\ImportSubscriptionsUseCase\:\:\$contactRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/ImportSubscriptionsUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\ImportSubscriptionsUseCase\:\:\$dateHelper has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/ImportSubscriptionsUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\ImportSubscriptionsUseCase\:\:\$emailHelper has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/ImportSubscriptionsUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\ImportSubscriptionsUseCase\:\:\$memberHelper has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/ImportSubscriptionsUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\ImportSubscriptionsUseCase\:\:\$memberRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/ImportSubscriptionsUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\ImportSubscriptionsUseCase\:\:\$nameHelper has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/ImportSubscriptionsUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\ImportSubscriptionsUseCase\:\:\$phoneHelper has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/ImportSubscriptionsUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\ImportSubscriptionsUseCase\:\:\$sessionRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/ImportSubscriptionsUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\ImportSubscriptionsUseCase\:\:\$subscriptionRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/ImportSubscriptionsUseCase.php
-
-		-
 			message: '#^Method App\\Membership\\UseCase\\PrintPeriodUseCase\:\:generateFilename\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -6491,24 +6269,6 @@ parameters:
 			identifier: missingType.parameter
 			count: 1
 			path: src/Membership/UseCase/PrintPeriodUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\CalculateRegistrationTotalUseCase\:\:\$campaignRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Request/CalculateRegistrationTotalUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\CalculateRegistrationTotalUseCase\:\:\$licenses has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Request/CalculateRegistrationTotalUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\CalculateRegistrationTotalUseCase\:\:\$unitPrice has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Request/CalculateRegistrationTotalUseCase.php
 
 		-
 			message: '#^Method App\\Membership\\UseCase\\Request\\ConvertRequestToSubscriptionsUseCase\:\:createMember\(\) has no return type specified\.$#'
@@ -6525,36 +6285,6 @@ parameters:
 		-
 			message: '#^Method App\\Membership\\UseCase\\Request\\ConvertRequestToSubscriptionsUseCase\:\:extractContacts\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/ConvertRequestToSubscriptionsUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\ConvertRequestToSubscriptionsUseCase\:\:\$contactRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Request/ConvertRequestToSubscriptionsUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\ConvertRequestToSubscriptionsUseCase\:\:\$memberHelper has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Request/ConvertRequestToSubscriptionsUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\ConvertRequestToSubscriptionsUseCase\:\:\$memberRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Request/ConvertRequestToSubscriptionsUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\ConvertRequestToSubscriptionsUseCase\:\:\$sessionRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Request/ConvertRequestToSubscriptionsUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\ConvertRequestToSubscriptionsUseCase\:\:\$subscriptionRepository has no type specified\.$#'
-			identifier: missingType.property
 			count: 1
 			path: src/Membership/UseCase/Request/ConvertRequestToSubscriptionsUseCase.php
 
@@ -6607,74 +6337,8 @@ parameters:
 			path: src/Membership/UseCase/Request/MarkAsApprovedRequestUseCase.php
 
 		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\MarkAsApprovedRequestUseCase\:\:\$campaignRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsApprovedRequestUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\MarkAsApprovedRequestUseCase\:\:\$eventDispatcher has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsApprovedRequestUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\MarkAsApprovedRequestUseCase\:\:\$mailService has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsApprovedRequestUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\MarkAsApprovedRequestUseCase\:\:\$paymentPageUrl has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsApprovedRequestUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\MarkAsApprovedRequestUseCase\:\:\$requestRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsApprovedRequestUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\MarkAsCancelledRequestUseCase\:\:\$eventDispatcher has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsCancelledRequestUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\MarkAsCancelledRequestUseCase\:\:\$requestRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsCancelledRequestUseCase.php
-
-		-
 			message: '#^Method App\\Membership\\UseCase\\Request\\MarkAsPaidRequestUseCase\:\:buildContactUrl\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsPaidRequestUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\MarkAsPaidRequestUseCase\:\:\$campaignRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsPaidRequestUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\MarkAsPaidRequestUseCase\:\:\$contactPageUrl has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsPaidRequestUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\MarkAsPaidRequestUseCase\:\:\$mailService has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsPaidRequestUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\MarkAsPaidRequestUseCase\:\:\$requestRepository has no type specified\.$#'
-			identifier: missingType.property
 			count: 1
 			path: src/Membership/UseCase/Request/MarkAsPaidRequestUseCase.php
 
@@ -6689,66 +6353,6 @@ parameters:
 			identifier: missingType.parameter
 			count: 1
 			path: src/Membership/UseCase/Request/MarkAsRejectedRequestUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\MarkAsRejectedRequestUseCase\:\:\$campaignRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsRejectedRequestUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\MarkAsRejectedRequestUseCase\:\:\$editUrl has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsRejectedRequestUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\MarkAsRejectedRequestUseCase\:\:\$mailService has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsRejectedRequestUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Request\\MarkAsRejectedRequestUseCase\:\:\$requestRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Request/MarkAsRejectedRequestUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\PayUseCase\:\:processBankTransferPayment\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/PayUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\PayUseCase\:\:processCheckPayment\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/PayUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\PayUseCase\:\:processCreditCardPayment\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/PayUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\PayUseCase\:\:processCreditCardXPayment\(\) has parameter \$pay with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/PayUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\PayUseCase\:\:processCreditCardXPayment\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/PayUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\Request\\RequestPaymentUseCase\:\:execute\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/Request/RequestPaymentUseCase.php
 
 		-
 			message: '#^Method App\\Membership\\UseCase\\Request\\ResendPaymentUseCase\:\:buildPaymentUrl\(\) has no return type specified\.$#'
@@ -6803,18 +6407,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Membership/UseCase/Subscription/Export/XlsxExport.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Subscription\\ExportSubscriptionsUseCase\:\:\$dateHelper has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Subscription/ExportSubscriptionsUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\Subscription\\HasSubscriptionUseCase\:\:\$subscriptionRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/UseCase/Subscription/HasSubscriptionUseCase.php
 
 		-
 			message: '#^Method App\\Membership\\UseCase\\SyncSubscriptionsUseCase\:\:createMember\(\) has no return type specified\.$#'
@@ -6915,12 +6507,6 @@ parameters:
 		-
 			message: '#^Method App\\Membership\\UseCase\\SyncSubscriptionsUseCase\:\:updateMember\(\) has parameter \$data with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/UseCase/SyncSubscriptionsUseCase.php
-
-		-
-			message: '#^Property App\\Membership\\UseCase\\SyncSubscriptionsUseCase\:\:\$memberHelper has no type specified\.$#'
-			identifier: missingType.property
 			count: 1
 			path: src/Membership/UseCase/SyncSubscriptionsUseCase.php
 

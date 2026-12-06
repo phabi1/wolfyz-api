@@ -2,15 +2,16 @@
 
 namespace App\Billing\UseCase;
 
+use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
 
 /**
  * @implements UseCaseInterface<AddPaymentInput, \stdClass>
  */
-class AddPaymentUseCase implements UseCaseInterface
+final class AddPaymentUseCase implements UseCaseInterface
 {
-    private $paymentRepository;
+    private readonly EntityRepositoryInterface $paymentRepository;
 
     public function __construct(EntityManager $entityManager)
     {

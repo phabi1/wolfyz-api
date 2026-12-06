@@ -8,32 +8,31 @@ use App\Core\UseCase\UseCaseInterface;
 use App\Membership\Print\PresenceList;
 
 /**
- * @implements UseCaseInterface<PrintPeriodInput, array{pdf: string, filename: string}>
+ * @implements UseCaseInterface<PrintPeriodInput, PrintPeriodOutput>
  */
-class PrintPeriodUseCase implements UseCaseInterface
+final class PrintPeriodUseCase implements UseCaseInterface
 {
     /**
      * Summary of PeriodRepository
      * @var EntityRepositoryInterface
      */
-    private EntityRepositoryInterface $periodRepository;
+    private readonly EntityRepositoryInterface $periodRepository;
 
     /**
      * Summary of lessonRepository
      * @var EntityRepositoryInterface
      */
-    private EntityRepositoryInterface $lessonRepository;
+    private readonly EntityRepositoryInterface $lessonRepository;
 
-    private EntityRepositoryInterface $sessionRepository;
+    private readonly EntityRepositoryInterface $sessionRepository;
 
     /**
      * Summary of MemberRepository
      * @var EntityRepositoryInterface
      */
-    private EntityRepositoryInterface $memberRepository;
-    private EntityRepositoryInterface $contactRepository;
-    private EntityRepositoryInterface $subscriptionRepository;
-
+    private readonly EntityRepositoryInterface $memberRepository;
+    private readonly EntityRepositoryInterface $contactRepository;
+    private readonly EntityRepositoryInterface $subscriptionRepository;
 
     public function __construct(EntityManager $entityManager)
     {
@@ -132,10 +131,7 @@ class PrintPeriodUseCase implements UseCaseInterface
         $pdf->setMembers($membersByLessons);
 
         $pdfContent = $pdf->render();
-        return [
-            'pdf' => $pdfContent,
-            'filename' => $this->generateFilename($period)
-        ];
+        return new PrintPeriodOutput($pdfContent, $this->generateFilename($period));
     }
 
     protected function generateFilename($period)

@@ -12,11 +12,11 @@ use App\Event\Entity\Repository\TicketRepositoryInterface;
 /**
  * @implements UseCaseInterface<CreateParticipantInput, \stdClass>
  */
-class CreateParticipantUseCase implements UseCaseInterface
+final class CreateParticipantUseCase implements UseCaseInterface
 {
-    private EventRepositoryInterface $eventRepository;
-    private TicketRepositoryInterface $ticketRepository;
-    private ParticipantRepositoryInterface $participantRepository;
+    private readonly EventRepositoryInterface $eventRepository;
+    private readonly TicketRepositoryInterface $ticketRepository;
+    private readonly ParticipantRepositoryInterface $participantRepository;
 
     public function __construct(
         EntityManager $entityManager

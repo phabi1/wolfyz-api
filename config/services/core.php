@@ -66,6 +66,10 @@ return
             'arguments' => ['@use-case-bus'],
             'tags' => [['name' => 'controller.helper', 'value' => 'use-case-bus']]
         ],
+        'controller.helper.serialize' => [
+            'class' => \App\Core\Mvc\Controller\Helper\Serialize::class,
+            'tags' => [['name' => 'controller.helper', 'value' => 'serialize']]
+        ],
         'view.helper.asset' => [
             'class' => \App\Core\Mvc\View\Helper\Asset::class,
             'arguments' => ['!media.server'],

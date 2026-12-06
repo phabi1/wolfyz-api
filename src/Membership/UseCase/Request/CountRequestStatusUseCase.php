@@ -8,26 +8,29 @@ use App\Core\Entity\EntityManager;
 use App\Core\Entity\Repositories;
 
 /**
- * @implements UseCaseInterface<CountRequestStatusInput, array<string, int>>
+ * @implements UseCaseInterface<CountRequestStatusInput, CountRequestStatusOutput>
  */
-class CountRequestStatusUseCase implements UseCaseInterface
+final class CountRequestStatusUseCase implements UseCaseInterface
 {
-    private RequestEntityRepositoryInterface $requestRepository;
+    private readonly RequestEntityRepositoryInterface $requestRepository;
 
     public function __construct(EntityManager $entityManager)
     {
         $this->requestRepository = Repositories::expect($entityManager->getRepository('wolf-memberships.request'), RequestEntityRepositoryInterface::class);
     }
 
-    public function execute(object $input): array
+    public function execute(object $input): CountRequestStatusOutput
     {
         $campaignId = $input->campaignId;
         $status = ['pending', 'approved', 'rejected', 'cancelled', 'paid'];
         $countByStatus = $this->requestRepository->countByStatus($campaignId, $status);
 
-        return array_reduce($status, function ($carry, $s) use ($countByStatus) {
-            $carry[$s] = isset($countByStatus[$s]) ? $countByStatus[$s] : 0;
-            return $carry;
-        }, []);
+        return new CountRequestStatusOutput(
+            pending: (int) ($countByStatus['pending'] ?? 0),
+            approved: (int) ($countByStatus['approved'] ?? 0),
+            rejected: (int) ($countByStatus['rejected'] ?? 0),
+            cancelled: (int) ($countByStatus['cancelled'] ?? 0),
+            paid: (int) ($countByStatus['paid'] ?? 0),
+        );
     }
 }

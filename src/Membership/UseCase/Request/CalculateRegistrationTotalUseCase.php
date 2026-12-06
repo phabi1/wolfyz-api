@@ -2,26 +2,23 @@
 
 namespace App\Membership\UseCase\Request;
 
+use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
 
 /**
- * @implements UseCaseInterface<CalculateRegistrationTotalInput, array{items: list<array{type: 'discount'|'fee'|'participant', participant_index: int|null, name: string, amount: int, currency: string}>, total_amount: int, currency: string}>
+ * @implements UseCaseInterface<CalculateRegistrationTotalInput, CalculateRegistrationTotalOutput>
  */
-class CalculateRegistrationTotalUseCase implements UseCaseInterface
+final class CalculateRegistrationTotalUseCase implements UseCaseInterface
 {
-    private $campaignRepository;
-
-    private $unitPrice = 0;
-
-    private $licenses = [];
+    private readonly EntityRepositoryInterface $campaignRepository;
 
     public function __construct(EntityManager $entityManager)
     {
         $this->campaignRepository = $entityManager->getRepository('wolf-memberships.campaign');
     }
 
-    public function execute(object $input): array
+    public function execute(object $input): CalculateRegistrationTotalOutput
     {
         $campaignId = $input->campaignId;
         if (!$campaignId) {
@@ -34,13 +31,13 @@ class CalculateRegistrationTotalUseCase implements UseCaseInterface
             throw new \InvalidArgumentException('Campaign not found.');
         }
 
-        $this->licenses = $campaign->settings->licenses ?? [];
-        $this->unitPrice = (int) ($campaign->settings->contribution_amount ?? 0);
+        $licenses = $campaign->settings->licenses ?? [];
+        $unitPrice = (int) ($campaign->settings->contribution_amount ?? 0);
         
         $participants = $input->participants;
         
         if (count($participants) > 2) {
-            $this->unitPrice = $campaign->settings->contribution_family_amount ?? 0; // Apply the same unit price for more than 2 participants
+            $unitPrice = $campaign->settings->contribution_family_amount ?? 0; // Apply the same unit price for more than 2 participants
         }
 
         $discountAmount = 0;
@@ -57,11 +54,11 @@ class CalculateRegistrationTotalUseCase implements UseCaseInterface
                 'type' => 'participant',
                 'participant_index' => $index,
                 'name' => 'Cotisation',
-                'amount' => $this->unitPrice,
+                'amount' => $unitPrice,
                 'currency' => 'EUR',
             ];
 
-            $license = $this->selectGoodLicense($birthdate);
+            $license = $this->selectGoodLicense($birthdate, $licenses);
             if ($license) {
                 $items[] = [
                     'type' => 'fee',
@@ -84,24 +81,25 @@ class CalculateRegistrationTotalUseCase implements UseCaseInterface
             ];
         }
 
-        return [
-            'items' => $items,
-            'total_amount' => (int) array_sum(array_column($items, 'amount')),
-            'currency' => 'EUR',
-        ];
+        return new CalculateRegistrationTotalOutput(
+            items: $items,
+            totalAmount: (int) array_sum(array_column($items, 'amount')),
+            currency: 'EUR',
+        );
     }
 
-    private function selectGoodLicense(string $birthdate): \stdClass|null
+    /**
+     * @param array<\stdClass> $licenses Of the campaign settings
+     */
+    private function selectGoodLicense(string $birthdate, array $licenses): \stdClass|null
     {
         if (empty($birthdate)) {
             return null;
         }
 
-        if (empty($this->licenses)) {
+        if (empty($licenses)) {
             return null;
         }
-
-        $licenses = $this->licenses;
 
         $birthDateTime = new \DateTime($birthdate);
         $year = (int) $birthDateTime->format('Y');

@@ -12,35 +12,27 @@ use App\Membership\Event\RequestStatusChangedEvent;
 use App\Membership\Request\Invoice;
 
 /**
- * @implements UseCaseInterface<MarkAsPaidRequestInput, array{}>
+ * @implements UseCaseInterface<MarkAsPaidRequestInput, void>
  */
-class MarkAsPaidRequestUseCase implements UseCaseInterface
+final class MarkAsPaidRequestUseCase implements UseCaseInterface
 {
-    private $campaignRepository;
+    private readonly EntityRepositoryInterface $campaignRepository;
 
-    private $requestRepository;
+    private readonly EntityRepositoryInterface $requestRepository;
 
-    private EntityRepositoryInterface $requestLogRepository;
+    private readonly EntityRepositoryInterface $requestLogRepository;
 
-    private $mailService;
-    private EventDispatcher $eventDispatcher;
+    private readonly ?string $contactPageUrl;
 
-    private $contactPageUrl;
-
-    private Invoice $invoice;
-
-    public function __construct(EntityManager $entityManager, Mailer $mailService, Parameters $parameters, EventDispatcher $eventDispatcher, Invoice $invoice)
+    public function __construct(EntityManager $entityManager, private readonly Mailer $mailService, Parameters $parameters, private readonly EventDispatcher $eventDispatcher, private readonly Invoice $invoice)
     {
         $this->campaignRepository = $entityManager->getRepository('wolf-memberships.campaign');
         $this->requestRepository = $entityManager->getRepository('wolf-memberships.request');
         $this->requestLogRepository = $entityManager->getRepository('wolf-memberships.request_log');
-        $this->mailService = $mailService;
-        $this->eventDispatcher = $eventDispatcher;
         $this->contactPageUrl = $parameters->get('site_contact_url');
-        $this->invoice = $invoice;
     }
 
-    public function execute(object $input): array
+    public function execute(object $input): void
     {
         $campaignId = $input->campaignId;
         if (!$campaignId) {
@@ -102,8 +94,6 @@ class MarkAsPaidRequestUseCase implements UseCaseInterface
             RequestStatusChangedEvent::EVENT,
             new RequestStatusChangedEvent($updatedRequest, 'paid')
         );
-
-        return [];
     }
 
     private function buildContactUrl()

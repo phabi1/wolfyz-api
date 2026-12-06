@@ -26,7 +26,7 @@ class ImportParticipantsUseCaseTest extends TestCase
             $this->row(' jean  MARIE ', 'de Lucca', 2, ['reference' => '100000003', 'status' => 'pending']),
         ]));
 
-        $this->assertSame(3, $res['created']);
+        $this->assertSame(3, $res->created);
         $this->assertCount(2, $this->checkouts);
         $this->assertSame(7500, $this->checkouts[0]['amount']);
         $this->assertSame('paid', $this->checkouts[0]['status']);
@@ -53,8 +53,8 @@ class ImportParticipantsUseCaseTest extends TestCase
             $this->row('Hugo', 'Durand', 99),
         ]));
 
-        $this->assertSame(['duplicate', 'created', 'duplicate', 'error', 'error'], array_column($res['rows'], 'status'));
-        $this->assertSame([1, 2, 2], [$res['created'], $res['duplicates'], $res['errors']]);
+        $this->assertSame(['duplicate', 'created', 'duplicate', 'error', 'error'], array_column($res->rows, 'status'));
+        $this->assertSame([1, 2, 2], [$res->created, $res->duplicates, $res->errors]);
         $this->assertCount(1, $this->participants);
     }
 
@@ -64,7 +64,7 @@ class ImportParticipantsUseCaseTest extends TestCase
             $this->row('Louis', 'Durand', 1),
         ]));
 
-        $this->assertSame(1, $res['created']);
+        $this->assertSame(1, $res->created);
         $this->assertSame([], $this->checkouts);
         $this->assertSame([], $this->participants);
     }

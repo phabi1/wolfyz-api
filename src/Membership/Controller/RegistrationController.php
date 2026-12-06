@@ -3,12 +3,15 @@
 
 namespace App\Membership\Controller;
 
+use App\Membership\UseCase\Request\GetRegistrationOutput;
 use App\Core\Mvc\Controller\ApiController;
 use App\Membership\UseCase\Request\CalculateRegistrationTotalInput;
+use App\Membership\UseCase\Request\CalculateRegistrationTotalOutput;
 use App\Membership\UseCase\Request\GetRegistrationInput;
 use App\Membership\UseCase\Request\GetUserRequestsInput;
 use App\Membership\UseCase\Request\RegisterToCampaignInput;
 use App\Membership\UseCase\Request\RequestPaymentInput;
+use App\Membership\UseCase\Request\RequestPaymentOutput;
 use App\Membership\UseCase\Request\RequestPaymentUseCase;
 use App\Membership\UseCase\Request\UpdateRequestInput;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -22,13 +25,21 @@ class RegistrationController extends ApiController
 
         $token = $request->query->get('token');
 
+        /** @var GetRegistrationOutput $res */
         $res = $this->useCaseBus('wolf-memberships.get_registration_for_campaign', new GetRegistrationInput(
             campaignId: (int) $campaignId,
             requestId: (int) $request->query->get('request_id'),
             token: $token !== null ? (string) $token : null,
         ));
 
-        return $res;
+        // The request and its discount only when a request was asked for.
+        $data = $this->serialize($res);
+        unset($data['has_request']);
+        if (!$res->hasRequest) {
+            unset($data['request'], $data['discount']);
+        }
+
+        return $data;
     }
 
     /**
@@ -41,9 +52,9 @@ class RegistrationController extends ApiController
             return new JsonResponse(['message' => 'Forbidden'], 403);
         }
 
-        return $this->useCaseBus('wolf-memberships.get_user_requests', new GetUserRequestsInput(
+        return $this->serialize($this->useCaseBus('wolf-memberships.get_user_requests', new GetUserRequestsInput(
             email: $identity->getVerifiedEmail(),
-        ));
+        )));
     }
 
     public function calculateTotalAction(Request $request)
@@ -56,6 +67,7 @@ class RegistrationController extends ApiController
         $participants = $payload['participants'] ?? [];
         $discount = $payload['discount'] ?? 0;
 
+        /** @var CalculateRegistrationTotalOutput $total */
         $total = $this->useCaseBus('wolf-memberships.calculate_registration_total', new CalculateRegistrationTotalInput(
             campaignId: (int) $campaignId,
             participants: is_array($participants) ? $participants : [],
@@ -64,9 +76,9 @@ class RegistrationController extends ApiController
 
         return [
             'success' => true,
-            'total_amount' => $total['total_amount'] ?? 0,
-            'currency' => $total['currency'] ?? 'EUR',
-            'pricing_breakdown' => $total['items'] ?? [],
+            'total_amount' => $total->totalAmount,
+            'currency' => $total->currency,
+            'pricing_breakdown' => $total->items,
         ];
     }
 
@@ -149,12 +161,16 @@ class RegistrationController extends ApiController
         return $this->paymentResponse($res);
     }
 
-    private function paymentResponse(array $res)
+    /**
+     * @return JsonResponse|array<string, mixed>
+     */
+    private function paymentResponse(RequestPaymentOutput $res): JsonResponse|array
     {
-        return match ($res['error'] ?? null) {
+        return match ($res->error) {
             RequestPaymentUseCase::ERROR_NOT_FOUND => new JsonResponse(['message' => 'Request not found'], 404),
-            RequestPaymentUseCase::ERROR_NOT_APPROVED => new JsonResponse(['message' => 'The request is not approved', 'status' => $res['status'] ?? null], 409),
-            default => $res,
+            RequestPaymentUseCase::ERROR_NOT_APPROVED => new JsonResponse(['message' => 'The request is not approved', 'status' => $res->status], 409),
+            // The page or the redirection: the null properties are left out.
+            default => $this->serialize($res, skipNull: true),
         };
     }
 }

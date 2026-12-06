@@ -7,18 +7,18 @@ use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\UseCase\UseCaseInterface;
 
 /**
- * @implements UseCaseInterface<GetHistoryOfRequestInput, list<\stdClass>>
+ * @implements UseCaseInterface<GetHistoryOfRequestInput, GetHistoryOfRequestOutput>
  */
-class GetHistoryOfRequestUseCase implements UseCaseInterface
+final class GetHistoryOfRequestUseCase implements UseCaseInterface
 {
-    private EntityRepositoryInterface $requestLogRepository;
+    private readonly EntityRepositoryInterface $requestLogRepository;
 
-    function __construct(EntityManager $entityManager)
+    public function __construct(EntityManager $entityManager)
     {
         $this->requestLogRepository = $entityManager->getRepository('wolf-memberships.request_log');
     }
 
-    public function execute(object $input): array
+    public function execute(object $input): GetHistoryOfRequestOutput
     {
         $results = $this->requestLogRepository->find([
             'request_id' => ['eq' => $input->requestId],
@@ -43,7 +43,7 @@ class GetHistoryOfRequestUseCase implements UseCaseInterface
             }
         }
 
-        return $results ?: [];
+        return new GetHistoryOfRequestOutput(array_values($results));
     }
 
     protected function getUsers($ids) {

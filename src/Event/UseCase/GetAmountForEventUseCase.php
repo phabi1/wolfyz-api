@@ -10,10 +10,10 @@ use App\Event\Entity\Repository\CheckoutRepositoryInterface;
 /**
  * @implements UseCaseInterface<GetAmountForEventInput, float|int>
  */
-class GetAmountForEventUseCase implements UseCaseInterface
+final class GetAmountForEventUseCase implements UseCaseInterface
 {
 
-    private CheckoutRepositoryInterface $checkoutRepository;
+    private readonly CheckoutRepositoryInterface $checkoutRepository;
 
     public function __construct(EntityManager $entityManager)
     {

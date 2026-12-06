@@ -2,6 +2,8 @@
 
 namespace App\Test\Event\UseCase;
 
+use App\Core\Mvc\Controller\Helper\Serialize;
+use App\Billing\UseCase\CreatePaymentOutput;
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\UseCase\UseCaseBus;
@@ -20,12 +22,12 @@ class CheckoutPaymentUseCaseTest extends TestCase
     {
         $res = $this->useCase()->execute($this->params());
 
-        $this->assertSame('pending', $res['status']);
-        $this->assertSame(3000, $res['amount']);
-        $this->assertSame('EVT-12', $res['reference']);
-        $this->assertSame('Stage', $res['event']['title']);
-        $this->assertSame([['firstname' => 'Ada', 'lastname' => 'Lovelace', 'ticket' => 'Adulte']], $res['participants']);
-        $this->assertSame(['check'], array_column($res['payment_methods'], 'id'));
+        $this->assertSame('pending', $res->status);
+        $this->assertSame(3000, $res->amount);
+        $this->assertSame('EVT-12', $res->reference);
+        $this->assertSame('Stage', $res->event['title']);
+        $this->assertSame([['firstname' => 'Ada', 'lastname' => 'Lovelace', 'ticket' => 'Adulte']], $res->participants);
+        $this->assertSame(['check'], array_column($res->paymentMethods, 'id'));
         $this->assertSame([], $this->calls);
     }
 
@@ -33,11 +35,11 @@ class CheckoutPaymentUseCaseTest extends TestCase
     {
         $useCase = $this->useCase();
 
-        $this->assertSame(['error' => 'not_found'], $useCase->execute($this->params(['token' => 'other'])));
-        $this->assertSame(['error' => 'not_found'], $useCase->execute($this->params(['token' => ''])));
-        $this->assertSame(['error' => 'not_found'], $useCase->execute($this->params(['event_id' => 6])));
-        $this->assertSame(['error' => 'not_found'], $useCase->execute($this->params(['checkout_id' => 99])));
-        $this->assertSame(['error' => 'not_found'], $this->useCase(['token' => null])->execute($this->params()));
+        $this->assertSame(['error' => 'not_found'], (new Serialize())($useCase->execute($this->params(['token' => 'other'])), skipNull: true));
+        $this->assertSame(['error' => 'not_found'], (new Serialize())($useCase->execute($this->params(['token' => ''])), skipNull: true));
+        $this->assertSame(['error' => 'not_found'], (new Serialize())($useCase->execute($this->params(['event_id' => 6])), skipNull: true));
+        $this->assertSame(['error' => 'not_found'], (new Serialize())($useCase->execute($this->params(['checkout_id' => 99])), skipNull: true));
+        $this->assertSame(['error' => 'not_found'], (new Serialize())($this->useCase(['token' => null])->execute($this->params()), skipNull: true));
         $this->assertSame([], $this->calls);
     }
 
@@ -45,7 +47,7 @@ class CheckoutPaymentUseCaseTest extends TestCase
     {
         $res = $this->useCase()->execute($this->params(['payment_method' => 'check']));
 
-        $this->assertSame(['redirect_url' => 'https://pay.test'], $res);
+        $this->assertSame(['redirect_url' => 'https://pay.test'], (new Serialize())($res, skipNull: true));
         [$name, $params] = $this->calls[0];
         $this->assertSame('wolf-events.start_checkout_payment', $name);
         $this->assertSame('check', $params->method['id']);
@@ -60,7 +62,7 @@ class CheckoutPaymentUseCaseTest extends TestCase
     {
         $res = $this->useCase(['status' => 'paid'])->execute($this->params(['payment_method' => 'check']));
 
-        $this->assertSame(['error' => 'not_pending', 'status' => 'paid'], $res);
+        $this->assertSame(['error' => 'not_pending', 'status' => 'paid'], (new Serialize())($res, skipNull: true));
         $this->assertSame([], $this->calls);
     }
 
@@ -68,7 +70,7 @@ class CheckoutPaymentUseCaseTest extends TestCase
     {
         $res = $this->useCase()->execute($this->params(['payment_method' => 'cash']));
 
-        $this->assertSame(['error' => 'invalid_payment_method'], $res);
+        $this->assertSame(['error' => 'invalid_payment_method'], (new Serialize())($res, skipNull: true));
         $this->assertSame([], $this->calls);
     }
 
@@ -136,7 +138,7 @@ class CheckoutPaymentUseCaseTest extends TestCase
         $bus = $this->createMock(UseCaseBus::class);
         $bus->method('execute')->willReturnCallback(function (string $name, object $params) {
             $this->calls[] = [$name, $params];
-            return ['redirect_url' => 'https://pay.test'];
+            return new CreatePaymentOutput('https://pay.test');
         });
 
         return new CheckoutPaymentUseCase($entityManager, $bus);

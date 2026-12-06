@@ -10,32 +10,27 @@ use App\Membership\Event\RequestStatusChangedEvent;
 use App\Membership\Request\RequestMails;
 
 /**
- * @implements UseCaseInterface<MarkAsCancelledRequestInput, array{}>
+ * @implements UseCaseInterface<MarkAsCancelledRequestInput, void>
  */
-class MarkAsCancelledRequestUseCase implements UseCaseInterface
+final class MarkAsCancelledRequestUseCase implements UseCaseInterface
 {
-    private $requestRepository;
+    private readonly EntityRepositoryInterface $requestRepository;
 
-    private EntityRepositoryInterface $campaignRepository;
+    private readonly EntityRepositoryInterface $campaignRepository;
 
-    private EntityRepositoryInterface $requestLogRepository;
-
-    private RequestMails $mails;
-    private $eventDispatcher;
+    private readonly EntityRepositoryInterface $requestLogRepository;
 
     public function __construct(
         EntityManager $entityManager,
-        RequestMails $mails,
-        EventDispatcher $eventDispatcher
+        private readonly RequestMails $mails,
+        private readonly EventDispatcher $eventDispatcher
     ) {
         $this->requestRepository = $entityManager->getRepository('wolf-memberships.request');
         $this->campaignRepository = $entityManager->getRepository('wolf-memberships.campaign');
         $this->requestLogRepository = $entityManager->getRepository('wolf-memberships.request_log');
-        $this->mails = $mails;
-        $this->eventDispatcher = $eventDispatcher;
     }
 
-    public function execute(object $input): array
+    public function execute(object $input): void
     {
         $campaignId = $input->campaignId;
         if (!$campaignId) {
@@ -80,7 +75,5 @@ class MarkAsCancelledRequestUseCase implements UseCaseInterface
             RequestStatusChangedEvent::EVENT,
             new RequestStatusChangedEvent($updatedRequest, 'cancelled')
         );
-
-        return [];
     }
 }

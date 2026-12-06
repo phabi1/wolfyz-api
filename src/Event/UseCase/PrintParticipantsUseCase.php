@@ -12,27 +12,27 @@ use App\Event\Print\ParticipantList;
 use App\Event\Entity\Repository\SessionRepository;
 
 /**
- * @implements UseCaseInterface<PrintParticipantsInput, array{pdf: string, filename: string}>
+ * @implements UseCaseInterface<PrintParticipantsInput, PrintParticipantsOutput>
  */
-class PrintParticipantsUseCase implements UseCaseInterface
+final class PrintParticipantsUseCase implements UseCaseInterface
 {
-    private EntityRepositoryInterface $eventRepository;
+    private readonly EntityRepositoryInterface $eventRepository;
 
     /**
      * Summary of SessionRepository
      * @var SessionRepository
      */
-    private SessionRepository $sessionRepository;
+    private readonly SessionRepository $sessionRepository;
 
     /**
      * Summary of participantRepository
      * @var ParticipantRepositoryInterface
      */
-    private ParticipantRepositoryInterface $participantRepository;
+    private readonly ParticipantRepositoryInterface $participantRepository;
 
-    private $participantFieldRepository;
+    private readonly EntityRepositoryInterface $participantFieldRepository;
 
-    private $checkoutRepository;
+    private readonly EntityRepositoryInterface $checkoutRepository;
 
     public function __construct(EntityManager $entityManager)
     {
@@ -83,10 +83,10 @@ class PrintParticipantsUseCase implements UseCaseInterface
         $pdf->setPayerPhones($payerPhones);
         
         $pdfContent = $pdf->render();
-        return [
-            'pdf' => base64_encode($pdfContent),
-            'filename' => $this->generateFilename($event)
-        ];
+        return new PrintParticipantsOutput(
+            pdf: base64_encode($pdfContent),
+            filename: $this->generateFilename($event),
+        );
     }
 
     /** Time zone of the club: the dates are stored in UTC. */

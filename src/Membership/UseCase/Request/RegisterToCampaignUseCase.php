@@ -9,27 +9,24 @@ use App\Core\Entity\EntityManager;
 use App\Membership\Request\RequestMails;
 
 /**
- * @implements UseCaseInterface<RegisterToCampaignInput, array{request_id: int}>
+ * @implements UseCaseInterface<RegisterToCampaignInput, RegisterToCampaignOutput>
  */
-class RegisterToCampaignUseCase implements UseCaseInterface
+final class RegisterToCampaignUseCase implements UseCaseInterface
 {
-    private EntityRepositoryInterface $campaignRepository;
+    private readonly EntityRepositoryInterface $campaignRepository;
 
-    private EntityRepositoryInterface $requestRepository;
+    private readonly EntityRepositoryInterface $requestRepository;
 
-    private EntityRepositoryInterface $requestLogRepository;
+    private readonly EntityRepositoryInterface $requestLogRepository;
 
-    private RequestMails $mails;
-
-    public function __construct(EntityManager $entityManager, RequestMails $mails)
+    public function __construct(EntityManager $entityManager, private readonly RequestMails $mails)
     {
         $this->campaignRepository = $entityManager->getRepository('wolf-memberships.campaign');
         $this->requestRepository = $entityManager->getRepository('wolf-memberships.request');
         $this->requestLogRepository = $entityManager->getRepository('wolf-memberships.request_log');
-        $this->mails = $mails;
     }
 
-    public function execute(object $input): array
+    public function execute(object $input): RegisterToCampaignOutput
     {
         $campaignId = $input->campaignId;
         if (!$campaignId) {
@@ -79,8 +76,6 @@ class RegisterToCampaignUseCase implements UseCaseInterface
 
        
 
-        return [
-            'request_id' => $request->id,
-        ];
+        return new RegisterToCampaignOutput(requestId: (int) $request->id);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Event\UseCase\Registration;
 
+use App\Billing\UseCase\CreatePaymentOutput;
 use App\Billing\UseCase\CreatePaymentInput;
 use App\Core\UseCase\UseCaseBus;
 use App\Core\UseCase\UseCaseInterface;
@@ -13,11 +14,11 @@ use App\Event\Model\PaymentMethods;
  *
  * Input: StartCheckoutPaymentInput (method null for events without methods:
  * paymentType or HelloAsso).
- * Returns the billing response (redirect_url).
+ * Returns the billing response (CreatePaymentOutput: redirect URL).
  *
- * @implements UseCaseInterface<StartCheckoutPaymentInput, array{redirect_url: string}>
+ * @implements UseCaseInterface<StartCheckoutPaymentInput, CreatePaymentOutput>
  */
-class StartCheckoutPaymentUseCase implements UseCaseInterface
+final class StartCheckoutPaymentUseCase implements UseCaseInterface
 {
     public function __construct(private UseCaseBus $useCaseBus)
     {

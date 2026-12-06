@@ -9,9 +9,9 @@ use App\Core\UseCase\UseCaseInterface;
 /**
  * @implements UseCaseInterface<GetBankAmountInput, int>
  */
-class GetBankAmountUseCase implements UseCaseInterface
+final class GetBankAmountUseCase implements UseCaseInterface
 {
-    private PaymentRepositoryInterface $paymentRepository;
+    private readonly PaymentRepositoryInterface $paymentRepository;
 
     public function __construct(EntityManager $entityManager)
     {

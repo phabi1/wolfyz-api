@@ -12,6 +12,7 @@ use App\Core\Mail\Mailer;
 use App\Core\UseCase\UseCaseBus;
 use App\Membership\Event\RequestStatusChangedEvent;
 use App\Membership\UseCase\Request\CalculateRegistrationTotalInput;
+use App\Membership\UseCase\Request\CalculateRegistrationTotalOutput;
 use App\Membership\UseCase\Request\MarkAsApprovedRequestInput;
 use App\Membership\UseCase\Request\MarkAsApprovedRequestUseCase;
 use PHPUnit\Framework\TestCase;
@@ -100,14 +101,14 @@ final class MarkAsApprovedRequestUseCaseTest extends TestCase
                 participants: [],
                 discountAmount: 0,
             ))
-            ->willReturn(['items' => self::PRICING_ITEMS]);
+            ->willReturn(new CalculateRegistrationTotalOutput(self::PRICING_ITEMS, 12000, 'EUR'));
 
         $useCase = new MarkAsApprovedRequestUseCase($entityManager, $mailer, $parameters, $dispatcher, $useCaseBus);
-        self::assertSame([], $useCase->execute(new MarkAsApprovedRequestInput(
+        $useCase->execute(new MarkAsApprovedRequestInput(
             campaignId: 10,
             requestId: 42,
             userId: '7',
-        )));
+        ));
     }
 
     public function testExecuteThrowsWhenCampaignIdIsMissing(): void
@@ -173,12 +174,14 @@ final class MarkAsApprovedRequestUseCaseTest extends TestCase
                 })
             );
 
-        $useCase = new MarkAsApprovedRequestUseCase($entityManager, $mailer, $parameters, $dispatcher, $this->createMock(UseCaseBus::class));
-        self::assertSame([], $useCase->execute(new MarkAsApprovedRequestInput(
+        $useCaseBus = $this->createMock(UseCaseBus::class);
+        $useCaseBus->method('execute')->willReturn(new CalculateRegistrationTotalOutput([], 0, 'EUR'));
+        $useCase = new MarkAsApprovedRequestUseCase($entityManager, $mailer, $parameters, $dispatcher, $useCaseBus);
+        $useCase->execute(new MarkAsApprovedRequestInput(
             campaignId: 3,
             requestId: 11,
             userId: '1',
-        )));
+        ));
     }
 
     private function createEntityManager(

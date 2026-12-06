@@ -6,15 +6,13 @@ use App\Core\Db\Db;
 use App\Core\UseCase\UseCaseInterface;
 
 /**
- * @implements UseCaseInterface<CurrentWheelsInput, array<array{wheel_id: int, wheel_title: string, count: int}>>
+ * @implements UseCaseInterface<CurrentWheelsInput, CurrentWheelsOutput>
  */
-class CurrentWheelsUseCase implements UseCaseInterface
+final class CurrentWheelsUseCase implements UseCaseInterface
 {
-    private Db $db;
 
-    public function __construct(Db $db)
+    public function __construct(private readonly Db $db)
     {
-        $this->db = $db;
     }
 
     public function execute(object $input)
@@ -72,12 +70,12 @@ GROUP BY
 
         $items = $this->db->rows($sql);
 
-        return array_map(function ($row) {
+        return new CurrentWheelsOutput(array_map(function ($row) {
             return [
                 'wheel_id' => (int) $row->wheel_id,
                 'wheel_title' => $row->wheel_title,
                 'count' => (int) $row->count,
             ];
-        }, $items);
+        }, $items));
     }
 }

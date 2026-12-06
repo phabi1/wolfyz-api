@@ -9,26 +9,21 @@ use App\Core\UseCase\UseCaseInterface;
 use App\Membership\Request\Invoice;
 
 /**
- * @implements UseCaseInterface<SendInvoiceEmailFromRequestInput, array{request_id: int, email: string}>
+ * @implements UseCaseInterface<SendInvoiceEmailFromRequestInput, SendInvoiceEmailFromRequestOutput>
  */
-class SendInvoiceEmailFromRequestUseCase implements UseCaseInterface
+final class SendInvoiceEmailFromRequestUseCase implements UseCaseInterface
 {
-    private EntityRepositoryInterface $campaignRepository;
+    private readonly EntityRepositoryInterface $campaignRepository;
 
-    private EntityRepositoryInterface $requestRepository;
+    private readonly EntityRepositoryInterface $requestRepository;
 
-    private Mailer $mailService;
-    private Invoice $invoice;
-
-    public function __construct(EntityManager $entityManager, Mailer $mailService, Invoice $invoice)
+    public function __construct(EntityManager $entityManager, private readonly Mailer $mailService, private readonly Invoice $invoice)
     {
         $this->campaignRepository = $entityManager->getRepository('wolf-memberships.campaign');
         $this->requestRepository = $entityManager->getRepository('wolf-memberships.request');
-        $this->mailService = $mailService;
-        $this->invoice = $invoice;
     }
 
-    public function execute(object $input): array
+    public function execute(object $input): SendInvoiceEmailFromRequestOutput
     {
         $campaignId = $input->campaignId;
         if ($campaignId <= 0) {
@@ -78,9 +73,9 @@ class SendInvoiceEmailFromRequestUseCase implements UseCaseInterface
             throw new \RuntimeException('Failed to send invoice email.');
         }
 
-        return [
-            'request_id' => $request->id,
-            'email' => $request->email,
-        ];
+        return new SendInvoiceEmailFromRequestOutput(
+            requestId: (int) $request->id,
+            email: (string) $request->email,
+        );
     }
 }

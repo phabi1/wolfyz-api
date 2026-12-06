@@ -10,9 +10,9 @@ use App\Core\UseCase\UseCaseBus;
 /**
  * @implements UseCaseInterface<GetCurrentCampaignInput, \stdClass|null>
  */
-class GetCurrentCampaignUseCase implements UseCaseInterface
+final class GetCurrentCampaignUseCase implements UseCaseInterface
 {
-    private EntityRepositoryInterface $campaignRepository;
+    private readonly EntityRepositoryInterface $campaignRepository;
 
     public function __construct(EntityManager $entityManager)
     {

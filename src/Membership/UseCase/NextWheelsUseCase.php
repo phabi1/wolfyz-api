@@ -6,18 +6,16 @@ use App\Core\UseCase\UseCaseInterface;
 use App\Core\Db\Db;
 
 /**
- * @implements UseCaseInterface<NextWheelsInput, array<array{member_id: int, firstname: string, lastname: string, wheel_id: int, wheel_title: string}>>
+ * @implements UseCaseInterface<NextWheelsInput, NextWheelsOutput>
  */
-class NextWheelsUseCase implements UseCaseInterface
+final class NextWheelsUseCase implements UseCaseInterface
 {
-    private Db $db;
 
-    public function __construct(Db $db)
+    public function __construct(private readonly Db $db)
     {
-        $this->db = $db;
     }
 
-    public function execute(object $input): array
+    public function execute(object $input)
     {
         $campaignId = $input->campaignId;
         $sql = "WITH
@@ -96,7 +94,7 @@ ORDER BY
     member_id,
     next_wheel_id;";
         $res = $this->db->rows($sql);
-        return array_map(function ($row) {
+        return new NextWheelsOutput(array_map(function ($row) {
             return [
                 'member_id' => (int)$row->member_id,
                 'firstname' => $row->firstname,
@@ -104,6 +102,6 @@ ORDER BY
                 'wheel_id' => (int)$row->wheel_id,
                 'wheel_title' => $row->wheel_title,
             ];
-        }, $res);
+        }, $res));
     }
 }

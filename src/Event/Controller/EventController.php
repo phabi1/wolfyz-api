@@ -28,7 +28,7 @@ class EventController extends EntityController
     public function printParticipantsAction($request)
     {
         $id = $this->getIdentifierValue($request);
-        return $this->useCaseBus('wolf-events.print_participants', new PrintParticipantsInput(eventId: (int) $id));
+        return $this->serialize($this->useCaseBus('wolf-events.print_participants', new PrintParticipantsInput(eventId: (int) $id)));
     }
 
     public function amountAction ($request)

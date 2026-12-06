@@ -2,6 +2,8 @@
 
 namespace App\Membership\Controller;
 
+use App\Membership\UseCase\NextWheelsOutput;
+use App\Membership\UseCase\CurrentWheelsOutput;
 use Symfony\Component\HttpFoundation\Request;
 
 use App\Core\Mvc\Controller\EntityController;
@@ -34,11 +36,12 @@ class CampaignController extends EntityController
             return ['items' => []];
         }
 
+        /** @var CurrentWheelsOutput $items */
         $items = $this->useCaseBus('wolf-memberships.current_wheels', new CurrentWheelsInput(
             campaignId: (int) $campaignId,
         ));
 
-        return ['items' => $items];
+        return ['items' => $items->items];
     }
 
     public function nextWheelsAction(Request $request)
@@ -49,10 +52,11 @@ class CampaignController extends EntityController
             return ['items' => []];
         }
 
+        /** @var NextWheelsOutput $items */
         $items = $this->useCaseBus('wolf-memberships.next_wheels', new NextWheelsInput(
             campaignId: (int) $campaignId,
         ));
 
-        return ['items' => $items];
+        return ['items' => $items->items];
     }
 }

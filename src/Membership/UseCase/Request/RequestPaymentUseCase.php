@@ -2,6 +2,7 @@
 
 namespace App\Membership\UseCase\Request;
 
+use App\Billing\UseCase\CreatePaymentOutput;
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\UseCase\UseCaseBus;
@@ -16,15 +17,15 @@ use App\Core\UseCase\UseCaseInterface;
  * - with payment_method (and return_url): starts the payment, returns the
  *   URL to redirect the payer to.
  *
- * @implements UseCaseInterface<RequestPaymentInput, array<string, mixed>>
+ * @implements UseCaseInterface<RequestPaymentInput, RequestPaymentOutput>
  */
-class RequestPaymentUseCase implements UseCaseInterface
+final class RequestPaymentUseCase implements UseCaseInterface
 {
     public const ERROR_NOT_FOUND = 'not_found';
     public const ERROR_NOT_APPROVED = 'not_approved';
 
-    private EntityRepositoryInterface $campaignRepository;
-    private EntityRepositoryInterface $requestRepository;
+    private readonly EntityRepositoryInterface $campaignRepository;
+    private readonly EntityRepositoryInterface $requestRepository;
 
     public function __construct(EntityManager $entityManager, private UseCaseBus $useCaseBus)
     {
@@ -32,10 +33,7 @@ class RequestPaymentUseCase implements UseCaseInterface
         $this->requestRepository = $entityManager->getRepository('wolf-memberships.request');
     }
 
-    /**
-     * @return array{error?: string, status?: string, payment_methods?: array, total_amount?: int, currency?: string, items?: array, redirect_url?: string}
-     */
-    public function execute(object $input): array
+    public function execute(object $input): RequestPaymentOutput
     {
         $request = $this->requestRepository->findById($input->requestId);
         $token = $input->token;
@@ -45,14 +43,15 @@ class RequestPaymentUseCase implements UseCaseInterface
             || $token === ''
             || !hash_equals((string) $request->token, $token)
         ) {
-            return ['error' => self::ERROR_NOT_FOUND];
+            return RequestPaymentOutput::notFound();
         }
 
         $campaign = $this->campaignRepository->findById($request->campaign_id);
         if (!$campaign) {
-            return ['error' => self::ERROR_NOT_FOUND];
+            return RequestPaymentOutput::notFound();
         }
 
+        /** @var CalculateRegistrationTotalOutput $total */
         $total = $this->useCaseBus->execute('wolf-memberships.calculate_registration_total', new CalculateRegistrationTotalInput(
             campaignId: (int) $campaign->id,
             participants: $request->data->participants ?? [],
@@ -60,22 +59,23 @@ class RequestPaymentUseCase implements UseCaseInterface
         ));
 
         if (empty($input->paymentMethod)) {
-            return [
-                'status' => $request->status,
-                'payment_methods' => array_values(array_map(
+            return RequestPaymentOutput::page(
+                status: $request->status,
+                paymentMethods: array_values(array_map(
                     fn ($method) => ['id' => $method->id, 'title' => $method->title ?? $method->id, 'type' => $method->type ?? null],
                     array_filter($campaign->settings->payment_methods ?? [], fn ($method) => isset($method->id)),
                 )),
-                'total_amount' => (int) ($total['total_amount'] ?? 0),
-                'currency' => $total['currency'] ?? 'EUR',
-                'items' => $total['items'] ?? [],
-            ];
+                totalAmount: $total->totalAmount,
+                currency: $total->currency,
+                items: $total->items,
+            );
         }
 
         if ($request->status !== 'approved') {
-            return ['error' => self::ERROR_NOT_APPROVED, 'status' => $request->status];
+            return RequestPaymentOutput::notApproved($request->status);
         }
 
+        /** @var CreatePaymentOutput $res */
         $res = $this->useCaseBus->execute('wolf-memberships.pay', new PayInput(
             campaign: $campaign,
             request: $request,
@@ -84,6 +84,6 @@ class RequestPaymentUseCase implements UseCaseInterface
             returnUrl: $input->returnUrl,
         ));
 
-        return ['redirect_url' => $res['redirect_url'] ?? null];
+        return RequestPaymentOutput::redirect($res->redirectUrl);
     }
 }

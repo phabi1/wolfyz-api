@@ -36,19 +36,12 @@ class MemberController extends EntityController
 
         $suggestions = !!$request->query->get('suggestions');
 
-        $result = $this->useCaseBus('wolf-memberships.exists_member', new ExistsMemberInput(
+        return $this->serialize($this->useCaseBus('wolf-memberships.exists_member', new ExistsMemberInput(
             lastname: (string) $lastname,
             firstname: (string) $firstname,
             birthdate: (string) $birthdate,
             suggestions: $suggestions,
-        ));
-
-        return [
-            'exists' => $result['exists'],
-            'id' => $result['id'] ?? null,
-            'member' => $result['member'] ?? null,
-            'suggestions' => $result['suggestions'] ?? []
-        ];
+        )));
     }
 
     public function importAction(Request $request)
@@ -64,7 +57,7 @@ class MemberController extends EntityController
 
         return [
             'success' => true,
-            'log' => $log
+            'log' => $this->serialize($log)
         ];
     }
 }
