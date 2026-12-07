@@ -33,7 +33,7 @@ class EventController extends EntityController
 
     public function amountAction ($request)
     {
-        $eventId = $request->get_param('id');
+        $eventId = $this->getIdentifierValue($request);
         $useCaseBus = $this->getService('use-case-bus');
         $amount = $useCaseBus->execute('wolf-events.get_amount_for_event', new GetAmountForEventInput(eventId: (int) $eventId));
         return ['amount' => $amount];

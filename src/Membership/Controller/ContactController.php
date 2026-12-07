@@ -11,7 +11,7 @@ class ContactController extends EntityController
     protected function buildFilters($request)
     {
         $filters = parent::buildFilters($request);
-        $memberId = $request->get_param('member_id');
+        $memberId = $request->query->get('member_id');
         if ($memberId) {
             $filters['member_id'] = ['eq' => $memberId];
         }

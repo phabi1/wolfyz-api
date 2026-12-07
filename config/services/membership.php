@@ -454,6 +454,18 @@ return [
             ]
         ]
     ],
+    'wolf-memberships.use-case.wheel_progress' => [
+        'class' => \App\Membership\UseCase\WheelProgressUseCase::class,
+        'arguments' => [
+            '@db'
+        ],
+        'tags' => [
+            [
+                'name' => 'use-case',
+                'value' => 'wolf-memberships.wheel_progress'
+            ]
+        ]
+    ],
     'wolf-memberships.use-case.next_wheels' => [
         'class' => \App\Membership\UseCase\NextWheelsUseCase::class,
         'arguments' => [

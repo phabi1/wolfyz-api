@@ -31,6 +31,15 @@ return array_merge(
                 'campaign_id' => '\d+'
             ]
         ],
+        'membership-campaign-wheel-progress' => [
+            'path' => 'membership/campaigns/{campaign_id}/wheel-progress',
+            'methods' => 'GET',
+            'controller' => [\App\Membership\Controller\CampaignController::class, 'wheelProgress'],
+            'permission' => \App\Membership\Permissions::ANY_VIEW,
+            'requirements' => [
+                'campaign_id' => '\d+'
+            ]
+        ],
         'membership-campaign-next-wheels' => [
             'path' => 'membership/campaigns/{campaign_id}/next-wheels',
             'methods' => 'GET',
