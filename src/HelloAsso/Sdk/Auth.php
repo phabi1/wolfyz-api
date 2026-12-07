@@ -18,15 +18,16 @@ class Auth
 
     private $storage;
 
-    public function __construct(Client $client, \App\HelloAsso\Sdk\Auth\Storage\StorageInterface $storage)
+    /**
+     * @param \GuzzleHttp\Client|null $httpClient HTTP client of the OAuth calls (tests)
+     */
+    public function __construct(Client $client, \App\HelloAsso\Sdk\Auth\Storage\StorageInterface $storage, ?\GuzzleHttp\Client $httpClient = null)
     {
         $this->client = $client;
         $this->storage = $storage;
 
-        $baseUri = $this->client->getBaseUri();
-
-        $this->httpClient = new \GuzzleHttp\Client([
-            'base_uri' => $baseUri,
+        $this->httpClient = $httpClient ?? new \GuzzleHttp\Client([
+            'base_uri' => $this->client->getBaseUri(),
             'headers' => [
                 'Content-Type' => 'application/json',
             ]
@@ -47,13 +48,19 @@ class Auth
             if (time() < $token['expires_at']) {
                 $accessToken = $token['access_token'];
             } elseif (isset($token['refresh_token'])) {
-                $token = $this->refreshAccessToken($token['refresh_token']);
-                if ($token) {
-                    $this->storage->setToken($token);
-                    $accessToken = $token['access_token'];
-                } else {
+                // An expired or revoked refresh token (HelloAsso keeps them
+                // about a month) must not block the payments: new token.
+                try {
+                    $token = $this->refreshAccessToken($token['refresh_token']);
+                } catch (\GuzzleHttp\Exception\ClientException $e) {
+                    $token = null;
+                }
+                $token = $token ?: $this->fetchAccessToken();
+                if (!$token) {
                     throw new \Exception('Unable to refresh access token from HelloAsso API');
                 }
+                $this->storage->setToken($token);
+                $accessToken = $token['access_token'];
             } else {
                 $token = $this->fetchAccessToken();
                 if (!$token) {
