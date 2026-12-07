@@ -10,6 +10,8 @@ use App\Core\Mvc\Controller\EntityController;
 use App\Membership\UseCase\CurrentWheelsInput;
 use App\Membership\UseCase\NextWheelsInput;
 use App\Membership\UseCase\UpdateCampaignSettingsInput;
+use App\Membership\UseCase\WheelProgressInput;
+use App\Membership\UseCase\WheelProgressOutput;
 
 class CampaignController extends EntityController
 {
@@ -42,6 +44,18 @@ class CampaignController extends EntityController
         ));
 
         return ['items' => $items->items];
+    }
+
+    public function wheelProgressAction(Request $request)
+    {
+        $campaignId = $request->attributes->get('campaign_id');
+
+        /** @var WheelProgressOutput $output */
+        $output = $this->useCaseBus('wolf-memberships.wheel_progress', new WheelProgressInput(
+            campaignId: (int) $campaignId,
+        ));
+
+        return ['items' => $output->items];
     }
 
     public function nextWheelsAction(Request $request)
