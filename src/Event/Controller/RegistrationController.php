@@ -9,6 +9,7 @@ use App\Event\UseCase\Registration\CheckoutPaymentOutput;
 use App\Event\UseCase\Registration\CheckoutPaymentUseCase;
 use App\Event\UseCase\Registration\GetEventInput;
 use App\Event\UseCase\Registration\GetUserRegistrationsInput;
+use App\Event\UseCase\Registration\ListEventsInput;
 use App\Event\UseCase\Registration\RegisterToEventInput;
 use App\Event\UseCase\Registration\RegisterToEventOutput;
 use App\File\Presign\PresignedUrlService;
@@ -24,6 +25,12 @@ class RegistrationController extends ApiController
         $response = $this->serialize($this->useCaseBus('wolf-events.get_event', new GetEventInput(id: $eventId)));
         
         return $response;
+    }
+
+    /** Events the website can link to (public fields only). */
+    public function listAction(Request $request): mixed
+    {
+        return $this->serialize($this->useCaseBus('wolf-events.list_events', new ListEventsInput()));
     }
 
     /**

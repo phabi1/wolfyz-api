@@ -10,6 +10,13 @@ return [
         'self' => true,
         'methods' => 'GET',
     ],
+    // Events the website can link to (registration button block of the editor).
+    'event-registration-list' => [
+        'path' => '/event/registration/events',
+        'controller' => [RegistrationController::class, 'list'],
+        'permission' => ['event.registration'],
+        'methods' => 'GET',
+    ],
     'event-registration-info' => [
         'path' => '/event/registration/{id}/infos',
         'controller' => [RegistrationController::class, 'info'],
