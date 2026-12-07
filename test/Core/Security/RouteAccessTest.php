@@ -44,9 +44,22 @@ final class RouteAccessTest extends TestCase
 
     public static function expectedAccess(): array
     {
-        $anyView = ['membership.campaign.view', 'membership.request.view', 'membership.subscription.view'];
+        $anyView = [
+            'membership.campaign.view',
+            'membership.request.view',
+            'membership.subscription.view',
+            'membership.attendance.view',
+            'membership.attendance.edit',
+        ];
+        $attendanceRead = ['membership.attendance.view', 'membership.attendance.edit', 'membership.campaign.edit'];
 
         return [
+            'attendance sheet read by the coaches' => ['membership-attendance-get', ['jwt'], $attendanceRead],
+            'attendance taken by the coaches' => ['membership-attendance-save', ['jwt'], ['membership.attendance.edit', 'membership.campaign.edit']],
+            'attendance history' => ['membership-attendance-lesson-occurrences', ['jwt'], $attendanceRead],
+            'lessons listed for the coaches' => ['membership-lesson-items', ['jwt'], $anyView],
+            'lessons edited by the managers only' => ['membership-lesson-update', ['jwt'], ['membership.campaign.edit']],
+            'period sheet printed by the coaches' => ['membership-period-print', ['jwt'], $anyView],
             'read uses the view permission' => ['membership-subscription-items', ['jwt'], ['membership.subscription.view']],
             'write uses the edit permission' => ['membership-subscription-update', ['jwt'], ['membership.subscription.edit']],
             'request action' => ['membership-request-approve', ['jwt'], ['membership.request.edit']],

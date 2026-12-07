@@ -478,6 +478,50 @@ return [
             ]
         ]
     ],
+    'wolf-memberships.attendance.lesson_roster' => [
+        'class' => \App\Membership\UseCase\Attendance\LessonRoster::class,
+        'arguments' => [
+            '@entity.manager'
+        ]
+    ],
+    'wolf-memberships.use-case.get_lesson_attendance' => [
+        'class' => \App\Membership\UseCase\Attendance\GetLessonAttendanceUseCase::class,
+        'arguments' => [
+            '@wolf-memberships.attendance.lesson_roster'
+        ],
+        'tags' => [
+            [
+                'name' => 'use-case',
+                'value' => 'wolf-memberships.get_lesson_attendance'
+            ]
+        ]
+    ],
+    'wolf-memberships.use-case.save_lesson_attendance' => [
+        'class' => \App\Membership\UseCase\Attendance\SaveLessonAttendanceUseCase::class,
+        'arguments' => [
+            '@entity.manager',
+            '@wolf-memberships.attendance.lesson_roster',
+            '@wolf-memberships.use-case.get_lesson_attendance'
+        ],
+        'tags' => [
+            [
+                'name' => 'use-case',
+                'value' => 'wolf-memberships.save_lesson_attendance'
+            ]
+        ]
+    ],
+    'wolf-memberships.use-case.list_occurrences' => [
+        'class' => \App\Membership\UseCase\Attendance\ListOccurrencesUseCase::class,
+        'arguments' => [
+            '@db'
+        ],
+        'tags' => [
+            [
+                'name' => 'use-case',
+                'value' => 'wolf-memberships.list_occurrences'
+            ]
+        ]
+    ],
     'wolf-memberships.request_status_changed_listener' => [
         'class' => \App\Membership\Listener\RequestStatusChangedListener::class,
         'arguments' => ['@use-case-bus'],

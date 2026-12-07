@@ -54,17 +54,17 @@ class Db
 
     public function beginTransaction()
     {
-        $this->_handler->query('START TRANSACTION');
+        $this->_handler->execute('START TRANSACTION');
     }
 
     public function commit()
     {
-        $this->_handler->query('COMMIT');
+        $this->_handler->execute('COMMIT');
     }
 
     public function rollback()
     {
-        $this->_handler->query('ROLLBACK');
+        $this->_handler->execute('ROLLBACK');
     }
 
     public function rows($sql)

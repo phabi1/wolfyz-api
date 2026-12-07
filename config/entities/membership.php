@@ -327,5 +327,46 @@ return [
                 ]
             ]
         ]
+    ],
+    // A dated occurrence of a lesson, created when the attendance is taken
+    'wolf-memberships.lesson_occurrence' => [
+        'table' => 'wolf_memberships_lesson_occurrence',
+        'fields' => [
+            'id' => ['type' => Field::TYPE_INTEGER],
+            'campaign_id' => ['type' => Field::TYPE_INTEGER, 'required' => true],
+            'lesson_id' => ['type' => Field::TYPE_INTEGER, 'required' => true],
+            'date' => ['type' => Field::TYPE_DATE, 'required' => true],
+            'comment' => ['type' => Field::TYPE_STRING, 'nullable' => true],
+            'created_at' => ['type' => Field::TYPE_DATETIME, 'nullable' => true, 'readonly' => true],
+        ],
+        'relations' => [
+            'lesson' => [
+                'type' => Relation::TYPE_ONE_TO_ONE,
+                'target_entity' => 'wolf-memberships.lesson',
+                'options' => [
+                    'join_field' => 'lesson_id'
+                ]
+            ]
+        ]
+    ],
+    // Presence of a member at an occurrence of a lesson
+    'wolf-memberships.attendance' => [
+        'table' => 'wolf_memberships_attendance',
+        'fields' => [
+            'id' => ['type' => Field::TYPE_INTEGER],
+            'occurrence_id' => ['type' => Field::TYPE_INTEGER, 'required' => true],
+            'member_id' => ['type' => Field::TYPE_INTEGER, 'required' => true],
+            'present' => ['type' => Field::TYPE_BOOLEAN],
+            'updated_at' => ['type' => Field::TYPE_DATETIME, 'nullable' => true, 'readonly' => true],
+        ],
+        'relations' => [
+            'member' => [
+                'type' => Relation::TYPE_ONE_TO_ONE,
+                'target_entity' => 'wolf-memberships.member',
+                'options' => [
+                    'join_field' => 'member_id'
+                ]
+            ]
+        ]
     ]
 ];

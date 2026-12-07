@@ -24,6 +24,9 @@ class PresenceList
 
     private $members = [];
 
+    /** @var array<int, array<int, array<string, bool>>> [lessonId][memberId][Y-m-d] => present */
+    private $attendances = [];
+
     public function __construct()
     {
         $this->headers = [
@@ -86,6 +89,17 @@ class PresenceList
         return $this;
     }
 
+    /**
+     * The attendances already taken, printed in the day columns
+     *
+     * @param array<int, array<int, array<string, bool>>> $attendances [lessonId][memberId][Y-m-d] => present
+     */
+    public function setAttendances(array $attendances): static
+    {
+        $this->attendances = $attendances;
+        return $this;
+    }
+
     public function setPeriod($period)
     {
         $this->period = $period;
@@ -113,7 +127,7 @@ class PresenceList
             $pdf->Ln(3);
 
 
-            $this->renderMembers($pdf, $headers, $this->members[$lesson->id] ?? []);
+            $this->renderMembers($pdf, $headers, $this->members[$lesson->id] ?? [], $this->attendances[$lesson->id] ?? []);
         }
 
         return $pdf->Output('S', '', true);
@@ -133,7 +147,8 @@ class PresenceList
         $days = [];
         $currentDate = $periodStart;
         while ($currentDate <= $periodEnd) {
-            if (date('N', $currentDate) == $day) {
+            // 0 and 7 are both Sunday (the club uses 0, like JavaScript)
+            if ((int) date('w', $currentDate) === ((int) $day) % 7) {
                 $days[] = $currentDate;
             }
             $currentDate = strtotime('+1 day', $currentDate);
@@ -149,6 +164,7 @@ class PresenceList
             return [
                 'label' => date('d/m', $date),
                 'width' => self::DAY_WIDTH,
+                'date' => date('Y-m-d', $date),
             ];
         }, $days);
 
@@ -212,7 +228,8 @@ class PresenceList
         $pdf->Ln(2);
     }
 
-    private function renderMembers(Fpdf $pdf, $headers, $members)
+    /** @param array<int, array<string, bool>> $attendances [memberId][Y-m-d] => present */
+    private function renderMembers(Fpdf $pdf, $headers, $members, array $attendances = [])
     {
         $pdf->SetFont('Arial', 'B', 8);
         foreach ($headers as $header) {
@@ -225,7 +242,7 @@ class PresenceList
         }
         $pdf->Ln();
 
-        $rows = $this->transformMembersToRows($members, $headers);
+        $rows = $this->transformMembersToRows($members, $headers, $attendances);
 
         $pdf->SetFont('Arial', '', 10);
         foreach ($rows as $row) {
@@ -269,7 +286,8 @@ class PresenceList
         $pdf->SetFont('Arial', $style, $size);
     }
 
-    private function transformMembersToRows(array $members, array $headers)
+    /** @param array<int, array<string, bool>> $attendances [memberId][Y-m-d] => present */
+    private function transformMembersToRows(array $members, array $headers, array $attendances = [])
     {
         $index = 1;
         $rows = [];
@@ -280,7 +298,12 @@ class PresenceList
                     'width' => $header['width'] ?? 30,
                     'label' => ''
                 ];
-                if ($header['data'] ?? null) {
+                if (isset($header['date'])) {
+                    $present = $attendances[(int) ($member->id ?? 0)][$header['date']] ?? null;
+                    if ($present !== null) {
+                        $cell['symbols'] = [$this->formatBoolean($present)];
+                    }
+                } elseif ($header['data'] ?? null) {
                     switch ($header['data']) {
                         case 'index':
                             $cell['label'] = $index;
@@ -324,6 +347,7 @@ class PresenceList
     private function getDay($day)
     {
         $days = [
+            0 => 'Dimanche',
             1 => 'Lundi',
             2 => 'Mardi',
             3 => 'Mercredi',
