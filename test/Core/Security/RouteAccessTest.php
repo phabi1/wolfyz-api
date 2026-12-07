@@ -58,7 +58,19 @@ final class RouteAccessTest extends TestCase
             'event website form' => ['event-registration-register', ['jwt'], ['event.registration']],
             'website and club' => ['membership-file-upload-post', ['jwt'], ['membership.subscription.edit', 'membership.registration']],
             'public' => ['hello-asso-webhooks-handle', ['public'], []],
+            'default dashboard read' => ['dashboard-default-get', ['jwt'], ['dashboard.edit']],
+            'default dashboard edited' => ['dashboard-default-save', ['jwt'], ['dashboard.edit']],
         ];
+    }
+
+    /** The dashboard of each user: any signed-in user, their own layout only. */
+    public function testDashboardOfTheUserIsSelf(): void
+    {
+        foreach (['dashboard-get', 'dashboard-mine-save', 'dashboard-mine-reset'] as $name) {
+            $route = self::routes()[$name];
+            self::assertTrue($route['self'] ?? false, "Route \"$name\" is not \"self\".");
+            self::assertArrayNotHasKey('permission', $route);
+        }
     }
 
     #[DataProvider('expectedAccess')]
