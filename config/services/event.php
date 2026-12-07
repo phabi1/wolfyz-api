@@ -21,6 +21,14 @@
         ],
         'shared' => false
     ],
+    'wolf-events.use-case.list_events' => [
+        'class' => \App\Event\UseCase\Registration\ListEventsUseCase::class,
+        'arguments' => ['@entity.manager'],
+        'tags' => [
+            ['name' => 'use-case', 'value' => 'wolf-events.list_events']
+        ],
+        'shared' => false
+    ],
     'wolf-events.use-case.create_event' => [
         'class' => \App\Event\UseCase\CreateEventUseCase::class,
         'arguments' => ['@entity.manager'],
