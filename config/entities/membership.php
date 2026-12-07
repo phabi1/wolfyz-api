@@ -309,7 +309,7 @@ return [
             'id' => ['type' => Field::TYPE_INTEGER],
             'member_id' => ['type' => Field::TYPE_INTEGER, 'required' => true],
             'wheel_id' => ['type' => Field::TYPE_INTEGER, 'required' => true],
-            'assigned_at' => ['type' => Field::TYPE_DATE]
+            'assigned_at' => ['type' => Field::TYPE_DATE, 'nullable' => true]
         ],
         'relations' => [
             'member' => [
