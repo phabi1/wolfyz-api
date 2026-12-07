@@ -4,6 +4,7 @@ use App\Core\Entity\Definition\Field;
 use App\Core\Entity\Definition\Relation;
 use App\Event\Model\CheckoutStatus;
 use App\Event\Model\EventType;
+use App\Event\Model\ParticipantStatus;
 
 return [
     'wolf-events.event' =>
@@ -114,6 +115,14 @@ return [
                 'checkout_id' => ['type' => Field::TYPE_INTEGER, 'required' => true],
                 'firstname' => ['type' => Field::TYPE_STRING, 'required' => true],
                 'lastname' => ['type' => Field::TYPE_STRING, 'required' => true],
+                // A cancelled participant takes no place and is not on the
+                // attendance list.
+                'status' => [
+                    'type' => Field::TYPE_STRING,
+                    'enum' => [ParticipantStatus::ACTIVE, ParticipantStatus::CANCELLED],
+                    'default' => ParticipantStatus::ACTIVE,
+                ],
+                'cancelled_at' => ['type' => Field::TYPE_DATETIME, 'nullable' => true],
                 'fields' => ['type' => Field::TYPE_JSON, 'nullable' => true],
             ],
             'relations' => [

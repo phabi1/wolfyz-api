@@ -8,6 +8,7 @@ use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Entity\Exception\EntityNotFoundException;
 use App\Core\UseCase\UseCaseInterface;
 use App\Event\Entity\Repository\ParticipantRepositoryInterface;
+use App\Event\Model\ParticipantStatus;
 use App\Event\Print\ParticipantList;
 use App\Event\Entity\Repository\SessionRepository;
 
@@ -69,7 +70,7 @@ final class PrintParticipantsUseCase implements UseCaseInterface
             $payerPhones[$checkout->id] = $checkout->seller_phone ?? null;
         }
 
-        $participants = $this->participantRepository->findByEventId($eventId);
+        $participants = self::expectedParticipants($this->participantRepository->findByEventId($eventId));
 
         usort($participants, function ($a, $b) {
             return strcmp($a->firstname . ' ' . $a->lastname, $b->firstname . ' ' . $b->lastname);
@@ -123,5 +124,19 @@ final class PrintParticipantsUseCase implements UseCaseInterface
     {
         $filename = trim(preg_replace('/[^a-zA-Z0-9_-]+/', '_', $event->title), '_');
         return $filename . '.pdf';
+    }
+
+    /**
+     * Participants expected at the event: cancelled ones are left out.
+     *
+     * @param \stdClass[] $participants
+     * @return list<\stdClass>
+     */
+    public static function expectedParticipants(array $participants): array
+    {
+        return array_values(array_filter(
+            $participants,
+            fn ($participant) => ($participant->status ?? ParticipantStatus::ACTIVE) !== ParticipantStatus::CANCELLED,
+        ));
     }
 }

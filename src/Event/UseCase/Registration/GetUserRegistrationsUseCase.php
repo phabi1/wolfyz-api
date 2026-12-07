@@ -47,6 +47,7 @@ final class GetUserRegistrationsUseCase implements UseCaseInterface
                 'firstname' => $participant->firstname,
                 'lastname' => $participant->lastname,
                 'ticket' => $tickets[$participant->ticket_id]->title ?? null,
+                'status' => $participant->status ?? 'active',
             ];
         }
 
