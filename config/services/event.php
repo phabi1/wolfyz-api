@@ -45,30 +45,6 @@
         ],
         'shared' => false
     ],
-    'wolf-events.use-case.create_session_for_event' => [
-        'class' => \App\Event\UseCase\CreateSessionForEventUseCase::class,
-        'arguments' => [
-            '@entity.manager'
-        ],
-        'tags' => [
-            [
-                'name' => 'use-case',
-                'value' => 'wolf-events.create_session_for_event'
-            ]
-        ]
-    ],
-    'wolf-events.use-case.create_ticket_for_event' => [
-        'class' => \App\Event\UseCase\CreateTicketForEventUseCase::class,
-        'arguments' => [
-            '@entity.manager'
-        ],
-        'tags' => [
-            [
-                'name' => 'use-case',
-                'value' => 'wolf-events.create_ticket_for_event'
-            ]
-        ]
-    ],
     'wolf-events.use-case.check_subscription' => [
         'class' => \App\Event\UseCase\Registration\CheckSubscriptionUseCase::class,
         'arguments' => ['@use-case-bus'],
@@ -138,22 +114,6 @@
         'arguments' => ['@entity.manager'],
         'tags' => [
             ['name' => 'use-case', 'value' => 'wolf-events.create_participant']
-        ],
-        'shared' => false
-    ],
-    'wolf-events.use-case.update_participant' => [
-        'class' => \App\Event\UseCase\UpdateParticipantUseCase::class,
-        'arguments' => ['@entity.manager'],
-        'tags' => [
-            ['name' => 'use-case', 'value' => 'wolf-events.update_participant']
-        ],
-        'shared' => false
-    ],
-    'wolf-events.use-case.delete_participant' => [
-        'class' => \App\Event\UseCase\DeleteParticipantUseCase::class,
-        'arguments' => ['@entity.manager'],
-        'tags' => [
-            ['name' => 'use-case', 'value' => 'wolf-events.delete_participant']
         ],
         'shared' => false
     ],

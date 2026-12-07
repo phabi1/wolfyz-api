@@ -115,30 +115,6 @@ parameters:
 			path: src/Billing/Payment/Strategy/StrategyInterface.php
 
 		-
-			message: '#^Method App\\Billing\\UseCase\\GetPaymentsByMetaUseCase\:\:__construct\(\) has parameter \$paymentRepository with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Billing/UseCase/GetPaymentsByMetaUseCase.php
-
-		-
-			message: '#^Method App\\Billing\\UseCase\\GetPaymentsByMetaUseCase\:\:execute\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Billing/UseCase/GetPaymentsByMetaUseCase.php
-
-		-
-			message: '#^Method App\\Billing\\UseCase\\GetPaymentsByMetaUseCase\:\:execute\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Billing/UseCase/GetPaymentsByMetaUseCase.php
-
-		-
-			message: '#^Property App\\Billing\\UseCase\\GetPaymentsByMetaUseCase\:\:\$paymentRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Billing/UseCase/GetPaymentsByMetaUseCase.php
-
-		-
 			message: '#^Method App\\Core\\Command\\CommandInterface\:\:getArguments\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1

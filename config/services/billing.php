@@ -32,14 +32,6 @@ return [
         ],
         'shared' => false
     ],
-    'wolf-billing.use-case.get_payments_by_meta' => [
-        'class' => \App\Billing\UseCase\GetPaymentsByMetaUseCase::class,
-        'arguments' => ['@entity.manager'],
-        'tags' => [
-            ['name' => 'use-case', 'value' => 'wolf-billing.get_payments_by_meta']
-        ],
-        'shared' => false
-    ],
     'wolf-billing.use-case.add_payment' => [
         'class' => \App\Billing\UseCase\AddPaymentUseCase::class,
         'arguments' => ['@entity.manager'],
