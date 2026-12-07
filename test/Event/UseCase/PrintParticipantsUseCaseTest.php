@@ -40,6 +40,18 @@ class PrintParticipantsUseCaseTest extends TestCase
         ]));
     }
 
+    public function testCancelledParticipantsAreNotOnTheList(): void
+    {
+        $expected = PrintParticipantsUseCase::expectedParticipants([
+            (object) ['id' => 1, 'status' => 'active'],
+            (object) ['id' => 2, 'status' => 'cancelled'],
+            // Registered before participants had a status.
+            (object) ['id' => 3],
+        ]);
+
+        $this->assertSame([1, 3], array_map(fn ($p) => $p->id, $expected));
+    }
+
     public function testPhoneIsReadFromThePhoneField(): void
     {
         $list = (new ParticipantList())->setPhoneFieldId(7);

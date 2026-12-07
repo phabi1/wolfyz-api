@@ -101,6 +101,14 @@
         ],
         'shared' => false
     ],
+    'wolf-events.use-case.cancel_participants' => [
+        'class' => \App\Event\UseCase\CancelParticipantsUseCase::class,
+        'arguments' => ['@entity.manager'],
+        'tags' => [
+            ['name' => 'use-case', 'value' => 'wolf-events.cancel_participants']
+        ],
+        'shared' => false
+    ],
     'wolf-events.use-case.print_participants' => [
         'class' => \App\Event\UseCase\PrintParticipantsUseCase::class,
         'arguments' => ['@entity.manager'],

@@ -21,6 +21,17 @@ return array_merge(
                 'checkout_id' => '[0-9]+',
             ],
         ],
+        // Cancels participants of a registration: {"participant_ids": [..]}.
+        'event-checkout-cancel' => [
+            'path' => '/event/events/{id}/checkouts/{checkout_id}/cancel',
+            'methods' => ['POST'],
+            'controller' => [\App\Event\Controller\CheckoutController::class, 'cancel'],
+            'permission' => ['event.edit'],
+            'requirements' => [
+                'id' => '[0-9]+',
+                'checkout_id' => '[0-9]+',
+            ],
+        ],
     ],
     \App\Core\Rest\Routes::create(
         'event-event',

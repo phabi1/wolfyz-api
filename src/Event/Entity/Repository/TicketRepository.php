@@ -3,6 +3,7 @@
 namespace App\Event\Entity\Repository;
 
 use App\Core\Entity\EntityRepository;
+use App\Event\Model\ParticipantStatus;
 
 class TicketRepository extends EntityRepository implements TicketRepositoryInterface
 {
@@ -13,7 +14,9 @@ class TicketRepository extends EntityRepository implements TicketRepositoryInter
         $sql = $this->db->createQuery();
         $sql->select('COUNT(*)')
             ->from("wolf_events_participant")
-            ->where($this->db->expr()->eq('ticket_id', $ticketId));
+            ->where($this->db->expr()->eq('ticket_id', $ticketId))
+            // Cancelled participants take no place.
+            ->where($this->db->expr()->notIn('status', [ParticipantStatus::CANCELLED]));
 
         $count = (int) $this->db->value($sql);
 
