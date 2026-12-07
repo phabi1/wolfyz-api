@@ -20,6 +20,8 @@ final class RegisterToEventUseCase implements UseCaseInterface
 {
     public const ERROR_PAYMENT_METHOD = 'Invalid payment method';
 
+    public const ERROR_REGISTRATION_CLOSED = 'Registration closed';
+
     private readonly EntityRepositoryInterface $participantRepository;
 
     private readonly EntityRepositoryInterface $checkoutRepository;
@@ -51,6 +53,13 @@ final class RegisterToEventUseCase implements UseCaseInterface
         $event = $this->eventRepository->findById($input->eventId);
         if (!$event) {
             throw new \Exception("Event not found");
+        }
+
+        // Outside the registration dates (the form checks them too).
+        $now = time();
+        if ((!empty($event->registration_start) && $now < $event->registration_start)
+            || (!empty($event->registration_end) && $now > $event->registration_end)) {
+            throw new \InvalidArgumentException(self::ERROR_REGISTRATION_CLOSED);
         }
 
         $tickets = $this->ticketRepository->findByEventId($event->id);
