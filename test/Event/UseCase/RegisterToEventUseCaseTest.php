@@ -13,6 +13,7 @@ use App\Event\UseCase\PaidCheckoutInput;
 use App\Event\UseCase\Registration\RegisterToEventInput;
 use App\Event\UseCase\Registration\RegisterToEventUseCase;
 use App\Event\UseCase\Registration\StartCheckoutPaymentUseCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class RegisterToEventUseCaseTest extends TestCase
@@ -83,6 +84,37 @@ class RegisterToEventUseCaseTest extends TestCase
         $this->assertEquals([['wolf-events.paid_checkout', new PaidCheckoutInput(checkoutId: 12)]], $this->calls);
     }
 
+    public function testOpenRegistrationIsAccepted(): void
+    {
+        $this->useCase($this->methods(), 1500, ['registration_start' => time() - 3600, 'registration_end' => time() + 3600])
+            ->execute($this->params(['payment_method' => 'check']));
+
+        $this->assertCount(1, $this->checkouts);
+    }
+
+    /** @return array<string, array{array<string, int>}> */
+    public static function closedRegistrations(): array
+    {
+        return [
+            'not open yet' => [['registration_start' => time() + 3600]],
+            'closed' => [['registration_end' => time() - 3600]],
+        ];
+    }
+
+    /** @param array<string, int> $dates */
+    #[DataProvider('closedRegistrations')]
+    public function testRegistrationOutsideTheDatesIsRefusedBeforeSaving(array $dates): void
+    {
+        try {
+            $this->useCase($this->methods(), 1500, $dates)->execute($this->params(['payment_method' => 'check']));
+            $this->fail('Exception expected');
+        } catch (\InvalidArgumentException $e) {
+            $this->assertSame(RegisterToEventUseCase::ERROR_REGISTRATION_CLOSED, $e->getMessage());
+        }
+        $this->assertSame([], $this->checkouts);
+        $this->assertSame([], $this->calls);
+    }
+
     private function methods(): array
     {
         $future = date('Y-m-d', strtotime('+1 month'));
@@ -109,9 +141,12 @@ class RegisterToEventUseCaseTest extends TestCase
         );
     }
 
-    private function useCase(array $methods, int $ticketAmount = 1500): RegisterToEventUseCase
+    /**
+     * @param array<string, int> $dates registration_start / registration_end
+     */
+    private function useCase(array $methods, int $ticketAmount = 1500, array $dates = []): RegisterToEventUseCase
     {
-        $event = json_decode(json_encode(['id' => 5, 'title' => 'Stage', 'payment_methods' => $methods]));
+        $event = json_decode(json_encode(['id' => 5, 'title' => 'Stage', 'payment_methods' => $methods] + $dates));
 
         $events = $this->createMock(EventRepository::class);
         $events->method('findById')->willReturn($event);
