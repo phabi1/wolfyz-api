@@ -14,9 +14,21 @@ final class Permissions
     public const REQUEST_EDIT = 'membership.request.edit';
     public const SUBSCRIPTION_VIEW = 'membership.subscription.view';
     public const SUBSCRIPTION_EDIT = 'membership.subscription.edit';
+    /** Attendance register of the lessons (coaches). */
+    public const ATTENDANCE_VIEW = 'membership.attendance.view';
+    public const ATTENDANCE_EDIT = 'membership.attendance.edit';
     /** Registration form of the website (WordPress, client_credentials token). */
     public const REGISTRATION = 'membership.registration';
 
     /** Any membership view: the campaign structure is read by every membership page. */
-    public const ANY_VIEW = [self::CAMPAIGN_VIEW, self::REQUEST_VIEW, self::SUBSCRIPTION_VIEW];
+    public const ANY_VIEW = [
+        self::CAMPAIGN_VIEW,
+        self::REQUEST_VIEW,
+        self::SUBSCRIPTION_VIEW,
+        self::ATTENDANCE_VIEW,
+        self::ATTENDANCE_EDIT,
+    ];
+
+    /** Reading the attendance register: coaches, and the managers of the campaign. */
+    public const ATTENDANCE_READ = [self::ATTENDANCE_VIEW, self::ATTENDANCE_EDIT, self::CAMPAIGN_EDIT];
 }
