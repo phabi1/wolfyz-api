@@ -5,3 +5,5 @@ files/*
 .htaccess
 .phpunit.cache
 deploy.log
+# HelloAsso token, written by the API
+/auth.json
