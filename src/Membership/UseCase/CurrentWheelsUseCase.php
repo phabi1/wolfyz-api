@@ -17,56 +17,39 @@ final class CurrentWheelsUseCase implements UseCaseInterface
 
     public function execute(object $input)
     {
-        $campaignId = $input->campaignId;
+        $campaignId = (int) $input->campaignId;
 
+        // For each member of the campaign, the wheels they reached (assigned
+        // wheels none of whose children is assigned), counted per wheel
         $sql = "WITH
-    members AS(
-    SELECT
-        s.member_id AS id
-    FROM
-        wp_wolf_memberships_subscription AS s
-    WHERE
-        s.campaign_id = {$campaignId}
+members AS (
+    SELECT DISTINCT s.member_id AS id
+    FROM wolf_memberships_subscription AS s
+    WHERE s.campaign_id = {$campaignId}
 ),
-assigned AS(
-    SELECT DISTINCT
-        wa.member_id,
-        wa.wheel_id
-    FROM
-        wp_wolf_memberships_wheel_assignment AS wa
-    INNER JOIN members AS m
-    ON
-        m.id = wa.member_id
+assigned AS (
+    SELECT DISTINCT wa.member_id, wa.wheel_id
+    FROM wolf_memberships_wheel_assignment AS wa
+    INNER JOIN members AS m ON m.id = wa.member_id
 ),
-latest_per_branch AS(
-    SELECT
-        a.member_id,
-        a.wheel_id
-    FROM
-        assigned a
-    WHERE NOT
-        EXISTS(
-        SELECT
-            1
-        FROM
-            wp_wolf_memberships_wheel AS w_child
-        JOIN assigned AS a2
-        ON
-            a2.wheel_id = w_child.id AND a2.member_id = a.member_id
-        WHERE
-            w_child.parent_id = a.wheel_id
+latest_per_branch AS (
+    SELECT a.member_id, a.wheel_id
+    FROM assigned AS a
+    WHERE NOT EXISTS (
+        SELECT 1
+        FROM wolf_memberships_wheel AS w_child
+        INNER JOIN assigned AS a2 ON a2.wheel_id = w_child.id AND a2.member_id = a.member_id
+        WHERE w_child.parent_id = a.wheel_id
     )
 )
 SELECT
     w.id AS wheel_id,
     w.title AS wheel_title,
-FROM
-    latest_per_branch AS l
-JOIN wp_wolf_memberships_wheel AS w
-ON
-    w.id = l.wheel_id
-GROUP BY
-    w.id;";
+    COUNT(DISTINCT l.member_id) AS count
+FROM latest_per_branch AS l
+INNER JOIN wolf_memberships_wheel AS w ON w.id = l.wheel_id
+GROUP BY w.id, w.title
+ORDER BY w.id";
 
         $items = $this->db->rows($sql);
 
