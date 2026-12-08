@@ -2,6 +2,7 @@
 
 namespace App\Membership\UseCase\Request;
 
+use App\Core\Entity\Exception\EntityNotFoundException;
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\Mail\Mailer;
@@ -37,7 +38,7 @@ final class SendInvoiceEmailFromRequestUseCase implements UseCaseInterface
 
         $campaign = $this->campaignRepository->findById($campaignId);
         if (!$campaign) {
-            throw new \Exception('Campaign not found.');
+            throw new EntityNotFoundException('wolf-memberships.campaign', 'Campaign not found.');
         }
 
         $request = $this->requestRepository->findById($requestId);
