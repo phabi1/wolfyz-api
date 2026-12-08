@@ -2,6 +2,7 @@
 
 namespace App\Membership\UseCase\Request;
 
+use App\Core\Entity\Exception\EntityNotFoundException;
 use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
@@ -42,7 +43,7 @@ final class GetRegistrationUseCase implements UseCaseInterface
         $campaign = $this->campaignRepository->findById($campaignId);
 
         if (!$campaign) {
-            throw new \Exception('Campaign not found.');
+            throw new EntityNotFoundException('wolf-memberships.campaign', 'Campaign not found.');
         }
 
         $lessons = $this->lessonRepository->find(['campaign_id' => ['eq' => $campaignId]]);

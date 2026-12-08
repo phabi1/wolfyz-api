@@ -2,6 +2,7 @@
 
 namespace App\Membership\UseCase\Request;
 
+use App\Core\Entity\Exception\EntityNotFoundException;
 use App\Core\Config\Parameters;
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\EntityRepositoryInterface;
@@ -44,7 +45,7 @@ final class ResendPaymentUseCase implements UseCaseInterface
 
         $campaign = $this->campaignEntityRepository->findById($request->campaign_id);
         if (!$campaign) {
-            throw new \RuntimeException('Campaign not found.');
+            throw new EntityNotFoundException('wolf-memberships.campaign', 'Campaign not found.');
         }
 
         $paymentUrl = $this->buildPaymentUrl($campaign->id, $request);

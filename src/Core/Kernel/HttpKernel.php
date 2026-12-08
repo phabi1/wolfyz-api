@@ -1,6 +1,7 @@
 <?php
 namespace App\Core\Kernel;
 
+use App\Core\Entity\Exception\EntityNotFoundException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException;
@@ -63,6 +64,9 @@ class HttpKernel extends Base
             $response = new JsonResponse(['message' => 'Not Found'], 404);
         } catch (MethodNotAllowedException $e) {
             $response = new JsonResponse(['message' => 'Method Not Allowed'], 405);
+        } catch (EntityNotFoundException $e) {
+            // A missing entity asked for by id (an unknown campaign...): 404, not 500
+            $response = $this->notFoundResponse($e);
         } catch (\Exception $e) {
             $container->get('watchdog')->error($e->getMessage(), ['stack' => $e->getTraceAsString()]);
             $response = new JsonResponse(['message' => 'An error occurred', 'exception' => $e->getMessage()], 500);
@@ -74,6 +78,11 @@ class HttpKernel extends Base
         }
         $response?->send();
 
+    }
+
+    private function notFoundResponse(EntityNotFoundException $e): JsonResponse
+    {
+        return new JsonResponse(['message' => $e->getMessage() !== '' ? $e->getMessage() : 'Not Found'], 404);
     }
 
     private function withCors($response, $referer)
