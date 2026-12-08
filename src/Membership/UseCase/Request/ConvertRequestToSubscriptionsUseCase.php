@@ -8,6 +8,7 @@ use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\UseCase\UseCaseInterface;
 use App\Membership\Helper\MemberHelper;
 use App\Membership\Model\LicenseType;
+use App\Membership\Request\FormDate;
 
 /**
  * @implements UseCaseInterface<ConvertRequestToSubscriptionsInput, ConvertRequestToSubscriptionsOutput>
@@ -93,6 +94,8 @@ final class ConvertRequestToSubscriptionsUseCase implements UseCaseInterface
                 'subscribed_at' => $subscribedAt,
                 'license_type' => $data->license_type,
                 'medical_certificate' => $data->medical_certificate ?? null,
+                'medical_certificate_date' => FormDate::toTimestamp($data->medical_certificate_date ?? null),
+                'doctor' => isset($data->doctor) && trim((string) $data->doctor) !== '' ? trim((string) $data->doctor) : null,
                 'medical_form' => $data->health_questionnaire ?? null,
                 'identity_photo' => $data->identity_photo ?? null,
                 'agree_exit' => isset($data->agree_exit) ? (bool) $data->agree_exit : null,
