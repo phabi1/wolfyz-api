@@ -18,11 +18,6 @@ final class Catalog
      * @var array<string, array<string, array{permissions: string[], cols: int, rows: int, settings: array<string, mixed>}>>
      */
     private const DASHBOARDS = [
-        'home' => [
-            'welcome' => ['permissions' => [], 'cols' => 2, 'rows' => 2, 'settings' => []],
-            'current-campaign' => ['permissions' => MembershipPermissions::ANY_VIEW, 'cols' => 2, 'rows' => 2, 'settings' => []],
-            'bank-amount' => ['permissions' => ['billing.view'], 'cols' => 1, 'rows' => 2, 'settings' => []],
-        ],
         'membership-campaign' => [
             'total-requests' => ['permissions' => [MembershipPermissions::REQUEST_VIEW], 'cols' => 2, 'rows' => 1, 'settings' => []],
             'total-request-status' => ['permissions' => [MembershipPermissions::REQUEST_VIEW], 'cols' => 1, 'rows' => 1, 'settings' => ['status' => 'pending']],
@@ -34,6 +29,8 @@ final class Catalog
             'total-periods' => ['permissions' => MembershipPermissions::ANY_VIEW, 'cols' => 2, 'rows' => 1, 'settings' => []],
             'lesson-completude' => ['permissions' => MembershipPermissions::ANY_VIEW, 'cols' => 2, 'rows' => 4, 'settings' => []],
             'print-period' => ['permissions' => MembershipPermissions::ANY_VIEW, 'cols' => 2, 'rows' => 2, 'settings' => []],
+            'welcome' => ['permissions' => [], 'cols' => 2, 'rows' => 2, 'settings' => []],
+            'bank-amount' => ['permissions' => ['billing.view'], 'cols' => 1, 'rows' => 2, 'settings' => []],
         ],
     ];
 

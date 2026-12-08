@@ -13,6 +13,12 @@ return array_merge(
         ]
     ),
     [
+        'membership-campaign-current' => [
+            'path' => 'membership/campaigns/current',
+            'methods' => 'GET',
+            'controller' => [\App\Membership\Controller\CampaignController::class, 'current'],
+            'permission' => \App\Membership\Permissions::ANY_VIEW,
+        ],
         'membership-campaign-settings-update' => [
             'path' => 'membership/campaigns/{campaign_id}/settings',
             'methods' => 'PUT',

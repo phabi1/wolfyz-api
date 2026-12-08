@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\Request;
 
 use App\Core\Mvc\Controller\EntityController;
 use App\Membership\UseCase\CurrentWheelsInput;
+use App\Membership\UseCase\Campaign\GetCurrentCampaignInput;
 use App\Membership\UseCase\NextWheelsInput;
 use App\Membership\UseCase\UpdateCampaignSettingsInput;
 use App\Membership\UseCase\WheelProgressInput;
@@ -16,6 +17,20 @@ use App\Membership\UseCase\WheelProgressOutput;
 class CampaignController extends EntityController
 {
     protected $entityName = 'wolf-memberships.campaign';
+
+    /**
+     * The campaign running today (between its start and end dates), the home
+     * page of the club: {"item": campaign|null}
+     *
+     * @return array{item: mixed}
+     */
+    public function currentAction(Request $request): array
+    {
+        $current = $this->useCaseBus('wolf-memberships.get_current_campaign', new GetCurrentCampaignInput());
+        $entity = $current === null ? null : $this->getEntityService()->item($current->id);
+
+        return ['item' => $entity === null ? null : $this->serializeItem($entity)];
+    }
 
     public function updateCampaignSettingsAction(Request $request)
     {
