@@ -321,6 +321,18 @@ return [
             ]
         ]
     ],
+    'wolf-memberships.use-case.set_pass_sport_status' => [
+        'class' => \App\Membership\UseCase\Request\SetPassSportStatusUseCase::class,
+        'arguments' => [
+            '@entity.manager',
+        ],
+        'tags' => [
+            [
+                'name' => 'use-case',
+                'value' => 'wolf-memberships.set_pass_sport_status'
+            ]
+        ]
+    ],
     'wolf-memberships.use-case.mark_as_rejected_request' => [
         'class' => \App\Membership\UseCase\Request\MarkAsRejectedRequestUseCase::class,
         'arguments' => [

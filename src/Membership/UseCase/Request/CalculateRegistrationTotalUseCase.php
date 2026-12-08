@@ -5,6 +5,7 @@ namespace App\Membership\UseCase\Request;
 use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
+use App\Membership\Request\PassSport;
 
 /**
  * @implements UseCaseInterface<CalculateRegistrationTotalInput, CalculateRegistrationTotalOutput>
@@ -41,6 +42,7 @@ final class CalculateRegistrationTotalUseCase implements UseCaseInterface
         }
 
         $discountAmount = 0;
+        $passSportAmount = (int) ($campaign->settings->pass_sport_amount ?? 0);
 
         $items = [];
 
@@ -68,6 +70,17 @@ final class CalculateRegistrationTotalUseCase implements UseCaseInterface
                     'currency' => 'EUR',
                 ];
             }
+
+            // Pass'Sport: deducted once the staff has validated the code.
+            if ($passSportAmount > 0 && ($participant->pass_sport_status ?? null) === PassSport::STATUS_VALIDATED) {
+                $items[] = [
+                    'type' => 'discount',
+                    'participant_index' => $index,
+                    'name' => "Pass'Sport",
+                    'amount' => -$passSportAmount,
+                    'currency' => 'EUR',
+                ];
+            }
         }
 
         if ($input->discountAmount > 0) {
@@ -83,7 +96,7 @@ final class CalculateRegistrationTotalUseCase implements UseCaseInterface
 
         return new CalculateRegistrationTotalOutput(
             items: $items,
-            totalAmount: (int) array_sum(array_column($items, 'amount')),
+            totalAmount: max(0, (int) array_sum(array_column($items, 'amount'))),
             currency: 'EUR',
         );
     }

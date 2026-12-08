@@ -14,6 +14,8 @@ use App\Membership\UseCase\Request\MarkAsPaidRequestInput;
 use App\Membership\UseCase\Request\MarkAsRejectedRequestInput;
 use App\Membership\UseCase\Request\ResendPaymentInput;
 use App\Membership\UseCase\Request\SendInvoiceEmailFromRequestInput;
+use App\Membership\UseCase\Request\SetPassSportStatusInput;
+use App\Membership\UseCase\Request\SetPassSportStatusOutput;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -158,6 +160,36 @@ class RequestController extends AbstractCampaignController
         return [
             'success' => true,
             'message' => 'Payment resent successfully.'
+        ];
+    }
+
+    /**
+     * POST {status: validated|refused}: the staff checks the Pass'Sport code of a participant.
+     *
+     * @return array<string, mixed>|JsonResponse
+     */
+    public function passSportAction(Request $request): array|JsonResponse
+    {
+        $campaignId = (int) $request->attributes->get('campaign_id');
+        $requestId = (int) $request->attributes->get('request_id');
+        $index = (int) $request->attributes->get('participant_index');
+        $status = $request->getPayload()->get('status');
+
+        try {
+            /** @var SetPassSportStatusOutput $res */
+            $res = $this->useCaseBus('wolf-memberships.set_pass_sport_status', new SetPassSportStatusInput(
+                campaignId: $campaignId,
+                requestId: $requestId,
+                participantIndex: $index,
+                status: is_string($status) ? $status : '',
+            ));
+        } catch (\InvalidArgumentException $e) {
+            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
+        }
+
+        return [
+            'success' => true,
+            'status' => $res->status,
         ];
     }
 
