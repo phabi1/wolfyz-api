@@ -89,7 +89,8 @@ class RegistrationController extends ApiController
 
         $requestId = $payload['request_id'] ?? null;
         $token = $payload['token'] ?? null;
-        $discountAmount = (int) ($payload['discount'] ?? 0);
+        // The discount is set by the staff only (PATCH of the request): ignored here,
+        // an update keeps the current one.
         $data = is_array($payload['data'] ?? null) ? $payload['data'] : [];
         $contact = [
             'firstname' => $data['contact']['firstname'] ?? null,
@@ -105,14 +106,12 @@ class RegistrationController extends ApiController
                 token: $token !== null ? (string) $token : null,
                 contact: $contact,
                 data: $data,
-                discountAmount: $discountAmount,
             ));
         } else {
             $this->useCaseBus('wolf-memberships.register_to_campaign', new RegisterToCampaignInput(
                 campaignId: (int) $campaignId,
                 contact: $contact,
                 data: $data,
-                discountAmount: $discountAmount,
             ));
         }
 

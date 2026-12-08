@@ -7,6 +7,7 @@ use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\UseCase\UseCaseBus;
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
+use App\Membership\Request\PassSport;
 use App\Membership\Request\RequestMails;
 
 /**
@@ -55,7 +56,7 @@ final class RegisterToCampaignUseCase implements UseCaseInterface
             'lastname' => $input->contact['lastname'] ?? null,
             'email' => $input->contact['email'] ?? null,
             'phone' => $input->contact['phone'] ?? null,
-            'data' => $input->data,
+            'data' => PassSport::normalizeData($input->data),
             'discount_amount' => $input->discountAmount,
             'token' => bin2hex(random_bytes(16)), // Generate a random token
             'campaign_id' => $campaignId,

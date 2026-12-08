@@ -6,6 +6,7 @@ use App\Core\Entity\Exception\EntityNotFoundException;
 use App\Core\Entity\EntityRepositoryInterface;
 use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
+use App\Membership\Request\PassSport;
 use App\Membership\Request\RequestMails;
 
 /**
@@ -71,7 +72,7 @@ final class UpdateRequestUseCase implements UseCaseInterface
             'lastname' => $input->contact['lastname'] ?? null,
             'email' => $input->contact['email'] ?? null,
             'phone' => $input->contact['phone'] ?? null,
-            'data' => $input->data,
+            'data' => PassSport::normalizeData($input->data, $request->data ?? null),
             'discount_amount' => $input->discountAmount ?? (int) ($request->discount_amount ?? 0),
             'campaign_id' => $campaignId,
         ]);
