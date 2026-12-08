@@ -63,7 +63,7 @@ final class RouteAccessTest extends TestCase
             'read uses the view permission' => ['membership-subscription-items', ['jwt'], ['membership.subscription.view']],
             'write uses the edit permission' => ['membership-subscription-update', ['jwt'], ['membership.subscription.edit']],
             'request action' => ['membership-request-approve', ['jwt'], ['membership.request.edit']],
-            'current campaign, home page of the club' => ['membership-campaign-current', ['jwt'], $anyView],
+            'current campaign, home page of the club: every club permission' => ['membership-campaign-current', ['jwt'], [...$anyView, 'membership.campaign.edit', 'membership.request.edit', 'membership.subscription.edit', 'event.view', 'event.edit', 'billing.view', 'billing.edit', 'users.manage', 'roles.manage', 'dashboard.edit']],
             'campaign read by every membership page' => ['membership-campaign-item', ['jwt'], $anyView],
             'campaign settings' => ['membership-campaign-settings-update', ['jwt'], ['membership.campaign.edit']],
             'billing' => ['billing-payment-create', ['jwt'], ['billing.edit']],

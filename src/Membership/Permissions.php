@@ -29,6 +29,24 @@ final class Permissions
         self::ATTENDANCE_EDIT,
     ];
 
+    /**
+     * Every permission of the club app (not those of the website): the current
+     * campaign is the home of the club, all its sections live under it.
+     */
+    public const CLUB = [
+        ...self::ANY_VIEW,
+        self::CAMPAIGN_EDIT,
+        self::REQUEST_EDIT,
+        self::SUBSCRIPTION_EDIT,
+        'event.view',
+        'event.edit',
+        'billing.view',
+        'billing.edit',
+        'users.manage',
+        'roles.manage',
+        'dashboard.edit',
+    ];
+
     /** Reading the attendance register: coaches, and the managers of the campaign. */
     public const ATTENDANCE_READ = [self::ATTENDANCE_VIEW, self::ATTENDANCE_EDIT, self::CAMPAIGN_EDIT];
 }

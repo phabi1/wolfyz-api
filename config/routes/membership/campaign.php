@@ -17,7 +17,7 @@ return array_merge(
             'path' => 'membership/campaigns/current',
             'methods' => 'GET',
             'controller' => [\App\Membership\Controller\CampaignController::class, 'current'],
-            'permission' => \App\Membership\Permissions::ANY_VIEW,
+            'permission' => \App\Membership\Permissions::CLUB,
         ],
         'membership-campaign-settings-update' => [
             'path' => 'membership/campaigns/{campaign_id}/settings',
