@@ -2,12 +2,12 @@
 
 namespace App\Membership\Dashboard\Source;
 
+use App\Dashboard\Source\SourceInterface;
 use App\Core\UseCase\UseCaseBus;
-use App\Membership\Dashboard\SourceBusInterface;
 use App\Membership\UseCase\GetLessonsCompletudeInput;
 use App\Membership\UseCase\GetLessonsCompletudeOutput;
 
-class LessonsCompletude implements SourceBusInterface
+class LessonsCompletude implements SourceInterface
 {
     private $useCaseBus;
 

@@ -42,4 +42,12 @@ return [
         'permission' => [Permissions::EDIT],
         'requirements' => $requirements,
     ],
+    // Data of the widgets: permissions of the presets reading the source
+    'dashboard-source' => [
+        'path' => '/dashboards/sources/{source}',
+        'methods' => 'GET',
+        'controller' => [DashboardController::class, 'source'],
+        'self' => true,
+        'requirements' => ['source' => '[a-z0-9-]+'],
+    ],
 ];

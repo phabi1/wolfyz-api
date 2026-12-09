@@ -7,6 +7,10 @@ return [
             ['name' => 'entity.repository', 'value' => 'billing.payment']
         ]
     ],
+    'wolf-billing.dashboard.presets' => [
+        'class' => \App\Billing\Dashboard\BillingPresets::class,
+        'tags' => [['name' => 'dashboard.presets']],
+    ],
     'wolf-billing.payment_manager' => [
         'class' => \App\Billing\Payment\PaymentManager::class
     ],

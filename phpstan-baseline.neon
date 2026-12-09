@@ -5095,12 +5095,6 @@ parameters:
 			path: src/Membership/Controller/ContactController.php
 
 		-
-			message: '#^Method App\\Membership\\Controller\\DashboardController\:\:sourceAction\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Membership/Controller/DashboardController.php
-
-		-
 			message: '#^Property App\\Membership\\Controller\\DisciplineController\:\:\$entityName has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -5401,12 +5395,6 @@ parameters:
 			path: src/Membership/Controller/WheelController.php
 
 		-
-			message: '#^Method App\\Membership\\Dashboard\\Source\\GetPeriodsForPrint\:\:source\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/Dashboard/Source/GetPeriodsForPrint.php
-
-		-
 			message: '#^Method App\\Membership\\Dashboard\\Source\\GetPeriodsForPrint\:\:source\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -5419,12 +5407,6 @@ parameters:
 			path: src/Membership/Dashboard/Source/GetPeriodsForPrint.php
 
 		-
-			message: '#^Method App\\Membership\\Dashboard\\Source\\LessonsCompletude\:\:source\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/Dashboard/Source/LessonsCompletude.php
-
-		-
 			message: '#^Method App\\Membership\\Dashboard\\Source\\LessonsCompletude\:\:source\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -5435,60 +5417,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: src/Membership/Dashboard/Source/LessonsCompletude.php
-
-		-
-			message: '#^Method App\\Membership\\Dashboard\\SourceBus\:\:execute\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Membership/Dashboard/SourceBus.php
-
-		-
-			message: '#^Method App\\Membership\\Dashboard\\SourceBus\:\:execute\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/Dashboard/SourceBus.php
-
-		-
-			message: '#^Method App\\Membership\\Dashboard\\SourceBus\:\:execute\(\) has parameter \$type with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Membership/Dashboard/SourceBus.php
-
-		-
-			message: '#^Method App\\Membership\\Dashboard\\SourceBus\:\:getLocator\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Membership/Dashboard/SourceBus.php
-
-		-
-			message: '#^Method App\\Membership\\Dashboard\\SourceBus\:\:setContainer\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Membership/Dashboard/SourceBus.php
-
-		-
-			message: '#^Property App\\Membership\\Dashboard\\SourceBus\:\:\$_locator has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/Dashboard/SourceBus.php
-
-		-
-			message: '#^Property App\\Membership\\Dashboard\\SourceBus\:\:\$container has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/Dashboard/SourceBus.php
-
-		-
-			message: '#^Method App\\Membership\\Dashboard\\SourceBusInterface\:\:source\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/Dashboard/SourceBusInterface.php
-
-		-
-			message: '#^Method App\\Membership\\Dashboard\\SourceBusInterface\:\:source\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/Dashboard/SourceBusInterface.php
 
 		-
 			message: '#^Method App\\Membership\\Entity\\Repository\\CampaignEntityRepository\:\:updateSettings\(\) has no return type specified\.$#'

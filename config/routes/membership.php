@@ -15,5 +15,4 @@ return array_merge(
     require __DIR__ . '/membership/wheel.php',
     require __DIR__ . '/membership/wheel-assignment.php',
     require __DIR__ . '/membership/registration.php',
-    require __DIR__ . '/membership/dashboard.php',
 );

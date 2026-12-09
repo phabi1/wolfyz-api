@@ -3,10 +3,9 @@
 namespace App\Membership\Dashboard\Source;
 
 use App\Core\Entity\EntityManager;
-use App\Core\UseCase\UseCaseBus;
-use App\Membership\Dashboard\SourceBusInterface;
+use App\Dashboard\Source\SourceInterface;
 
-class GetPeriodsForPrint implements SourceBusInterface
+class GetPeriodsForPrint implements SourceInterface
 {
     private $periodRepository;
 

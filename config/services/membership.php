@@ -34,9 +34,6 @@ return [
             ]
         ]
     ],
-    'wolf-memberships.dashboard.source_bus' => [
-        'class' => \App\Membership\Dashboard\SourceBus::class
-    ],
     'wolf-memberships.helper.member' => [
         'class' => \App\Membership\Helper\MemberHelper::class,
         'arguments' => [
@@ -69,8 +66,8 @@ return [
         ],
         'tags' => [
             [
-                'name' => 'wolf-memberships.dashboard.source',
-                'value' => 'lessons_completude'
+                'name' => 'dashboard.source',
+                'value' => 'lessons-completude'
             ]
         ]
     ],
@@ -81,10 +78,34 @@ return [
         ],
         'tags' => [
             [
-                'name' => 'wolf-memberships.dashboard.source',
-                'value' => 'get_periods_for_print'
+                'name' => 'dashboard.source',
+                'value' => 'get-periods-for-print'
             ]
         ]
+    ],
+    'wolf-memberships.dashboard.source.total_requests' => [
+        'class' => \App\Membership\Dashboard\Source\CampaignCount::class,
+        'arguments' => ['@entity.manager', 'wolf-memberships.request', ['status']],
+        'tags' => [['name' => 'dashboard.source', 'value' => 'total-requests']],
+    ],
+    'wolf-memberships.dashboard.source.total_subscriptions' => [
+        'class' => \App\Membership\Dashboard\Source\CampaignCount::class,
+        'arguments' => ['@entity.manager', 'wolf-memberships.subscription'],
+        'tags' => [['name' => 'dashboard.source', 'value' => 'total-subscriptions']],
+    ],
+    'wolf-memberships.dashboard.source.total_lessons' => [
+        'class' => \App\Membership\Dashboard\Source\CampaignCount::class,
+        'arguments' => ['@entity.manager', 'wolf-memberships.lesson'],
+        'tags' => [['name' => 'dashboard.source', 'value' => 'total-lessons']],
+    ],
+    'wolf-memberships.dashboard.source.total_periods' => [
+        'class' => \App\Membership\Dashboard\Source\CampaignCount::class,
+        'arguments' => ['@entity.manager', 'wolf-memberships.period'],
+        'tags' => [['name' => 'dashboard.source', 'value' => 'total-periods']],
+    ],
+    'wolf-memberships.dashboard.presets' => [
+        'class' => \App\Membership\Dashboard\MembershipPresets::class,
+        'tags' => [['name' => 'dashboard.presets']],
     ],
     'wolf-memberships.use-case.get_lessons_completude' => [
         'class' => \App\Membership\UseCase\GetLessonsCompletudeUseCase::class,

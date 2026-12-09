@@ -12,4 +12,5 @@ return array_merge(
     require __DIR__ . '/routes/membership.php',
     require __DIR__ . '/routes/hello-asso.php',
     require __DIR__ . '/routes/dashboard.php',
+    require __DIR__ . '/routes/weather.php',
 );

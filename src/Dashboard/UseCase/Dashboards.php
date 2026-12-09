@@ -5,13 +5,21 @@ namespace App\Dashboard\UseCase;
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\Exception\DuplicateEntityException;
 use App\Dashboard\Catalog;
+use App\Dashboard\Preset\PresetProviderInterface;
 
 /**
  * Shared by the dashboard use cases: the stored layouts (default and per
  * user), their validation and the dashboard shown to a user.
  *
- * A widget is ['id' => string, 'type' => string, 'x' => int, 'y' => int,
- * 'cols' => int, 'rows' => int, 'settings' => array].
+ * A widget is ['id' => string, 'preset' => string, 'type' => string,
+ * 'x' => int, 'y' => int, 'cols' => int, 'rows' => int, 'settings' => array]:
+ * its type is that of its preset (see Catalog). Only the settings the preset
+ * lists as configurable are stored, and they win over those of the preset;
+ * the others (the source the preset reads above all: its permissions are
+ * those of the preset) always come from the preset. Widgets and catalog
+ * items are served with the configurable settings of their preset.
+ *
+ * @phpstan-import-type Preset from PresetProviderInterface
  */
 final class Dashboards
 {
@@ -57,26 +65,27 @@ final class Dashboards
     {
         $dashboard = $this->dashboard($name);
         $userDashboard = $this->userDashboard($dashboard, $userId);
-        $types = $this->catalog->types($name, $permissions);
+        $presets = $this->catalog->presets($name, $permissions);
 
-        $widgets = array_values(array_filter(
-            self::decode(($userDashboard ?? $dashboard)->widgets),
-            fn (array $widget) => isset($types[$widget['type'] ?? ''])
-        ));
-
-        return new DashboardOutput($name, $widgets, $userDashboard !== null, self::catalogItems($types));
+        return new DashboardOutput(
+            $name,
+            self::served(($userDashboard ?? $dashboard)->widgets, $presets),
+            $userDashboard !== null,
+            self::catalogItems($presets)
+        );
     }
 
     /** The default layout, with every widget and type */
     public function defaultLayout(string $name): DashboardOutput
     {
-        $types = $this->catalog->types($name);
-        $widgets = array_values(array_filter(
-            self::decode($this->dashboard($name)->widgets),
-            fn (array $widget) => isset($types[$widget['type'] ?? ''])
-        ));
+        $presets = $this->catalog->presets($name);
 
-        return new DashboardOutput($name, $widgets, false, self::catalogItems($types));
+        return new DashboardOutput(
+            $name,
+            self::served($this->dashboard($name)->widgets, $presets),
+            false,
+            self::catalogItems($presets)
+        );
     }
 
     /**
@@ -88,7 +97,7 @@ final class Dashboards
     public function saveForUser(string $name, string $userId, array $permissions, mixed $widgets): void
     {
         $dashboard = $this->dashboard($name);
-        $widgets = $this->validate($widgets, $this->catalog->types($name, $permissions));
+        $widgets = $this->validate($widgets, $this->catalog->presets($name, $permissions));
 
         $repository = $this->entityManager->getRepository('wolf-dashboard.user_dashboard');
         $existing = $this->userDashboard($dashboard, $userId);
@@ -123,17 +132,18 @@ final class Dashboards
     public function saveDefault(string $name, mixed $widgets): void
     {
         $dashboard = $this->dashboard($name);
-        $widgets = $this->validate($widgets, $this->catalog->types($name));
+        $widgets = $this->validate($widgets, $this->catalog->presets($name));
         $this->entityManager->getRepository('wolf-dashboard.dashboard')->update($dashboard->id, ['widgets' => $widgets]);
     }
 
     /**
-     * The widgets sent by the client, checked against the allowed types
+     * The widgets sent by the client, checked against the allowed presets: the
+     * type comes from the preset, only its configurable settings are kept
      *
-     * @param array<string, array{permissions: string[], cols: int, rows: int, settings: array<string, mixed>}> $types
+     * @param array<string, Preset> $presets
      * @return list<array<string, mixed>>
      */
-    public function validate(mixed $widgets, array $types): array
+    public function validate(mixed $widgets, array $presets): array
     {
         if (!is_array($widgets) || !array_is_list($widgets)) {
             throw self::invalid('The widgets must be a list.');
@@ -157,9 +167,9 @@ final class Dashboards
             }
             $ids[$id] = true;
 
-            $type = $widget['type'] ?? null;
-            if (!is_string($type) || !isset($types[$type])) {
-                throw self::invalid("Widget {$index}: unknown or forbidden type.");
+            $preset = $widget['preset'] ?? null;
+            if (!is_string($preset) || !isset($presets[$preset])) {
+                throw self::invalid("Widget {$index}: unknown or forbidden preset.");
             }
 
             $position = [];
@@ -185,32 +195,73 @@ final class Dashboards
                 throw self::invalid("Widget {$index}: settings too long.");
             }
 
-            $valid[] = ['id' => $id, 'type' => $type] + $position + ['settings' => $settings];
+            $valid[] = ['id' => $id, 'preset' => $preset, 'type' => $presets[$preset]['type']]
+                + $position
+                + ['settings' => self::configured($presets[$preset], $settings)];
         }
 
         return $valid;
     }
 
     /**
-     * Stored widgets (decoded JSON objects) as arrays
+     * Stored widgets (decoded JSON objects) as served: those of the given
+     * presets only, with the type of their preset, their configurable
+     * settings over those of the preset and the list of those
      *
+     * @param array<string, Preset> $presets
      * @return list<array<string, mixed>>
      */
-    private static function decode(mixed $widgets): array
+    private static function served(mixed $widgets, array $presets): array
     {
         $widgets = json_decode((string) json_encode($widgets ?? []), true);
-        return is_array($widgets) ? array_values(array_filter($widgets, 'is_array')) : [];
+        $served = [];
+        foreach (is_array($widgets) ? $widgets : [] as $widget) {
+            $preset = is_array($widget) ? ($widget['preset'] ?? null) : null;
+            if (!is_string($preset) || !isset($presets[$preset])) {
+                continue;
+            }
+            $widget['type'] = $presets[$preset]['type'];
+            $widget['settings'] = self::settings($presets[$preset], $widget['settings'] ?? []);
+            $widget['configurable'] = $presets[$preset]['configurable'] ?? [];
+            $served[] = $widget;
+        }
+        return $served;
     }
 
     /**
-     * @param array<string, array{permissions: string[], cols: int, rows: int, settings: array<string, mixed>}> $types
-     * @return list<array{type: string, cols: int, rows: int, settings: array<string, mixed>}>
+     * The settings of a widget: its configurable ones over those of its preset
+     *
+     * @param Preset $preset
+     * @return array<string, mixed>
      */
-    private static function catalogItems(array $types): array
+    private static function settings(array $preset, mixed $settings): array
+    {
+        return array_replace($preset['settings'], self::configured($preset, $settings));
+    }
+
+    /**
+     * The settings of a widget its preset lets the user change
+     *
+     * @param Preset $preset
+     * @return array<string, mixed>
+     */
+    private static function configured(array $preset, mixed $settings): array
+    {
+        $settings = is_array($settings) && !array_is_list($settings) ? $settings : [];
+        // Never the source: the preset gives the permission to read it
+        $configurable = array_diff($preset['configurable'] ?? [], ['source']);
+        return array_intersect_key($settings, array_flip($configurable));
+    }
+
+    /**
+     * @param array<string, Preset> $presets
+     * @return list<array{preset: string, type: string, cols: int, rows: int, settings: array<string, mixed>, configurable: list<string>}>
+     */
+    private static function catalogItems(array $presets): array
     {
         $items = [];
-        foreach ($types as $type => $definition) {
-            $items[] = ['type' => $type, 'cols' => $definition['cols'], 'rows' => $definition['rows'], 'settings' => $definition['settings']];
+        foreach ($presets as $name => $preset) {
+            $items[] = ['preset' => $name, 'type' => $preset['type'], 'cols' => $preset['cols'], 'rows' => $preset['rows'], 'settings' => $preset['settings'], 'configurable' => $preset['configurable'] ?? []];
         }
         return $items;
     }

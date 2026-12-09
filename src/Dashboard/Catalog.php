@@ -2,42 +2,26 @@
 
 namespace App\Dashboard;
 
-use App\Membership\Permissions as MembershipPermissions;
+use App\Dashboard\Preset\PresetProviderInterface;
 
 /**
- * Widget types each dashboard of the club can show: the permissions needed to
- * see a type (any of them, none = every user; the API refuses the data of the
- * widget otherwise), its default size and settings when added.
+ * What each dashboard of the club can show: the presets the modules provide
+ * (PresetProviderInterface, services tagged "dashboard.presets"). A widget
+ * always comes from a preset, the club never handles a bare type; the widget
+ * types are rendered by the club (provideDashboardWidgets of each page): a
+ * new type needs both.
  *
- * The types are rendered by the club (provideDashboardWidgets of each page):
- * a new type needs both.
+ * @phpstan-import-type Preset from PresetProviderInterface
  */
 final class Catalog
 {
-    /**
-     * @var array<string, array<string, array{permissions: string[], cols: int, rows: int, settings: array<string, mixed>}>>
-     */
-    private const DASHBOARDS = [
-        'membership-campaign' => [
-            'total-requests' => ['permissions' => [MembershipPermissions::REQUEST_VIEW], 'cols' => 2, 'rows' => 1, 'settings' => []],
-            'total-request-status' => ['permissions' => [MembershipPermissions::REQUEST_VIEW], 'cols' => 1, 'rows' => 1, 'settings' => ['status' => 'pending']],
-            'latest-requests' => ['permissions' => [MembershipPermissions::REQUEST_VIEW], 'cols' => 2, 'rows' => 4, 'settings' => []],
-            'total-subscriptions' => ['permissions' => [MembershipPermissions::SUBSCRIPTION_VIEW], 'cols' => 2, 'rows' => 1, 'settings' => []],
-            'gender-distribution' => ['permissions' => [MembershipPermissions::SUBSCRIPTION_VIEW], 'cols' => 2, 'rows' => 3, 'settings' => []],
-            'age-distribution' => ['permissions' => [MembershipPermissions::SUBSCRIPTION_VIEW], 'cols' => 4, 'rows' => 3, 'settings' => []],
-            'total-lessons' => ['permissions' => MembershipPermissions::ANY_VIEW, 'cols' => 2, 'rows' => 1, 'settings' => []],
-            'total-periods' => ['permissions' => MembershipPermissions::ANY_VIEW, 'cols' => 2, 'rows' => 1, 'settings' => []],
-            'lesson-completude' => ['permissions' => MembershipPermissions::ANY_VIEW, 'cols' => 2, 'rows' => 4, 'settings' => []],
-            'print-period' => ['permissions' => MembershipPermissions::ANY_VIEW, 'cols' => 2, 'rows' => 2, 'settings' => []],
-            'welcome' => ['permissions' => [], 'cols' => 2, 'rows' => 2, 'settings' => []],
-            'bank-amount' => ['permissions' => ['billing.view'], 'cols' => 1, 'rows' => 2, 'settings' => []],
-        ],
-    ];
+    /** @var array<string, array<string, Preset>>|null presets by dashboard */
+    private ?array $dashboards = null;
 
     /**
-     * @param array<string, array<string, array{permissions: string[], cols: int, rows: int, settings: array<string, mixed>}>>|null $dashboards
+     * @param iterable<PresetProviderInterface> $providers
      */
-    public function __construct(private readonly ?array $dashboards = null)
+    public function __construct(private readonly iterable $providers)
     {
     }
 
@@ -47,26 +31,80 @@ final class Catalog
     }
 
     /**
-     * The types of the dashboard, limited to the given permissions (null: all)
+     * The presets of the dashboard, limited to the given permissions (null: all)
      *
      * @param string[]|null $permissions
-     * @return array<string, array{permissions: string[], cols: int, rows: int, settings: array<string, mixed>}>
+     * @return array<string, Preset>
      */
-    public function types(string $dashboard, ?array $permissions = null): array
+    public function presets(string $dashboard, ?array $permissions = null): array
     {
-        $types = $this->all()[$dashboard] ?? [];
+        $presets = $this->all()[$dashboard] ?? [];
         if ($permissions === null) {
-            return $types;
+            return $presets;
         }
-        return array_filter(
-            $types,
-            fn (array $type) => $type['permissions'] === [] || array_intersect($type['permissions'], $permissions) !== []
-        );
+        return array_filter($presets, fn (array $preset) => self::allowed($preset, $permissions));
     }
 
-    /** @return array<string, array<string, array{permissions: string[], cols: int, rows: int, settings: array<string, mixed>}>> */
+    /**
+     * The permissions giving access to a source: those of the presets reading
+     * it, in every dashboard (an empty list: every user). Null when no preset
+     * reads it.
+     *
+     * @return string[]|null
+     */
+    public function sourcePermissions(string $source): ?array
+    {
+        $permissions = null;
+        foreach ($this->all() as $presets) {
+            foreach ($presets as $preset) {
+                if (($preset['settings']['source'] ?? null) !== $source) {
+                    continue;
+                }
+                if ($preset['permissions'] === []) {
+                    return [];
+                }
+                $permissions = array_values(array_unique([...$permissions ?? [], ...$preset['permissions']]));
+            }
+        }
+        return $permissions;
+    }
+
+    /**
+     * @param Preset $preset
+     * @param string[] $permissions
+     */
+    private static function allowed(array $preset, array $permissions): bool
+    {
+        return $preset['permissions'] === [] || array_intersect($preset['permissions'], $permissions) !== [];
+    }
+
+    /**
+     * The presets of every provider, by dashboard (collected once)
+     *
+     * @return array<string, array<string, Preset>>
+     */
     private function all(): array
     {
-        return $this->dashboards ?? self::DASHBOARDS;
+        if ($this->dashboards !== null) {
+            return $this->dashboards;
+        }
+
+        $dashboards = [];
+        foreach ($this->providers as $provider) {
+            foreach ($provider->presets() as $dashboard => $presets) {
+                foreach ($presets as $name => $preset) {
+                    if (isset($dashboards[$dashboard][$name])) {
+                        throw new \LogicException(sprintf(
+                            'Dashboard "%s": preset "%s" provided twice (%s).',
+                            $dashboard,
+                            $name,
+                            $provider::class
+                        ));
+                    }
+                    $dashboards[$dashboard][$name] = $preset;
+                }
+            }
+        }
+        return $this->dashboards = $dashboards;
     }
 }

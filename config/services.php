@@ -8,5 +8,6 @@ return array_merge(
     require __DIR__ . '/services/helloasso.php',
     require __DIR__ . '/services/membership.php',
     require __DIR__ . '/services/dashboard.php',
+    require __DIR__ . '/services/weather.php',
     require __DIR__ . '/commands.php',
 );

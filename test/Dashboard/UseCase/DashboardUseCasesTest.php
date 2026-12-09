@@ -18,13 +18,15 @@ use App\Dashboard\UseCase\SaveDefaultDashboardInput;
 use App\Dashboard\UseCase\SaveDefaultDashboardUseCase;
 use App\Dashboard\UseCase\SaveUserDashboardInput;
 use App\Dashboard\UseCase\SaveUserDashboardUseCase;
+use App\Test\Dashboard\Preset\FixedPresets;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Dashboard "home" (id 1) with the types "welcome" (every user) and
- * "bank-amount" (billing.view); user "user-1".
+ * Dashboard "home" (id 1) with the presets "welcome" (every user),
+ * "bank-amount" (billing.view, type "amount") and "greeting" (every user, type
+ * "welcome" with a title); user "user-1".
  */
 final class DashboardUseCasesTest extends TestCase
 {
@@ -55,25 +57,42 @@ final class DashboardUseCasesTest extends TestCase
                 'widgets' => json_decode(json_encode([
                     self::widget('1', 'welcome', 0),
                     self::widget('2', 'bank-amount', 2),
-                    self::widget('3', 'removed-type', 4),
+                    self::widget('3', 'removed-preset', 4),
                 ])),
             ] : null
         );
         $this->userRepository->method('findOne')->willReturnCallback(fn () => $this->userDashboard);
 
-        $this->dashboards = new Dashboards($entityManager, new Catalog([
+        $this->dashboards = new Dashboards($entityManager, new Catalog([new FixedPresets([
             'home' => [
-                'welcome' => ['permissions' => [], 'cols' => 2, 'rows' => 2, 'settings' => []],
-                'bank-amount' => ['permissions' => ['billing.view'], 'cols' => 1, 'rows' => 2, 'settings' => ['currency' => 'EUR']],
+                'welcome' => ['type' => 'welcome', 'permissions' => [], 'cols' => 2, 'rows' => 2, 'settings' => []],
+                'bank-amount' => ['type' => 'amount', 'permissions' => ['billing.view'], 'cols' => 1, 'rows' => 2, 'settings' => ['currency' => 'EUR'], 'configurable' => ['title']],
+                'greeting' => ['type' => 'welcome', 'permissions' => [], 'cols' => 2, 'rows' => 2, 'settings' => ['title' => 'Hi'], 'configurable' => ['title']],
+                // The source is never configurable
+                'lessons' => ['type' => 'total', 'permissions' => [], 'cols' => 2, 'rows' => 1, 'settings' => ['source' => 'lessons'], 'configurable' => ['source', 'title']],
             ],
-            'other' => [],
-        ]));
+        ])]));
     }
 
-    /** @return array<string, mixed> */
-    private static function widget(string $id, string $type, int $x, array $settings = []): array
+    private const TYPES = ['welcome' => 'welcome', 'bank-amount' => 'amount', 'greeting' => 'welcome', 'lessons' => 'total'];
+
+    /**
+     * A widget as stored: the type of its preset, no configured settings
+     *
+     * @return array<string, mixed>
+     */
+    private static function widget(string $id, string $preset, int $x): array
     {
-        return ['id' => $id, 'type' => $type, 'x' => $x, 'y' => 0, 'cols' => 2, 'rows' => 2, 'settings' => $settings];
+        return [
+            'id' => $id,
+            'preset' => $preset,
+            'type' => self::TYPES[$preset] ?? $preset,
+            'x' => $x,
+            'y' => 0,
+            'cols' => 2,
+            'rows' => 2,
+            'settings' => [],
+        ];
     }
 
     private function get(array $permissions): array
@@ -88,12 +107,16 @@ final class DashboardUseCasesTest extends TestCase
         $dashboard = $this->get([]);
 
         self::assertFalse($dashboard['customized']);
-        self::assertSame(['welcome'], array_column($dashboard['widgets'], 'type'));
-        self::assertSame(['welcome'], array_column($dashboard['catalog'], 'type'));
+        self::assertSame(['welcome'], array_column($dashboard['widgets'], 'preset'));
+        self::assertSame(['welcome', 'greeting', 'lessons'], array_column($dashboard['catalog'], 'preset'));
+        self::assertSame(['welcome', 'welcome', 'total'], array_column($dashboard['catalog'], 'type'));
         self::assertEquals(new \stdClass(), $dashboard['widgets'][0]['settings']);
+        self::assertSame([], $dashboard['widgets'][0]['configurable']);
+        self::assertSame([[], ['title'], ['source', 'title']], array_column($dashboard['catalog'], 'configurable'));
 
         $dashboard = $this->get(['billing.view']);
-        self::assertSame(['welcome', 'bank-amount'], array_column($dashboard['widgets'], 'type'));
+        self::assertSame(['welcome', 'bank-amount'], array_column($dashboard['widgets'], 'preset'));
+        self::assertSame('amount', $dashboard['widgets'][1]['type']);
         self::assertSame(['currency' => 'EUR'], $dashboard['catalog'][1]['settings']);
     }
 
@@ -114,6 +137,36 @@ final class DashboardUseCasesTest extends TestCase
         self::assertSame(['b'], array_column($this->get([])['widgets'], 'id'));
     }
 
+    public function testTypeOfThePresetAndStoredSettingsFirst(): void
+    {
+        $stored = ['type' => 'other', 'settings' => ['title' => 'Mine', 'currency' => 'USD']] + self::widget('a', 'bank-amount', 0);
+        $this->userDashboard = (object) ['id' => 9, 'dashboard_id' => 1, 'user_id' => 'user-1', 'widgets' => json_decode(json_encode([
+            $stored,
+            // Stored before the presets: no preset, hidden
+            ['id' => 'b', 'type' => 'welcome', 'x' => 2, 'y' => 0, 'cols' => 2, 'rows' => 2, 'settings' => []],
+        ]))];
+
+        $widgets = $this->get(['billing.view'])['widgets'];
+        self::assertSame(['a'], array_column($widgets, 'id'));
+        self::assertSame('amount', $widgets[0]['type']);
+        // Configurable stored settings first, the preset gives the others
+        self::assertSame(['currency' => 'EUR', 'title' => 'Mine'], $widgets[0]['settings']);
+        self::assertSame(['title'], $widgets[0]['configurable']);
+    }
+
+    public function testSourceAlwaysThatOfThePreset(): void
+    {
+        $stored = ['settings' => ['source' => 'secret', 'title' => 'Mine']] + self::widget('a', 'lessons', 0);
+        $this->userDashboard = (object) ['id' => 9, 'dashboard_id' => 1, 'user_id' => 'user-1', 'widgets' => json_decode(json_encode([$stored]))];
+
+        self::assertSame(['source' => 'lessons', 'title' => 'Mine'], $this->get([])['widgets'][0]['settings']);
+
+        $this->userRepository->expects(self::once())->method('update')
+            ->with(9, ['widgets' => [['settings' => ['title' => 'Mine']] + self::widget('a', 'lessons', 0)]]);
+        (new SaveUserDashboardUseCase($this->dashboards))
+            ->execute(new SaveUserDashboardInput('home', 'user-1', [], [$stored]));
+    }
+
     public function testUnknownDashboard(): void
     {
         $this->expectExceptionObject(new DashboardException(DashboardException::DASHBOARD_NOT_FOUND, 'Dashboard "nope" not found.'));
@@ -122,9 +175,10 @@ final class DashboardUseCasesTest extends TestCase
 
     public function testSaveCreatesTheLayoutOfTheUser(): void
     {
-        $widgets = [self::widget('x', 'welcome', 6, ['title' => 'Hi'])];
+        // Type of the client ignored: that of the preset; its configurable settings kept only
+        $widgets = [['type' => 'amount', 'settings' => ['title' => 'Hello', 'color' => 'red']] + self::widget('x', 'greeting', 6)];
         $this->userRepository->expects(self::once())->method('insert')
-            ->with(['dashboard_id' => 1, 'user_id' => 'user-1', 'widgets' => $widgets])
+            ->with(['dashboard_id' => 1, 'user_id' => 'user-1', 'widgets' => [['settings' => ['title' => 'Hello']] + self::widget('x', 'greeting', 6)]])
             ->willReturnCallback(function (array $data) {
                 $this->userDashboard = (object) (['id' => 9] + $data);
                 return $this->userDashboard;
@@ -154,7 +208,7 @@ final class DashboardUseCasesTest extends TestCase
     {
         $this->userRepository->expects(self::never())->method('insert');
         $this->expectException(DashboardException::class);
-        $this->expectExceptionMessage('unknown or forbidden type');
+        $this->expectExceptionMessage('unknown or forbidden preset');
 
         (new SaveUserDashboardUseCase($this->dashboards))
             ->execute(new SaveUserDashboardInput('home', 'user-1', [], [self::widget('x', 'bank-amount', 0)]));
@@ -170,7 +224,9 @@ final class DashboardUseCasesTest extends TestCase
             'not an object' => [['welcome'], 'must be an object'],
             'no id' => [[['id' => ''] + $widget], 'invalid id'],
             'duplicate id' => [[$widget, ['x' => 4] + $widget], 'duplicate id'],
-            'unknown type' => [[['type' => 'nope'] + $widget], 'unknown or forbidden type'],
+            'no preset' => [[array_diff_key($widget, ['preset' => true])], 'unknown or forbidden preset'],
+            'unknown preset' => [[['preset' => 'nope'] + $widget], 'unknown or forbidden preset'],
+            'type instead of a preset' => [[['preset' => 'amount'] + $widget], 'unknown or forbidden preset'],
             'negative x' => [[['x' => -1] + $widget], 'invalid x'],
             'string y' => [[['y' => '1'] + $widget], 'invalid y'],
             'no cols' => [[['cols' => 0] + $widget], 'invalid cols'],
@@ -204,14 +260,14 @@ final class DashboardUseCasesTest extends TestCase
         self::assertFalse($dashboard['customized']);
     }
 
-    public function testDefaultLayoutHasEveryKnownType(): void
+    public function testDefaultLayoutHasEveryKnownPreset(): void
     {
         $dashboard = (new GetDefaultDashboardUseCase($this->dashboards))
             ->execute(new GetDefaultDashboardInput('home'))
             ->toArray();
 
-        self::assertSame(['welcome', 'bank-amount'], array_column($dashboard['widgets'], 'type'));
-        self::assertSame(['welcome', 'bank-amount'], array_column($dashboard['catalog'], 'type'));
+        self::assertSame(['welcome', 'bank-amount'], array_column($dashboard['widgets'], 'preset'));
+        self::assertSame(['welcome', 'bank-amount', 'greeting', 'lessons'], array_column($dashboard['catalog'], 'preset'));
     }
 
     public function testSaveDefaultLayout(): void

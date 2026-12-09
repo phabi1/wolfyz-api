@@ -4,13 +4,13 @@ namespace App\Dashboard\UseCase;
 
 /**
  * A dashboard as shown to a user (or its default layout): the widgets, whether
- * the user customized them, and the types the user can add.
+ * the user customized them, and the presets the user can add.
  */
 final class DashboardOutput
 {
     /**
      * @param list<array<string, mixed>> $widgets
-     * @param list<array{type: string, cols: int, rows: int, settings: array<string, mixed>}> $catalog
+     * @param list<array{preset: string, type: string, cols: int, rows: int, settings: array<string, mixed>, configurable: list<string>}> $catalog
      */
     public function __construct(
         public readonly string $name,
