@@ -59,7 +59,7 @@ return [
         ],
         'options' => [
             'sandbox' => true,
-            'auth_storage' => ['type' => 'filesystem', 'options' => ['path' => APP_DIR . '/auth.json']]
+            'auth_storage' => ['type' => 'filesystem', 'options' => ['path' => APP_DIR . '/cache/auth.json']]
         ],
         'webhooks' => [
             'ips' => []
