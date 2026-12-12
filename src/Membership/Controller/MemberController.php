@@ -5,12 +5,18 @@ namespace App\Membership\Controller;
 use App\Core\Mvc\Controller\EntityController;
 use App\Membership\UseCase\ImportMembersInput;
 use App\Membership\UseCase\Member\ExistsMemberInput;
+use App\Membership\UseCase\Member\ExistsMemberOutput;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
 class MemberController extends EntityController
 {
     protected $entityName = 'wolf-memberships.member';
+
+    /**
+     * What the exists check sends of the member it found
+     */
+    private const EXISTS_MEMBER_FIELDS = ['id', 'firstname', 'lastname', 'birthdate'];
 
     public function existsAction(Request $request)
     {
@@ -36,12 +42,35 @@ class MemberController extends EntityController
 
         $suggestions = !!$request->query->get('suggestions');
 
-        return $this->serialize($this->useCaseBus('wolf-memberships.exists_member', new ExistsMemberInput(
+        /** @var ExistsMemberOutput $output */
+        $output = $this->useCaseBus('wolf-memberships.exists_member', new ExistsMemberInput(
             lastname: (string) $lastname,
             firstname: (string) $firstname,
             birthdate: (string) $birthdate,
             suggestions: $suggestions,
-        )));
+        ));
+
+        // The member found is only shown to be picked, like the suggestions:
+        // not its whole record (address, phone...)
+        $member = $output->member
+            ? (object) array_intersect_key((array) $output->member, array_flip(self::EXISTS_MEMBER_FIELDS))
+            : null;
+
+        return $this->serialize(new ExistsMemberOutput($output->exists, $output->id, $member, $output->suggestions));
+    }
+
+    /**
+     * A member is sent without its subscriptions and wheel assignments,
+     * which have their own endpoints.
+     *
+     * @param object $entity
+     * @return array<string, mixed>
+     */
+    protected function serializeItem($entity)
+    {
+        $data = parent::serializeItem($entity);
+        unset($data['subscriptions'], $data['wheel_assignments']);
+        return $data;
     }
 
     public function importAction(Request $request)
