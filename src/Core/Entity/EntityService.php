@@ -380,12 +380,15 @@ class EntityService implements EntityServiceInterface
                 $relationAlias = $this->aliasMap->getAlias($relation->getTargetEntity());
 
                 if ($relation->getType() === Relation::TYPE_ONE_TO_ONE) {
-                    $query->leftJoin($relationDefinition->getTable(), $relationAlias, $alias . '.' . $relation->getOption('join_field') . ' = ' . $relationAlias . '.id');
+                    // The id of the related entity is the join field itself:
+                    // read without a join nor GROUP_CONCAT, which gave the
+                    // first wheel to every wheel assignment on the production
+                    // database server
+                    $query->select($alias . '.' . $relation->getOption('join_field'), $relationName . '_ids');
                 } else if ($relation->getType() === Relation::TYPE_ONE_TO_MANY) {
                     $query->leftJoin($relationDefinition->getTable(), $relationAlias, $relationAlias . '.' . $relation->getOption('join_field') . ' = ' . $alias . '.id');
+                    $query->select('GROUP_CONCAT(' . $relationAlias . '.id) as ' . $relationName . '_ids');
                 }
-
-                $query->select('GROUP_CONCAT(' . $relationAlias . '.id) as ' . $relationName . '_ids');
             }
         }
         $query->groupBy($alias . '.id');
@@ -460,7 +463,7 @@ class EntityService implements EntityServiceInterface
 
             foreach ($items as $item) {
                 if (!empty($item->$prop)) {
-                    array_push($ids, ...explode(',', $item->$prop));
+                    array_push($ids, ...explode(',', (string) $item->$prop));
                 }
             }
 
@@ -479,7 +482,7 @@ class EntityService implements EntityServiceInterface
 
             foreach ($items as $item) {
                 if (!empty($item->$prop)) {
-                    $relatedIds = array_unique(explode(',', $item->$prop));
+                    $relatedIds = array_unique(explode(',', (string) $item->$prop));
                 } else {
                     $relatedIds = [];
                 }
