@@ -48,14 +48,14 @@ final class WheelAssignmentControllerTest extends TestCase
             }
 
             /** @return array<string, mixed> */
-            public function serialize(object $entity): array
+            public function serializeEntity(object $entity): array
             {
                 return $this->serializeItem($entity);
             }
         };
 
         $wheel = (object) ['id' => 2, 'name' => 'Verte'];
-        $data = $controller->serialize((object) [
+        $data = $controller->serializeEntity((object) [
             'id' => 7,
             'member_id' => 3,
             'wheel_id' => 2,

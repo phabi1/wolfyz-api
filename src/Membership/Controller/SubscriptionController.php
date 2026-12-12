@@ -24,6 +24,20 @@ class SubscriptionController extends AbstractCampaignController
         return $this->getService('wolf-memberships.entity.service.subscription');
     }
 
+    /**
+     * A subscription is sent without its campaign: the caller asked for it
+     * by the campaign and already has it.
+     *
+     * @param object $entity
+     * @return array<string, mixed>
+     */
+    protected function serializeItem($entity)
+    {
+        $data = parent::serializeItem($entity);
+        unset($data['campaign']);
+        return $data;
+    }
+
     public function importAction($request)
     {
         $campaignId = $request->attributes->get('campaign_id');
