@@ -80,6 +80,31 @@ final class NotificationClientTest extends TestCase
         }
     }
 
+    public function testDeletesASignedRequest(): void
+    {
+        $client = $this->client(
+            new Response(200, [], '{"success":true,"deleted":true,"cancelled_emails":0}'),
+            new Response(404, [], '{"success":false,"error":{"code":"NotFound","message":"No such notification"}}'),
+            new Response(500, [], '{"success":false,"error":{"code":"InternalError","message":"Internal error"}}'),
+        );
+
+        self::assertTrue($client->delete('abc'));
+        $request = $this->history[0]['request'];
+        self::assertSame('DELETE', $request->getMethod());
+        self::assertSame('https://notifications.test/notifications/abc', (string) $request->getUri());
+        self::assertSame('', (string) $request->getBody());
+        self::assertSame(
+            Signer::sign('test-secret-test-secret', 'DELETE', '/notifications/abc', [], '', 'NKTEST0000', (int) $request->getHeaderLine(Signer::EXPIRES)),
+            $request->getHeaderLine(Signer::SIGNATURE),
+        );
+
+        // Already deleted
+        self::assertFalse($client->delete('abc'));
+
+        $this->expectException(NotificationException::class);
+        $client->delete('abc');
+    }
+
     public function testNotConfigured(): void
     {
         $client = new NotificationClient(null, null, null);
