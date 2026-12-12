@@ -9,6 +9,8 @@ final class GetLessonAttendanceInput
         public readonly int $lessonId,
         /** Y-m-d */
         public readonly string $date,
+        /** null: read only (no user) */
+        public readonly ?AttendanceActor $actor = null,
     ) {
     }
 }

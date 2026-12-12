@@ -78,6 +78,24 @@ final class LessonRoster
     }
 
     /**
+     * Teachers of the lesson, sorted by name
+     *
+     * @return array<int, array{user_id: string, name: ?string, email: ?string}>
+     */
+    public function teachers(int $lessonId): array
+    {
+        $teachers = array_map(fn ($teacher) => [
+            'user_id' => (string) $teacher->user_id,
+            'name' => $teacher->name,
+            'email' => $teacher->email,
+        ], $this->entityManager->getRepository('wolf-memberships.lesson_teacher')->find([
+            'lesson_id' => ['eq' => $lessonId],
+        ]));
+        usort($teachers, fn ($a, $b) => strcasecmp((string) $a['name'], (string) $b['name']) ?: strcmp($a['user_id'], $b['user_id']));
+        return $teachers;
+    }
+
+    /**
      * Ids of the members enrolled in the lesson
      *
      * @return int[]

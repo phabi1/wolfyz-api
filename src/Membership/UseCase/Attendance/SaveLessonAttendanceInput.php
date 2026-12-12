@@ -12,6 +12,8 @@ final class SaveLessonAttendanceInput
         public readonly ?string $comment,
         /** @var array<int, bool> presence by member id */
         public readonly array $attendances,
+        /** null: read only (no user) */
+        public readonly ?AttendanceActor $actor = null,
     ) {
     }
 }

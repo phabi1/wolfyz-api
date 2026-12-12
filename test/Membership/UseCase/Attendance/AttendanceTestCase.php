@@ -12,7 +12,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Campaign 3 (2026-09-01 to 2027-06-30), lesson 7 on Wednesday with the
- * fictitious members 1 (Alice Martin) and 2 (Bruno Petit) enrolled.
+ * fictitious members 1 (Alice Martin) and 2 (Bruno Petit) enrolled, taught
+ * by the account "coach-1" (Camille Coach) when $teachers is not changed.
  */
 abstract class AttendanceTestCase extends TestCase
 {
@@ -28,13 +29,16 @@ abstract class AttendanceTestCase extends TestCase
     /** @var \stdClass[] */
     protected array $attendances = [];
 
+    /** @var \stdClass[] teachers of the lesson 7 */
+    protected array $teachers = [];
+
     protected function setUp(): void
     {
         $this->db = $this->createMock(Db::class);
         $this->entityManager = $this->createMock(EntityManager::class);
         $this->entityManager->method('getDb')->willReturn($this->db);
 
-        foreach (['lesson', 'campaign', 'lesson_occurrence', 'attendance', 'session', 'member'] as $name) {
+        foreach (['lesson', 'campaign', 'lesson_occurrence', 'attendance', 'session', 'member', 'lesson_teacher'] as $name) {
             $this->repositories[$name] = $this->createMock(EntityRepositoryInterface::class);
         }
         $this->entityManager->method('getRepository')->willReturnCallback(
@@ -60,6 +64,8 @@ abstract class AttendanceTestCase extends TestCase
             (object) ['id' => 20, 'lesson_id' => 7, 'member_id' => 2],
             (object) ['id' => 21, 'lesson_id' => 7, 'member_id' => 1],
         ]);
+        $this->teachers = [(object) ['id' => 60, 'lesson_id' => 7, 'user_id' => 'coach-1', 'name' => 'Camille Coach', 'email' => 'camille@example.com']];
+        $this->repositories['lesson_teacher']->method('find')->willReturnCallback(fn () => $this->teachers);
         $this->repositories['member']->method('find')->willReturnCallback(function (array $filters) {
             $members = [
                 1 => (object) ['id' => 1, 'firstname' => 'Alice', 'lastname' => 'Martin', 'avatar_url' => null, 'birthdate' => null],

@@ -349,6 +349,19 @@ return [
             ]
         ]
     ],
+    // Teacher of a lesson: an account of the auth server, who takes its attendance
+    'wolf-memberships.lesson_teacher' => [
+        'table' => 'wolf_memberships_lesson_teacher',
+        'fields' => [
+            'id' => ['type' => Field::TYPE_INTEGER],
+            'lesson_id' => ['type' => Field::TYPE_INTEGER, 'required' => true],
+            'user_id' => ['type' => Field::TYPE_STRING, 'required' => true],
+            'name' => ['type' => Field::TYPE_STRING, 'nullable' => true],
+            'email' => ['type' => Field::TYPE_STRING, 'nullable' => true],
+            'created_at' => ['type' => Field::TYPE_DATETIME, 'nullable' => true, 'readonly' => true],
+        ],
+        'relations' => []
+    ],
     // Presence of a member at an occurrence of a lesson
     'wolf-memberships.attendance' => [
         'table' => 'wolf_memberships_attendance',
