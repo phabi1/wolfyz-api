@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Test\Membership\UseCase\Attendance;
 
+use App\Membership\UseCase\Attendance\AttendanceActor;
 use App\Membership\UseCase\Attendance\AttendanceException;
 use App\Membership\UseCase\Attendance\GetLessonAttendanceInput;
 use App\Membership\UseCase\Attendance\GetLessonAttendanceUseCase;
@@ -11,10 +12,37 @@ use App\Membership\UseCase\Attendance\LessonRoster;
 
 final class GetLessonAttendanceUseCaseTest extends AttendanceTestCase
 {
-    private function get(string $date, int $lessonId = 7, int $campaignId = 3): array
+    private function get(string $date, int $lessonId = 7, int $campaignId = 3, ?AttendanceActor $actor = null): array
     {
         $useCase = new GetLessonAttendanceUseCase(new LessonRoster($this->entityManager));
-        return $useCase->execute(new GetLessonAttendanceInput($campaignId, $lessonId, $date))->toArray();
+        return $useCase->execute(new GetLessonAttendanceInput($campaignId, $lessonId, $date, $actor))->toArray();
+    }
+
+    public function testTheTeachersAreGivenWithoutTheirEmail(): void
+    {
+        $this->teachers[] = (object) ['id' => 61, 'lesson_id' => 7, 'user_id' => 'coach-0', 'name' => 'Andréa Bloc', 'email' => null];
+
+        $sheet = $this->get('2026-12-02');
+
+        $this->assertSame([
+            ['user_id' => 'coach-0', 'name' => 'Andréa Bloc'],
+            ['user_id' => 'coach-1', 'name' => 'Camille Coach'],
+        ], $sheet['teachers']);
+    }
+
+    public function testWhoMayTakeTheAttendance(): void
+    {
+        $cases = [
+            'nobody' => [null, false],
+            'the teacher' => [new AttendanceActor('coach-1', ['membership.attendance.edit']), true],
+            'another coach' => [new AttendanceActor('coach-2', ['membership.attendance.edit']), false],
+            'the teacher who only reads' => [new AttendanceActor('coach-1', ['membership.attendance.view']), false],
+            'a reader' => [new AttendanceActor('reader', ['membership.attendance.view']), false],
+            'a manager' => [new AttendanceActor('manager', ['membership.campaign.edit']), true],
+        ];
+        foreach ($cases as $who => [$actor, $canEdit]) {
+            $this->assertSame($canEdit, $this->get('2026-12-02', 7, 3, $actor)['can_edit'], $who);
+        }
     }
 
     public function testTheMembersAreNotTakenBeforeTheFirstAttendance(): void

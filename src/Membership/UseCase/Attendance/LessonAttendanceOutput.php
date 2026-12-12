@@ -11,6 +11,7 @@ final class LessonAttendanceOutput
      * @param array<string, mixed> $lesson
      * @param array{id: int, comment: ?string}|null $occurrence
      * @param array<int, array<string, mixed>> $members
+     * @param array<int, array{user_id: string, name: ?string}> $teachers
      */
     public function __construct(
         public readonly array $lesson,
@@ -19,6 +20,9 @@ final class LessonAttendanceOutput
         /** null until the attendance is taken at this date */
         public readonly ?array $occurrence,
         public readonly array $members,
+        public readonly array $teachers = [],
+        /** The caller may take the attendance (teacher of the lesson, or manager) */
+        public readonly bool $canEdit = false,
     ) {
     }
 
@@ -30,6 +34,8 @@ final class LessonAttendanceOutput
             'date' => $this->date,
             'occurrence' => $this->occurrence,
             'members' => $this->members,
+            'teachers' => $this->teachers,
+            'can_edit' => $this->canEdit,
         ];
     }
 }

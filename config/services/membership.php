@@ -543,6 +543,31 @@ return [
             ]
         ]
     ],
+    'wolf-memberships.use-case.get_lesson_teachers' => [
+        'class' => \App\Membership\UseCase\Attendance\GetLessonTeachersUseCase::class,
+        'arguments' => [
+            '@wolf-memberships.attendance.lesson_roster'
+        ],
+        'tags' => [
+            [
+                'name' => 'use-case',
+                'value' => 'wolf-memberships.get_lesson_teachers'
+            ]
+        ]
+    ],
+    'wolf-memberships.use-case.set_lesson_teachers' => [
+        'class' => \App\Membership\UseCase\Attendance\SetLessonTeachersUseCase::class,
+        'arguments' => [
+            '@entity.manager',
+            '@wolf-memberships.attendance.lesson_roster'
+        ],
+        'tags' => [
+            [
+                'name' => 'use-case',
+                'value' => 'wolf-memberships.set_lesson_teachers'
+            ]
+        ]
+    ],
     'wolf-memberships.use-case.list_occurrences' => [
         'class' => \App\Membership\UseCase\Attendance\ListOccurrencesUseCase::class,
         'arguments' => [

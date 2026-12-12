@@ -14,8 +14,9 @@ final class Permissions
     public const REQUEST_EDIT = 'membership.request.edit';
     public const SUBSCRIPTION_VIEW = 'membership.subscription.view';
     public const SUBSCRIPTION_EDIT = 'membership.subscription.edit';
-    /** Attendance register of the lessons (coaches). */
+    /** Attendance register of the lessons: read it. */
     public const ATTENDANCE_VIEW = 'membership.attendance.view';
+    /** Coaches: take the attendance of the lessons they teach (see AttendanceActor). */
     public const ATTENDANCE_EDIT = 'membership.attendance.edit';
     /** Registration form of the website (WordPress, client_credentials token). */
     public const REGISTRATION = 'membership.registration';

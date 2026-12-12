@@ -8,6 +8,8 @@ use App\Core\UseCase\UseCaseInterface;
  * The attendance sheet of a lesson at a date: the members enrolled in the
  * lesson with their presence (null when not taken yet). Members recorded at
  * this date but no longer enrolled are kept, so the history stays complete.
+ * Also gives the teachers of the lesson and whether the caller may take the
+ * attendance.
  *
  * @implements UseCaseInterface<GetLessonAttendanceInput, LessonAttendanceOutput>
  */
@@ -25,6 +27,7 @@ final class GetLessonAttendanceUseCase implements UseCaseInterface
         $occurrence = $this->roster->occurrence($lesson->id, $date);
         $attendances = $this->roster->attendances($occurrence);
         $enrolled = $this->roster->enrolledMemberIds($lesson->id);
+        $teachers = $this->roster->teachers((int) $lesson->id);
 
         $members = array_map(function ($member) use ($attendances, $enrolled) {
             $attendance = $attendances[(int) $member->id] ?? null;
@@ -47,6 +50,11 @@ final class GetLessonAttendanceUseCase implements UseCaseInterface
                 'comment' => $occurrence->comment,
             ],
             members: $members,
+            teachers: array_map(fn ($teacher) => [
+                'user_id' => $teacher['user_id'],
+                'name' => $teacher['name'],
+            ], $teachers),
+            canEdit: $input->actor?->canTake(array_column($teachers, 'user_id')) ?? false,
         );
     }
 

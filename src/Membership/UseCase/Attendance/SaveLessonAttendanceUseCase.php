@@ -10,7 +10,8 @@ use App\Core\UseCase\UseCaseInterface;
  * Takes the attendance of a lesson at a date: creates the occurrence the
  * first time, then records the presence of each given member. The date may
  * differ from the day of the lesson (make-up lesson), but must be in the
- * campaign.
+ * campaign. Only the teachers of the lesson and the managers of the campaign
+ * take it (see AttendanceActor).
  *
  * @implements UseCaseInterface<SaveLessonAttendanceInput, LessonAttendanceOutput>
  */
@@ -26,6 +27,13 @@ final class SaveLessonAttendanceUseCase implements UseCaseInterface
     public function execute(object $input)
     {
         $lesson = $this->roster->lesson($input->campaignId, $input->lessonId);
+        $teacherIds = array_column($this->roster->teachers((int) $lesson->id), 'user_id');
+        if ($input->actor === null || !$input->actor->canTake($teacherIds)) {
+            throw new AttendanceException(
+                AttendanceException::NOT_TEACHER,
+                "Only the teachers of the lesson {$lesson->id} take its attendance."
+            );
+        }
         $date = $this->roster->date($input->campaignId, $input->date);
 
         $occurrence = $this->roster->occurrence($lesson->id, $date);
@@ -72,6 +80,7 @@ final class SaveLessonAttendanceUseCase implements UseCaseInterface
             campaignId: $input->campaignId,
             lessonId: $input->lessonId,
             date: $input->date,
+            actor: $input->actor,
         ));
     }
 
