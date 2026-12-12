@@ -105,6 +105,20 @@ final class NotificationClientTest extends TestCase
         $client->delete('abc');
     }
 
+    public function testDeletesAGroupWithASignedQuery(): void
+    {
+        $client = $this->client(new Response(200, [], '{"success":true,"deleted":2}'));
+
+        self::assertSame(2, $client->deleteGroup('membership-request-8'));
+        $request = $this->history[0]['request'];
+        self::assertSame('DELETE', $request->getMethod());
+        self::assertSame('https://notifications.test/notifications?group=membership-request-8', (string) $request->getUri());
+        self::assertSame(
+            Signer::sign('test-secret-test-secret', 'DELETE', '/notifications', ['group' => 'membership-request-8'], '', 'NKTEST0000', (int) $request->getHeaderLine(Signer::EXPIRES)),
+            $request->getHeaderLine(Signer::SIGNATURE),
+        );
+    }
+
     public function testNotConfigured(): void
     {
         $client = new NotificationClient(null, null, null);

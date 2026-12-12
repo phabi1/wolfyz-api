@@ -10,8 +10,9 @@ use App\Notification\NotificationClient;
 /**
  * In-app notifications (bell of the club app) about the membership requests,
  * through the notifications service, for the users who process the requests
- * (permission membership.request.edit). Nothing is published while the
- * service is not configured; a failure is logged and never stops the request.
+ * (permission membership.request.edit), withdrawn once the request is
+ * processed. Nothing is published while the service is not configured; a
+ * failure is logged and never stops the request.
  */
 class RequestNotifications implements WatchdogAwareInterface
 {
@@ -56,6 +57,31 @@ class RequestNotifications implements WatchdogAwareInterface
     }
 
     /**
+     * The request was processed (approved, rejected, paid, cancelled): its
+     * notifications leave every inbox.
+     */
+    public function withdraw(object $request): void
+    {
+        if (!$this->notifications->isConfigured()) {
+            return;
+        }
+
+        try {
+            $this->notifications->deleteGroup(self::group($request));
+        } catch (\Throwable $e) {
+            $this->logFailure('Withdrawal of the notifications', $request, $e);
+        }
+    }
+
+    /**
+     * Group of the notifications of a request, deleted together.
+     */
+    private static function group(object $request): string
+    {
+        return sprintf('membership-request-%d', $request->id);
+    }
+
+    /**
      * @param string $body sprintf format: member name, campaign title
      */
     private function publish(
@@ -79,6 +105,7 @@ class RequestNotifications implements WatchdogAwareInterface
             // Path of the request in the club app
             'link' => sprintf('/membership/campaign/%d/requests/%d', $campaign->id, $request->id),
             'data' => ['campaign_id' => (int) $campaign->id, 'request_id' => (int) $request->id],
+            'group' => self::group($request),
         ];
         if ($idempotencyKey !== null) {
             $notification = ['idempotency_key' => $idempotencyKey] + $notification;
@@ -87,13 +114,18 @@ class RequestNotifications implements WatchdogAwareInterface
         try {
             $this->notifications->publish($notification);
         } catch (\Throwable $e) {
-            try {
-                $this->watchdogService?->error(sprintf('Notification %s failed: %s', $type, $e->getMessage()), [
-                    'request_id' => $request->id,
-                ]);
-            } catch (\Throwable) {
-                error_log('[notifications] ' . $e->getMessage());
-            }
+            $this->logFailure('Notification ' . $type, $request, $e);
+        }
+    }
+
+    private function logFailure(string $what, object $request, \Throwable $e): void
+    {
+        try {
+            $this->watchdogService?->error(sprintf('%s failed: %s', $what, $e->getMessage()), [
+                'request_id' => $request->id,
+            ]);
+        } catch (\Throwable) {
+            error_log('[notifications] ' . $e->getMessage());
         }
     }
 }

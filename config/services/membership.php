@@ -586,6 +586,17 @@ return [
             ]
         ]
     ],
+    'wolf-memberships.request_processed_notifications_listener' => [
+        'class' => \App\Membership\Listener\RequestProcessedNotificationsListener::class,
+        'arguments' => ['@wolf-memberships.request.notifications'],
+        'tags' => [
+            [
+                'name' => 'event.listener',
+                'event' => \App\Membership\Event\RequestStatusChangedEvent::EVENT,
+                'method' => 'onStatusChanged'
+            ]
+        ]
+    ],
     'wolf-memberships.request_status_changed_listener' => [
         'class' => \App\Membership\Listener\RequestStatusChangedListener::class,
         'arguments' => ['@use-case-bus'],
