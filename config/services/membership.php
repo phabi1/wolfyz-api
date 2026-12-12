@@ -258,7 +258,8 @@ return [
         'class' => \App\Membership\UseCase\Request\UpdateRequestUseCase::class,
         'arguments' => [
             '@entity.manager',
-            '@wolf-memberships.request.mails'
+            '@wolf-memberships.request.mails',
+            '@wolf-memberships.request.notifications'
         ],
         'tags' => [
             [

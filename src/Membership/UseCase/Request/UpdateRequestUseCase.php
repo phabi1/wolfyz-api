@@ -8,6 +8,7 @@ use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
 use App\Membership\Request\PassSport;
 use App\Membership\Request\RequestMails;
+use App\Membership\Request\RequestNotifications;
 
 /**
  * @implements UseCaseInterface<UpdateRequestInput, UpdateRequestOutput>
@@ -20,7 +21,11 @@ final class UpdateRequestUseCase implements UseCaseInterface
 
     private readonly EntityRepositoryInterface $requestLogRepository;
 
-    public function __construct(EntityManager $entityManager, private readonly RequestMails $mails)
+    public function __construct(
+        EntityManager $entityManager,
+        private readonly RequestMails $mails,
+        private readonly ?RequestNotifications $notifications = null,
+    )
     {
         $this->campaignRepository = $entityManager->getRepository('wolf-memberships.campaign');
         $this->requestRepository = $entityManager->getRepository('wolf-memberships.request');
@@ -77,7 +82,7 @@ final class UpdateRequestUseCase implements UseCaseInterface
             'campaign_id' => $campaignId,
         ]);
 
-        $this->requestLogRepository->insert([
+        $log = $this->requestLogRepository->insert([
             'request_id' => $request->id,
             'status' => 'pending',
             'changed_at' => time(),
@@ -91,6 +96,9 @@ final class UpdateRequestUseCase implements UseCaseInterface
         if ($this->mails->sendNewRequest($campaign, $request) === false) {
             throw new \Exception('Failed to send new request email.');
         }
+
+        // Bell of the club app
+        $this->notifications?->updatedRequest($campaign, $request, isset($log->id) ? (int) $log->id : null);
 
         return new UpdateRequestOutput(requestId: (int) $request->id);
     }

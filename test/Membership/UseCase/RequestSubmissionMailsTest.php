@@ -59,7 +59,10 @@ final class RequestSubmissionMailsTest extends TestCase
     {
         $this->requests->method('findById')->with(8)->willReturn($this->request);
         $this->requests->method('update')->willReturn($this->request);
-        $useCase = new UpdateRequestUseCase($this->entityManager, $this->expectMails());
+        $this->logs->method('insert')->willReturn((object) ['id' => 31]);
+        $notifications = $this->createMock(RequestNotifications::class);
+        $notifications->expects(self::once())->method('updatedRequest')->with($this->campaign, $this->request, 31);
+        $useCase = new UpdateRequestUseCase($this->entityManager, $this->expectMails(), $notifications);
 
         self::assertSame(8, $useCase->execute(new UpdateRequestInput(...['requestId' => 8, 'token' => 'req-token'] + $this->params()))->requestId);
     }

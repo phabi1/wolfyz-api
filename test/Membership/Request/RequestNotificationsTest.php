@@ -26,8 +26,8 @@ final class RequestNotificationsTest extends TestCase
     {
         $client = $this->client(true);
         $client->expects(self::once())->method('publish')->with([
-            'type' => 'membership.request.new',
             'idempotency_key' => 'membership-request-8-new',
+            'type' => 'membership.request.new',
             'permission' => 'membership.request.edit',
             'title' => 'Nouvelle demande d’adhésion',
             'body' => 'Alice Martin a déposé une demande pour Saison 2026.',
@@ -36,6 +36,22 @@ final class RequestNotificationsTest extends TestCase
         ])->willReturn(['success' => true]);
 
         (new RequestNotifications($client))->newRequest($this->campaign, $this->request);
+    }
+
+    public function testNotifiesEachChangeOfARequest(): void
+    {
+        $client = $this->client(true);
+        $client->expects(self::once())->method('publish')->with([
+            'idempotency_key' => 'membership-request-8-updated-31',
+            'type' => 'membership.request.updated',
+            'permission' => 'membership.request.edit',
+            'title' => 'Demande d’adhésion modifiée',
+            'body' => 'Alice Martin a modifié sa demande pour Saison 2026.',
+            'link' => '/membership/campaign/5/requests/8',
+            'data' => ['campaign_id' => 5, 'request_id' => 8],
+        ])->willReturn(['success' => true]);
+
+        (new RequestNotifications($client))->updatedRequest($this->campaign, $this->request, 31);
     }
 
     public function testNothingWithoutNotificationsService(): void
@@ -51,7 +67,7 @@ final class RequestNotificationsTest extends TestCase
         $client = $this->client(true);
         $client->method('publish')->willThrowException(new NotificationException('Notifications service unreachable', 0, null, true));
         $watchdog = $this->createMock(WatchdogService::class);
-        $watchdog->expects(self::once())->method('error')->with(self::stringContains('unreachable'), ['request_id' => 8]);
+        $watchdog->expects(self::once())->method('error')->with(self::stringContains('membership.request.new failed: Notifications service unreachable'), ['request_id' => 8]);
 
         $notifications = new RequestNotifications($client);
         $notifications->setWatchdogService($watchdog);
