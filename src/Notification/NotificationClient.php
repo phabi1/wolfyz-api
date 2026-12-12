@@ -14,11 +14,13 @@ use GuzzleHttp\Exception\GuzzleException;
  *   $notifications->publish([
  *       'type' => 'membership.request.approved',
  *       'idempotency_key' => 'membership-request-42-approved',
+ *       'group' => 'membership-request-42',     // deleted together
  *       'user' => $authSubject,                  // in-app
  *       'title' => 'Adhésion validée', 'link' => '…',
  *       'email' => ['to' => '…', 'subject' => '…', 'html' => '…', 'text' => '…'],
  *   ]);
  *   $notifications->delete($result['id']);       // out of every inbox
+ *   $notifications->deleteGroup('membership-request-42'); // the whole group
  *
  * Parameters notifications.server, key_id, secret (access key created on the
  * service: bin/console key:create api).
@@ -95,10 +97,27 @@ class NotificationClient
     }
 
     /**
+     * Deletes the notifications of a group published with this key (the
+     * "group" given to publish()): out of every inbox, their emails not sent
+     * yet are cancelled.
+     *
+     * @return int how many were deleted (0 when none)
+     *
+     * @throws NotificationException when the service did not delete them
+     */
+    public function deleteGroup(string $group): int
+    {
+        $result = $this->request('DELETE', '/notifications', null, ['group' => $group]);
+
+        return (int) ($result['deleted'] ?? 0);
+    }
+
+    /**
      * @param array<string, mixed>|null $body
+     * @param array<string, string> $query
      * @return array<string, mixed>
      */
-    private function request(string $method, string $path, ?array $body = null): array
+    private function request(string $method, string $path, ?array $body = null, array $query = []): array
     {
         if (!$this->isConfigured()) {
             throw new NotificationException('The notifications service is not configured: set notifications.server, key_id and secret in the parameters');
@@ -110,14 +129,15 @@ class NotificationClient
             'Accept' => 'application/json',
             Signer::KEY => (string) $this->keyId,
             Signer::EXPIRES => (string) $expires,
-            Signer::SIGNATURE => Signer::sign((string) $this->secret, $method, $path, [], $content, (string) $this->keyId, $expires),
+            Signer::SIGNATURE => Signer::sign((string) $this->secret, $method, $path, $query, $content, (string) $this->keyId, $expires),
         ];
         if ($body !== null) {
             $headers['Content-Type'] = 'application/json';
         }
 
         try {
-            $response = $this->http->request($method, rtrim((string) $this->server, '/') . Signer::canonicalPath($path), [
+            $response = $this->http->request($method, rtrim((string) $this->server, '/') . Signer::canonicalPath($path)
+                . ($query !== [] ? '?' . Signer::canonicalQuery($query) : ''), [
                 'headers' => $headers,
                 'body' => $content,
                 'http_errors' => false,

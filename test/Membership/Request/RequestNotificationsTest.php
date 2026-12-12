@@ -33,6 +33,7 @@ final class RequestNotificationsTest extends TestCase
             'body' => 'Alice Martin a déposé une demande pour Saison 2026.',
             'link' => '/membership/campaign/5/requests/8',
             'data' => ['campaign_id' => 5, 'request_id' => 8],
+            'group' => 'membership-request-8',
         ])->willReturn(['success' => true]);
 
         (new RequestNotifications($client))->newRequest($this->campaign, $this->request);
@@ -49,6 +50,7 @@ final class RequestNotificationsTest extends TestCase
             'body' => 'Alice Martin a modifié sa demande pour Saison 2026.',
             'link' => '/membership/campaign/5/requests/8',
             'data' => ['campaign_id' => 5, 'request_id' => 8],
+            'group' => 'membership-request-8',
         ])->willReturn(['success' => true]);
 
         (new RequestNotifications($client))->updatedRequest($this->campaign, $this->request, 31);
@@ -72,6 +74,34 @@ final class RequestNotificationsTest extends TestCase
         $notifications = new RequestNotifications($client);
         $notifications->setWatchdogService($watchdog);
         $notifications->newRequest($this->campaign, $this->request);
+    }
+
+    public function testWithdrawsTheNotificationsOfAProcessedRequest(): void
+    {
+        $client = $this->client(true);
+        $client->expects(self::once())->method('deleteGroup')->with('membership-request-8')->willReturn(2);
+
+        (new RequestNotifications($client))->withdraw($this->request);
+    }
+
+    public function testAFailedWithdrawalIsLoggedNotThrown(): void
+    {
+        $client = $this->client(true);
+        $client->method('deleteGroup')->willThrowException(new NotificationException('Notifications service: 500 InternalError: Internal error', 500));
+        $watchdog = $this->createMock(WatchdogService::class);
+        $watchdog->expects(self::once())->method('error')->with(self::stringContains('Withdrawal of the notifications failed'), ['request_id' => 8]);
+
+        $notifications = new RequestNotifications($client);
+        $notifications->setWatchdogService($watchdog);
+        $notifications->withdraw($this->request);
+    }
+
+    public function testNoWithdrawalWithoutNotificationsService(): void
+    {
+        $client = $this->client(false);
+        $client->expects(self::never())->method('deleteGroup');
+
+        (new RequestNotifications($client))->withdraw($this->request);
     }
 
     private function client(bool $configured): NotificationClient&\PHPUnit\Framework\MockObject\MockObject
