@@ -18,6 +18,7 @@ use GuzzleHttp\Exception\GuzzleException;
  *       'title' => 'Adhésion validée', 'link' => '…',
  *       'email' => ['to' => '…', 'subject' => '…', 'html' => '…', 'text' => '…'],
  *   ]);
+ *   $notifications->delete($result['id']);       // out of every inbox
  *
  * Parameters notifications.server, key_id, secret (access key created on the
  * service: bin/console key:create api).
@@ -68,6 +69,29 @@ class NotificationClient
     public function status(string $id): array
     {
         return $this->request('GET', '/notifications/' . rawurlencode($id));
+    }
+
+    /**
+     * Deletes a notification published with this key: out of every inbox,
+     * its emails not sent yet are cancelled.
+     *
+     * @param string $id "id" returned by publish()
+     * @return bool false when it no longer exists (already deleted, purged)
+     *
+     * @throws NotificationException when the service did not delete it
+     */
+    public function delete(string $id): bool
+    {
+        try {
+            $this->request('DELETE', '/notifications/' . rawurlencode($id));
+        } catch (NotificationException $e) {
+            if ($e->getCode() === 404) {
+                return false;
+            }
+            throw $e;
+        }
+
+        return true;
     }
 
     /**
