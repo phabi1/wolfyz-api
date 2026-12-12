@@ -8,6 +8,8 @@ use App\Core\Config\Parameters;
 use App\Core\Di\Container;
 use App\Core\Mail\Mailer;
 use App\Core\Mvc\View\View;
+use App\Notification\NotificationClient;
+use App\Notification\NotificationException;
 use PHPUnit\Framework\TestCase;
 
 final class MailerTest extends TestCase
@@ -80,16 +82,65 @@ final class MailerTest extends TestCase
         }
     }
 
+    public function testQueuesOnTheNotificationsServiceWhenConfigured(): void
+    {
+        $attachment = tempnam(sys_get_temp_dir(), 'mailer');
+        file_put_contents($attachment, '%PDF-1.4');
+        $notifications = $this->createMock(NotificationClient::class);
+        $notifications->method('isConfigured')->willReturn(true);
+        $notifications->expects(self::once())->method('publish')->with([
+            'type' => 'email.test.hello',
+            'email' => [
+                'to' => 'alice@example.com',
+                'subject' => 'Bonjour',
+                'html' => '<p>Bonjour</p>',
+                'text' => 'Bonjour',
+                'reply_to' => ['email' => 'contact@club.example', 'name' => 'Club'],
+                'bcc' => ['archive@club.example'],
+                'attachments' => [['filename' => 'facture.pdf', 'content_type' => 'application/pdf', 'content' => base64_encode('%PDF-1.4')]],
+            ],
+        ])->willReturn(['success' => true]);
+
+        try {
+            self::assertTrue($this->mailer(self::HELLO, $notifications)->sendMail('alice@example.com', 'test/hello', [], [
+                'reply_to' => ['email' => 'contact@club.example', 'name' => 'Club'],
+                'bcc' => 'archive@club.example',
+                'attachments' => [[$attachment, 'facture.pdf']],
+            ]));
+        } finally {
+            unlink($attachment);
+        }
+    }
+
+    /**
+     * Refused by the service: not sent another way (it may need a fix).
+     */
+    public function testErrorOfTheNotificationsServiceIsThrown(): void
+    {
+        $notifications = $this->createMock(NotificationClient::class);
+        $notifications->method('isConfigured')->willReturn(true);
+        $notifications->method('publish')->willThrowException(new NotificationException('Notifications service: 400', 400));
+
+        $this->expectException(NotificationException::class);
+        $this->mailer(self::HELLO, $notifications)->sendMail('alice@example.com', 'test/hello', []);
+    }
+
+    private const HELLO = [
+        'mails/test/hello.subject' => 'Bonjour',
+        'mails/test/hello.html' => '<p>Bonjour</p>',
+        'mails/test/hello.text' => 'Bonjour',
+    ];
+
     /**
      * @param array<string, string> $templates rendered content of each template
      */
-    private function mailer(array $templates): Mailer
+    private function mailer(array $templates, ?NotificationClient $notifications = null): Mailer
     {
         $view = $this->createMock(View::class);
         $view->method('exists')->willReturnCallback(fn (string $template): bool => isset($templates[$template]));
         $view->method('render')->willReturnCallback(fn (string $template): string => $templates[$template]);
 
-        return new Mailer($view, new Parameters([]));
+        return new Mailer($view, new Parameters([]), $notifications);
     }
 
     private function view(): View

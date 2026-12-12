@@ -52,7 +52,7 @@ return
         ],
         'mailer' => [
             'class' => \App\Core\Mail\Mailer::class,
-            'arguments' => ['@view', '@parameters']
+            'arguments' => ['@view', '@parameters', '@notification.client']
         ],
         'event.dispatcher' => [
             'factory' => [\App\Core\Events\EventDispatcherFactory::class, 'create'],
