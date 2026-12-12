@@ -2,34 +2,29 @@
 
 namespace App\Membership\Dashboard\Source;
 
-use App\Dashboard\Source\SourceInterface;
 use App\Core\UseCase\UseCaseBus;
+use App\Dashboard\Source\SourceInterface;
 use App\Membership\UseCase\GetLessonsCompletudeInput;
 use App\Membership\UseCase\GetLessonsCompletudeOutput;
 
+/**
+ * Participants of each lesson of a campaign against its maximum: the lesson
+ * completude widget. Parameter campaign_id.
+ */
 class LessonsCompletude implements SourceInterface
 {
-    private $useCaseBus;
-
-    public function __construct(UseCaseBus $useCaseBus)
+    public function __construct(private readonly UseCaseBus $useCaseBus)
     {
-        $this->useCaseBus = $useCaseBus;
     }
 
-    public function source(array $data = []): array
+    /** @return array{lessons: list<array{id: int, day: int, lesson_start: int|null, lesson_end: int|null, participant_max: int, participant_nb: int}>} */
+    public function source(array $params = []): array
     {
-        $campaignId = $data['campaign_id'] ?? null;
-        if (!$campaignId) {
-            throw new \Exception("Campaign ID is required for lesson completude source");
-        }
-
         /** @var GetLessonsCompletudeOutput $result */
         $result = $this->useCaseBus->execute('wolf-memberships.get_lessons_completude', new GetLessonsCompletudeInput(
-            campaignId: (int) $campaignId,
+            campaignId: CampaignParam::id($params),
         ));
 
-        return [
-            'sessions' => $result->lessons
-        ];
+        return ['lessons' => $result->lessons];
     }
 }

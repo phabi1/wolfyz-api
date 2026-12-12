@@ -11,7 +11,7 @@ final class BillingPresets implements PresetProviderInterface
     {
         return [
             'membership-campaign' => [
-                'bank-amount' => ['type' => 'bank-amount', 'permissions' => ['billing.view'], 'cols' => 3, 'rows' => 2, 'settings' => []],
+                'bank-amount' => ['type' => 'bank-amount', 'permissions' => ['billing.view'], 'cols' => 3, 'rows' => 2, 'settings' => ['source' => 'bank-amount']],
             ],
         ];
     }

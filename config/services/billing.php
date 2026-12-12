@@ -11,6 +11,11 @@ return [
         'class' => \App\Billing\Dashboard\BillingPresets::class,
         'tags' => [['name' => 'dashboard.presets']],
     ],
+    'wolf-billing.dashboard.source.bank_amount' => [
+        'class' => \App\Billing\Dashboard\Source\BankAmount::class,
+        'arguments' => ['@use-case-bus'],
+        'tags' => [['name' => 'dashboard.source', 'value' => 'bank-amount']],
+    ],
     'wolf-billing.payment_manager' => [
         'class' => \App\Billing\Payment\PaymentManager::class
     ],
