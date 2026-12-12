@@ -470,7 +470,18 @@ class EntityService implements EntityServiceInterface
             $ids = array_unique($ids);
 
             if (!empty($ids)) {
-                $relatedItems = $this->entityManager->getRepository($relation->getTargetEntity())->findByIds($ids, ['fields' => $relationFields]);
+                $repository = $this->entityManager->getRepository($relation->getTargetEntity());
+                if (!empty($relationFields)) {
+                    // Only the visible fields of the related entity, as the
+                    // names come from the request and go into the query, and
+                    // always its id, which the related items are matched on
+                    $targetFields = $repository->getDefinition()->getFields();
+                    $relationFields = array_values(array_unique(array_merge(['id'], array_filter(
+                        $relationFields,
+                        fn ($field) => $targetFields->has($field) && !$targetFields->get($field)->isHidden()
+                    ))));
+                }
+                $relatedItems = $repository->findByIds($ids, ['fields' => $relationFields]);
 
                 $relatedItemsById = [];
                 foreach ($relatedItems as $relatedItem) {

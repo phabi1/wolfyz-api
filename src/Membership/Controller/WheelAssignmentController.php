@@ -19,4 +19,18 @@ class WheelAssignmentController extends EntityController
         }
         return $filters;
     }
+
+    /**
+     * An assignment only carries its wheel: the member's record (address,
+     * phone...) is not sent with it, the caller already knows the member_id.
+     *
+     * @param object $entity
+     * @return array<string, mixed>
+     */
+    protected function serializeItem($entity)
+    {
+        $data = parent::serializeItem($entity);
+        unset($data['member']);
+        return $data;
+    }
 }
