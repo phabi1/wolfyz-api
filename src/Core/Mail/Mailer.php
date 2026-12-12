@@ -4,9 +4,17 @@ namespace App\Core\Mail;
 
 use App\Core\Config\Parameters;
 use App\Core\Mvc\View\View;
+use App\Notification\NotificationClient;
+use App\Notification\NotificationException;
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\SMTP;
 
+/**
+ * Emails of the API, rendered from views/mails. Queued on the notifications
+ * service when it is configured (notifications.*: sent with retries), else
+ * sent directly over SMTP (mail.smtp); also over SMTP when the service cannot
+ * be reached.
+ */
 class Mailer
 {
     private $view;
@@ -15,7 +23,7 @@ class Mailer
 
     private $smtp;
 
-    public function __construct(View $view, Parameters $parameters)
+    public function __construct(View $view, Parameters $parameters, private ?NotificationClient $notifications = null)
     {
         $this->view = $view;
         $this->from = $parameters->get('mail.from');
@@ -32,7 +40,56 @@ class Mailer
     {
         ['subject' => $subject, 'html' => $html, 'text' => $text] = $this->compose($template, $variables);
 
+        if ($this->notifications?->isConfigured()) {
+            try {
+                $this->queue($to, $template, $subject, $html, $text, $options);
+
+                return true;
+            } catch (NotificationException $e) {
+                if (!$e->isUnreachable()) {
+                    throw $e;
+                }
+                error_log('[mailer] ' . $e->getMessage() . ', sending over SMTP');
+            }
+        }
+
         return $this->send($to, $subject, $html, $text, $options);
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     */
+    private function queue(string $to, string $template, string $subject, string $html, string $text, array $options): void
+    {
+        $email = ['to' => $to, 'subject' => $subject, 'html' => $html, 'text' => $text];
+
+        $replyTo = $options['reply_to'] ?? null;
+        if (is_array($replyTo) && !empty($replyTo['email'])) {
+            $email['reply_to'] = ['email' => $replyTo['email'], 'name' => $replyTo['name'] ?? ''];
+        }
+        foreach (['cc', 'bcc'] as $copy) {
+            if (!empty($options[$copy])) {
+                $email[$copy] = (array) $options[$copy];
+            }
+        }
+        foreach ($options['attachments'] ?? [] as $attachment) {
+            [$path, $name] = is_array($attachment) ? [$attachment[0], $attachment[1] ?? ''] : [$attachment, ''];
+            $content = @file_get_contents($path);
+            if ($content === false) {
+                throw new \RuntimeException(sprintf('Cannot read the attachment "%s".', $path));
+            }
+            $email['attachments'][] = [
+                'filename' => $name !== '' ? $name : basename($path),
+                'content_type' => (function_exists('mime_content_type') ? @mime_content_type($path) : false) ?: 'application/octet-stream',
+                'content' => base64_encode($content),
+            ];
+        }
+
+        $this->notifications->publish([
+            // e.g. "email.membership.request-paid"
+            'type' => 'email.' . strtolower(str_replace('/', '.', $template)),
+            'email' => $email,
+        ]);
     }
 
     /**

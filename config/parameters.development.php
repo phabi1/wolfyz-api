@@ -51,6 +51,14 @@ return [
         // An alias missing here is taken as the bucket name.
         'buckets' => [],
     ],
+    'notifications' => [
+        // Notifications service (in-app notifications, queued emails). When
+        // the server is empty, emails are sent directly over SMTP (mail.smtp).
+        // Access key created on the service: bin/console key:create api
+        'server' => getenv('NOTIFICATIONS_SERVER') ?: null,
+        'key_id' => getenv('NOTIFICATIONS_KEY_ID') ?: null,
+        'secret' => getenv('NOTIFICATIONS_SECRET') ?: null,
+    ],
     'helloasso' => [
         'organization_slug' => getenv('HELLOASSO_ORGANIZATION_SLUG'),
         'credentials' => [
