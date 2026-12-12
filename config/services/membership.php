@@ -46,6 +46,10 @@ return [
             '@entity.manager',
         ]
     ],
+    'wolf-memberships.request.notifications' => [
+        'class' => \App\Membership\Request\RequestNotifications::class,
+        'arguments' => ['@notification.client'],
+    ],
     'wolf-memberships.request.mails' => [
         'class' => \App\Membership\Request\RequestMails::class,
         'arguments' => [
@@ -240,7 +244,8 @@ return [
         'class' => \App\Membership\UseCase\Request\RegisterToCampaignUseCase::class,
         'arguments' => [
             '@entity.manager',
-            '@wolf-memberships.request.mails'
+            '@wolf-memberships.request.mails',
+            '@wolf-memberships.request.notifications'
         ],
         'tags' => [
             [

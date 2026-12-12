@@ -9,6 +9,7 @@ use App\Core\UseCase\UseCaseInterface;
 use App\Core\Entity\EntityManager;
 use App\Membership\Request\PassSport;
 use App\Membership\Request\RequestMails;
+use App\Membership\Request\RequestNotifications;
 
 /**
  * @implements UseCaseInterface<RegisterToCampaignInput, RegisterToCampaignOutput>
@@ -21,7 +22,11 @@ final class RegisterToCampaignUseCase implements UseCaseInterface
 
     private readonly EntityRepositoryInterface $requestLogRepository;
 
-    public function __construct(EntityManager $entityManager, private readonly RequestMails $mails)
+    public function __construct(
+        EntityManager $entityManager,
+        private readonly RequestMails $mails,
+        private readonly ?RequestNotifications $notifications = null,
+    )
     {
         $this->campaignRepository = $entityManager->getRepository('wolf-memberships.campaign');
         $this->requestRepository = $entityManager->getRepository('wolf-memberships.request');
@@ -75,6 +80,9 @@ final class RegisterToCampaignUseCase implements UseCaseInterface
         if ($this->mails->sendNewRequest($campaign, $request) === false) {
             throw new \Exception('Failed to send new request email.');
         }
+
+        // Bell of the club app
+        $this->notifications?->newRequest($campaign, $request);
 
        
 

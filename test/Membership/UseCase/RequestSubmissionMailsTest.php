@@ -7,6 +7,7 @@ namespace App\Test\Membership\UseCase;
 use App\Core\Entity\EntityManager;
 use App\Core\Entity\EntityRepositoryInterface;
 use App\Membership\Request\RequestMails;
+use App\Membership\Request\RequestNotifications;
 use App\Membership\UseCase\Request\RegisterToCampaignInput;
 use App\Membership\UseCase\Request\RegisterToCampaignUseCase;
 use App\Membership\UseCase\Request\UpdateRequestInput;
@@ -47,7 +48,9 @@ final class RequestSubmissionMailsTest extends TestCase
     public function testRegisteringSendsTheConfirmationAndTheNotice(): void
     {
         $this->requests->method('insert')->willReturn($this->request);
-        $useCase = new RegisterToCampaignUseCase($this->entityManager, $this->expectMails());
+        $notifications = $this->createMock(RequestNotifications::class);
+        $notifications->expects(self::once())->method('newRequest')->with($this->campaign, $this->request);
+        $useCase = new RegisterToCampaignUseCase($this->entityManager, $this->expectMails(), $notifications);
 
         self::assertSame(8, $useCase->execute(new RegisterToCampaignInput(...$this->params()))->requestId);
     }
