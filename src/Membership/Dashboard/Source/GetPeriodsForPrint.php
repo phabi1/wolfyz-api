@@ -5,26 +5,28 @@ namespace App\Membership\Dashboard\Source;
 use App\Core\Entity\EntityManager;
 use App\Dashboard\Source\SourceInterface;
 
+/**
+ * The periods of a campaign to pick one to print: the print period widget.
+ * Parameter campaign_id.
+ */
 class GetPeriodsForPrint implements SourceInterface
 {
-    private $periodRepository;
-
-    public function __construct(EntityManager $entityManager)
+    public function __construct(private readonly EntityManager $entityManager)
     {
-        $this->periodRepository = $entityManager->getRepository('wolf-memberships.period');
     }
 
-    public function source(array $data = []): array
+    /** @return array{periods: list<array{id: int, title: string}>} */
+    public function source(array $params = []): array
     {
-        $campaignId = $data['campaign_id'] ?? null;
-        if (!$campaignId) {
-            throw new \Exception("Campaign ID is required for get periods for print source");
-        }
+        $campaignId = CampaignParam::id($params);
+        $periods = $this->entityManager->getRepository('wolf-memberships.period')->find(
+            ['campaign_id' => ['eq' => $campaignId]],
+            ['fields' => ['id', 'title']]
+        );
 
-        $periods = $this->periodRepository->find(['campaign_id' => ['eq' => $campaignId]]);
-
-        return [
-            'periods' => $periods
-        ];
+        return ['periods' => array_map(fn (\stdClass $period) => [
+            'id' => (int) $period->id,
+            'title' => (string) ($period->title ?? ''),
+        ], $periods)];
     }
 }

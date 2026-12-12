@@ -5395,30 +5395,6 @@ parameters:
 			path: src/Membership/Controller/WheelController.php
 
 		-
-			message: '#^Method App\\Membership\\Dashboard\\Source\\GetPeriodsForPrint\:\:source\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/Dashboard/Source/GetPeriodsForPrint.php
-
-		-
-			message: '#^Property App\\Membership\\Dashboard\\Source\\GetPeriodsForPrint\:\:\$periodRepository has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/Dashboard/Source/GetPeriodsForPrint.php
-
-		-
-			message: '#^Method App\\Membership\\Dashboard\\Source\\LessonsCompletude\:\:source\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Membership/Dashboard/Source/LessonsCompletude.php
-
-		-
-			message: '#^Property App\\Membership\\Dashboard\\Source\\LessonsCompletude\:\:\$useCaseBus has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Membership/Dashboard/Source/LessonsCompletude.php
-
-		-
 			message: '#^Method App\\Membership\\Entity\\Repository\\CampaignEntityRepository\:\:updateSettings\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -5999,48 +5975,6 @@ parameters:
 			identifier: missingType.parameter
 			count: 1
 			path: src/Membership/Request/RequestMails.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\GetLessonsCompletudeUseCase\:\:buildTitle\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Membership/UseCase/GetLessonsCompletudeUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\GetLessonsCompletudeUseCase\:\:buildTitle\(\) has parameter \$lesson with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Membership/UseCase/GetLessonsCompletudeUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\GetLessonsCompletudeUseCase\:\:calculateCompletude\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Membership/UseCase/GetLessonsCompletudeUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\GetLessonsCompletudeUseCase\:\:calculateCompletude\(\) has parameter \$maxParticipants with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Membership/UseCase/GetLessonsCompletudeUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\GetLessonsCompletudeUseCase\:\:calculateCompletude\(\) has parameter \$total with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Membership/UseCase/GetLessonsCompletudeUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\GetLessonsCompletudeUseCase\:\:getSessions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Membership/UseCase/GetLessonsCompletudeUseCase.php
-
-		-
-			message: '#^Method App\\Membership\\UseCase\\GetLessonsCompletudeUseCase\:\:getSessions\(\) has parameter \$campaignId with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Membership/UseCase/GetLessonsCompletudeUseCase.php
 
 		-
 			message: '#^Method App\\Membership\\UseCase\\ImportMembersUseCase\:\:createMember\(\) has no return type specified\.$#'

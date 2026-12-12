@@ -107,6 +107,21 @@ return [
         'arguments' => ['@entity.manager', 'wolf-memberships.period'],
         'tags' => [['name' => 'dashboard.source', 'value' => 'total-periods']],
     ],
+    'wolf-memberships.dashboard.source.subscriptions_by_gender' => [
+        'class' => \App\Membership\Dashboard\Source\SubscriptionsByGender::class,
+        'arguments' => ['@entity.manager'],
+        'tags' => [['name' => 'dashboard.source', 'value' => 'subscriptions-by-gender']],
+    ],
+    'wolf-memberships.dashboard.source.subscriptions_by_age' => [
+        'class' => \App\Membership\Dashboard\Source\SubscriptionsByAge::class,
+        'arguments' => ['@entity.manager'],
+        'tags' => [['name' => 'dashboard.source', 'value' => 'subscriptions-by-age']],
+    ],
+    'wolf-memberships.dashboard.source.latest_requests' => [
+        'class' => \App\Membership\Dashboard\Source\LatestRequests::class,
+        'arguments' => ['@entity.manager'],
+        'tags' => [['name' => 'dashboard.source', 'value' => 'latest-requests']],
+    ],
     'wolf-memberships.dashboard.presets' => [
         'class' => \App\Membership\Dashboard\MembershipPresets::class,
         'tags' => [['name' => 'dashboard.presets']],
@@ -115,7 +130,6 @@ return [
         'class' => \App\Membership\UseCase\GetLessonsCompletudeUseCase::class,
         'arguments' => [
             '@db',
-            '@helper.date'
         ],
         'tags' => [
             [

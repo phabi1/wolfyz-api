@@ -12,6 +12,7 @@ use App\Dashboard\Preset\ClubPresets;
 use App\Membership\Dashboard\MembershipPresets;
 use App\Weather\Dashboard\WeatherPresets;
 use App\Test\Dashboard\Preset\FixedPresets;
+use App\Membership\Permissions as MembershipPermissions;
 use PHPUnit\Framework\TestCase;
 
 final class CatalogTest extends TestCase
@@ -123,7 +124,10 @@ final class CatalogTest extends TestCase
         $catalog = self::club();
 
         self::assertSame(['membership.request.view'], $catalog->sourcePermissions('total-requests'));
-        self::assertNull($catalog->sourcePermissions('lessons-completude'));
+        self::assertSame(MembershipPermissions::ANY_VIEW, $catalog->sourcePermissions('lessons-completude'));
+        self::assertSame([MembershipPermissions::SUBSCRIPTION_VIEW], $catalog->sourcePermissions('subscriptions-by-age'));
+        self::assertSame(['billing.view'], $catalog->sourcePermissions('bank-amount'));
+        self::assertNull($catalog->sourcePermissions('nope'));
     }
 
     public function testFactoryCollectsTheTaggedProviders(): void
